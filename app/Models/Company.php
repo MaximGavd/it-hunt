@@ -42,6 +42,51 @@ class Company extends Model
         return $this->hasMany(ResponseTemplate::class);
     }
 
+    /** Company default template for a one-click action type (FR-026). */
+    public function defaultTemplate(string $type): ?ResponseTemplate
+    {
+        return $this->responseTemplates()
+            ->where('type', $type)
+            ->orderByDesc('is_default')
+            ->first();
+    }
+
+    /** Seed the customizable per-company message templates (FR-025/FR-026). */
+    public function ensureDefaultTemplates(): void
+    {
+        $defaults = [
+            'invite' => [
+                'subject' => 'Interview invitation — {vacancy}',
+                'body' => "Thank you for applying for the {vacancy} position at {company}.\n\n".
+                    'We would like to invite you to an interview. We will contact you shortly to arrange a convenient time.',
+            ],
+            'request_info' => [
+                'subject' => 'Additional information needed — {vacancy}',
+                'body' => "Thank you for your application for the {vacancy} position at {company}.\n\n".
+                    'Could you share a bit more information about your experience so we can proceed with the review?',
+            ],
+            'advance' => [
+                'subject' => 'Your application moved forward — {vacancy}',
+                'body' => "Good news! Your application for the {vacancy} position at {company} has moved to the next stage.\n\n".
+                    'We will be in touch with the next steps.',
+            ],
+            'reject' => [
+                'subject' => 'Your application — {vacancy}',
+                'body' => "Thank you for your interest in this position and for taking the time to apply.\n\n".
+                    'After reviewing your application, we have decided to move forward with candidates whose experience more closely matches the current requirements of this role.'."\n\n".
+                    'We truly appreciate your interest in our company and encourage you to apply for future opportunities that align with your background.'."\n\n".
+                    'We wish you every success in your career.',
+            ],
+        ];
+
+        foreach ($defaults as $type => $content) {
+            $this->responseTemplates()->firstOrCreate(
+                ['type' => $type, 'is_default' => true],
+                ['subject' => $content['subject'], 'body' => $content['body']],
+            );
+        }
+    }
+
     /** Legacy relation retained during the Service → Vacancy migration. */
     public function services(): HasMany
     {

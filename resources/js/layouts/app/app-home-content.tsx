@@ -9,7 +9,7 @@ export default function AppHomeContent() {
     const [search , setSearch] = useState(filters?.search || null);
     const onSubmitForm = (e) => {
         e.preventDefault();
-        router.get('/services' , { search } , {
+        router.get('/jobs' , { q: search } , {
             replace: true,
             preserveState: true
         })
