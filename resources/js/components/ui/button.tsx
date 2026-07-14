@@ -11,6 +11,14 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        cta:
+          "rounded-full font-semibold text-[var(--brand-foreground)] shadow-xs " +
+          "bg-[image:var(--gradient-cta)] " +
+          "transition-[transform,box-shadow,background-image] duration-[var(--duration-base)] " +
+          "hover:bg-[image:var(--gradient-cta-hover)] hover:shadow-[var(--shadow-cta)] hover:-translate-y-0.5 " +
+          "active:translate-y-0 active:scale-[0.98] " +
+          "focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_oklch,var(--brand-500)_50%,transparent)] " +
+          "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         destructive:
           "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         outline:

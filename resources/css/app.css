@@ -63,6 +63,9 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-brand: var(--brand-500);
+    --color-brand-foreground: var(--brand-foreground);
 }
 
 /*
@@ -117,6 +120,19 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+
+    /* IT-Hunt brand (design-system tokens.md) */
+    --brand-400: oklch(0.70 0.20 27);
+    --brand-500: oklch(0.62 0.23 25);
+    --brand-600: oklch(0.55 0.23 20);
+    --brand-foreground: oklch(0.985 0 0);
+    --brand-subtle: oklch(0.62 0.23 25 / 0.10);
+    --gradient-cta: linear-gradient(135deg, oklch(0.68 0.21 30), oklch(0.56 0.23 18));
+    --gradient-cta-hover: linear-gradient(135deg, oklch(0.71 0.21 30), oklch(0.59 0.23 18));
+    --shadow-cta: 0 6px 20px oklch(0.62 0.23 25 / 0.35);
+    --duration-fast: 150ms;
+    --duration-base: 220ms;
+    --duration-slow: 300ms;
 }
 
 .dark {
@@ -152,6 +168,16 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
+
+    /* IT-Hunt brand — brightened for dark surfaces (theming.md) */
+    --brand-400: oklch(0.74 0.20 27);
+    --brand-500: oklch(0.66 0.23 25);
+    --brand-600: oklch(0.59 0.23 20);
+    --brand-foreground: oklch(0.985 0 0);
+    --brand-subtle: oklch(0.66 0.23 25 / 0.16);
+    --gradient-cta: linear-gradient(135deg, oklch(0.72 0.21 30), oklch(0.60 0.23 18));
+    --gradient-cta-hover: linear-gradient(135deg, oklch(0.75 0.21 30), oklch(0.63 0.23 18));
+    --shadow-cta: 0 6px 24px oklch(0.62 0.23 25 / 0.45);
 }
 
 @layer base {
