@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Service;
-use App\Company;
+use App\Models\Company;
+use App\Models\Service;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 

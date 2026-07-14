@@ -53,7 +53,9 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // User-initiated deletion is the GDPR right-to-be-forgotten path (FR-043):
+        // hard-delete despite SoftDeletes (soft delete is reserved for moderation).
+        $user->forceDelete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

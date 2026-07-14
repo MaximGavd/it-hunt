@@ -19,7 +19,7 @@ Laravel monolith: backend in `app/`, migrations in `database/migrations/`, Inert
 
 - [ ] T001 Configure PostgreSQL 16 + `pgvector` for prod/staging; keep SQLite for dev/tests; document
   connection in `.env.example` and `config/database.php`.
-- [ ] T002 [P] Add `config/ai.php` with provider, model IDs, and `AI_ENABLED` flag (absent keys ⇒ fallback).
+- [X] T002 [P] Add `config/ai.php` with provider, model IDs, and `AI_ENABLED` flag (absent keys ⇒ fallback).
 - [ ] T003 [P] Add Lighthouse CI, axe, and Playwright to the toolchain; wire npm scripts + CI workflow.
 - [ ] T004 [P] Establish role/authorization scaffolding conventions (policies + middleware skeleton).
 
@@ -29,29 +29,32 @@ Laravel monolith: backend in `app/`, migrations in `database/migrations/`, Inert
 
 **⚠️ No user story work begins until this phase is complete.**
 
-- [ ] T005 [FND] Fix & migrate existing scaffolding: move `app/Service.php`/`app/Company.php` into
+- [X] T005 [FND] Fix & migrate existing scaffolding: move `app/Service.php`/`app/Company.php` into
   `app/Models`, correct the `services` FK (already patched: `company_id`), reconcile with new schema.
   Standardize public routing on `/jobs` (search + `/jobs/{slug}` detail); redirect legacy `/services`
   → `/jobs` (F1). Canonical entity term = `Vacancy`; user-facing term = "job".
-- [ ] T006 [FND] Create migrations + models: `users` (role, social login, soft delete),
+- [X] T006 [FND] Create migrations + models: `users` (role, social login, soft delete),
   `candidate_profiles`, `companies`, `company_members` per data-model.md.
-- [ ] T007 [FND] Create migrations + models: `vacancies`, `applications` (nullable
+- [X] T007 [FND] Create migrations + models: `vacancies`, `applications` (nullable
   `candidate_profile_id` + guest fields + identity CHECK, per data-model.md), `application_stage_events`,
   `application_notes`, `vacancy_views`, `saved_jobs`, `saved_searches`, `notifications`,
   `response_templates`, `audit_logs`.
-- [ ] T008 [FND] [P] Add `embedding vector(N)` columns + ANN indexes (hnsw/ivfflat) to `vacancies`
+- [X] T008 [FND] [P] Add `embedding vector(N)` columns + ANN indexes (hnsw/ivfflat) to `vacancies`
   and `candidate_profiles`, where `N` = `config('ai.embedding_dimension')` (default 1536); no-op
   guard on SQLite.
 - [ ] T009 [FND] Auth: Fortify/Sanctum with email verification + social login; seed the four roles.
+  *(partial: email/password auth + verification + roles done via starter controllers; social login pending)*
 - [ ] T010 [FND] [P] Role authorization: policies + `role`/company-membership middleware, route groups.
-- [ ] T011 [FND] [P] `AiMatchingService` interface + provider adapter + `FallbackMatcher` (deterministic
+  *(partial: `role:` middleware registered; per-entity policies pending)*
+- [X] T011 [FND] [P] `AiMatchingService` interface + provider adapter + `FallbackMatcher` (deterministic
   keyword/heuristic) in `app/Services/Ai/`; feature-flagged by `AI_ENABLED`.
-- [ ] T012 [FND] [P] Queue jobs skeleton in `app/Jobs/` (embedding generation, ranking, resume parse).
-- [ ] T013 [FND] [P] Base layouts + design-system baseline in `resources/js/layouts` &
+- [X] T012 [FND] [P] Queue jobs skeleton in `app/Jobs/` (embedding generation, ranking, resume parse).
+- [X] T013 [FND] [P] Base layouts + design-system baseline in `resources/js/layouts` &
   `resources/js/components` (extends existing Radix/shadcn; enforces focus/contrast tokens).
 - [ ] T014 [FND] [P] Inertia SSR enabled for public routes; SEO helper in `app/Services/Seo/`.
 - [ ] T015 [FND] [P] Rate limiting + audit-log writer + structured logging baseline.
-- [ ] T016 [FND] Demo seeders: companies, vacancies (varied stacks/seniority), candidates, applications.
+  *(partial: `AuditLog::record()` writer done; rate limiting + logging baseline pending)*
+- [X] T016 [FND] Demo seeders: companies, vacancies (varied stacks/seniority), candidates, applications.
 
 **Checkpoint**: Foundation ready — user stories can proceed.
 

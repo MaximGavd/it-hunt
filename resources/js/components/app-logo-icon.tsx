@@ -1,6 +1,8 @@
-export default function AppLogoIcon() {
+import { type SVGAttributes } from 'react';
+
+export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="190" height="45" viewBox="0 0 190 45" fill="none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="190" height="45" viewBox="0 0 190 45" fill="none" {...props}>
             <path d="M15.8722 4.17526H20.5405V17.165L18.2064 19.4845L15.8722 17.165V4.17526Z" fill="#FB3D46"/>
             <path d="M20.5405 40.3608H15.8722V27.3711L18.2064 25.0515L20.5405 27.3711V40.3608Z" fill="#FB3D46"/>
             <path d="M2.04058e-07 24.5876L0 19.9485H13.0713L15.4054 22.268L13.0713 24.5876H2.04058e-07Z" fill="#FB3D46"/>
