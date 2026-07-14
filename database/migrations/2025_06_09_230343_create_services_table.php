@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('description');
-            $table->foreignId('id')->constrained();
+            $table->foreignId('company_id')->constrained();
             $table->timestamps();
         });
     }
