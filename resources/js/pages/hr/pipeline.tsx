@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { formatTag } from '@/lib/labels';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -69,7 +70,7 @@ function ScoreBadge({ score, category, isAi }: { score: number | null; category:
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${categoryStyle[category ?? ''] ?? 'bg-neutral-400 text-white'}`}
             title={isAi ? 'AI match score' : 'Deterministic match score (AI unavailable)'}
         >
-            {score}% {category?.replaceAll('_', ' ')}
+            {score}% {formatTag(category)}
             {!isAi && <span aria-hidden>·kw</span>}
         </span>
     );
@@ -170,7 +171,7 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
                     </div>
                     {Object.entries(analytics.funnel).map(([stage, n]) => (
                         <div key={stage} className="rounded-xl border p-3">
-                            <p className="text-xs text-muted-foreground capitalize">{stage}</p>
+                            <p className="text-xs text-muted-foreground">{formatTag(stage)}</p>
                             <p className="text-xl font-semibold">{n}</p>
                         </div>
                     ))}
@@ -188,11 +189,11 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => toggleCategory(c)}
-                                className={`rounded-full border px-3 py-1 text-sm capitalize transition-colors ${
+                                className={`rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out ${
                                     active ? 'border-transparent bg-foreground text-background' : 'hover:bg-accent'
                                 }`}
                             >
-                                {c.replaceAll('_', ' ')} ({count})
+                                {formatTag(c)} ({count})
                             </button>
                         );
                     })}
@@ -225,7 +226,7 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
                                         {` · applied ${a.applied_at}`}
                                     </p>
                                     <div className="mt-2 flex flex-wrap gap-1.5">
-                                        <Badge variant="secondary">{a.stage}</Badge>
+                                        <Badge variant="secondary">{formatTag(a.stage)}</Badge>
                                         {a.technologies.slice(0, 5).map((t) => (
                                             <Badge key={t} variant="outline">
                                                 {t}

@@ -2,6 +2,7 @@ import HeadingSmall from '@/components/heading-small';
 import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { formatTag } from '@/lib/labels';
 import { Head, Link } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'My applications', href: '/applications' }];
@@ -56,7 +57,7 @@ export default function Applications({ applications, notifications }: { applicat
                                         {a.vacancy.status === 'closed' ? ' · vacancy closed' : ''}
                                     </p>
                                 </div>
-                                <Badge variant={stageVariant(a.stage)}>{a.stage}</Badge>
+                                <Badge variant={stageVariant(a.stage)}>{formatTag(a.stage)}</Badge>
                             </li>
                         ))}
                     </ul>

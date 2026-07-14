@@ -1,5 +1,10 @@
 # Motion & Accessibility
 
+> ⚠️ **Superseded in part by [design-rules.md](./design-rules.md) §2.2:** hover feedback is
+> **color change only** — the hover lift/scale patterns described below MUST NOT be used. Elements
+> never move on hover. `cursor: pointer` is mandatory on every interactive element. Transition
+> timing pends design-rules Q7.
+
 ## Motion
 
 **Budget**: all transitions 150–300ms, easing-based, using the motion tokens in

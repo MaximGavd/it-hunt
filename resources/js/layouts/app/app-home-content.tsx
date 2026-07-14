@@ -26,7 +26,7 @@ export default function AppHomeContent() {
                             onChange={(e) => setSearch(e.target.value)}
                             className="placeholder:text-[#C2C2C2] placeholder:text-base outline-0 bg-white rounded-xl p-4 text-dark-blue font-medium w-full"
                         />
-                        <span className="absolute bg-dark-blue right-0 top-1/2 -translate-1/2 p-2 rounded-sm"><Icon iconNode={Search} className="cursor-pointer size-5 opacity-80 group-hover:opacity-100" /></span>
+                        <button type="submit" aria-label="Search" className="absolute bg-dark-blue right-0 top-1/2 -translate-1/2 p-2 rounded-sm cursor-pointer transition-colors duration-200 ease-in-out hover:bg-dark-blue/80"><Icon iconNode={Search} className="size-5 opacity-80" /></button>
                     </form>
                 </div>
             </div>

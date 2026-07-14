@@ -1,5 +1,11 @@
 # Component Specs
 
+> ⚠️ **Superseded in part by [design-rules.md](./design-rules.md):** the `cta` variant spec below
+> (gradient, hover lift, hover glow, pill radius) violates design-rules §2.2/§3.2 and MUST be
+> replaced with: solid `color-brand-red`, color-change-only hover, no transform, no box-shadow
+> change, radius per the 12px@56px proportion (Q1). Card hover elevation/scale is likewise
+> superseded by §3.5 color-shift hovers. Native `<select>` styling is banned by §3.4.
+
 Every component below either exists in `resources/js/components/ui/*` (extend it) or is a gap to add.
 All components: keyboard-operable, visible focus ring (`--ring`), token-based colors, motion within
 150–300ms, and defined loading/empty/error states where applicable.

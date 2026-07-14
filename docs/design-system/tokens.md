@@ -12,6 +12,11 @@ The existing neutral scale drives surfaces and text: `--background`, `--foregrou
 the brand color is layered on top.
 
 ### Brand red (new — the premium accent)
+
+> ⚠️ **Superseded in part by [design-rules.md](./design-rules.md) §3.2:** the CTA background MUST be
+> **solid `color-brand-red`** — the `--gradient-cta` tokens below MUST NOT be used on CTAs, and CTA
+> hover MUST NOT add box-shadow. Exact brand hex + hover value pending design-rules Q8/Q9.
+
 Reserved for primary CTAs and key emphasis. Add to `:root`:
 
 ```css

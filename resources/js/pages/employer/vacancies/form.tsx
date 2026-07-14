@@ -1,5 +1,7 @@
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import NumberInput from '@/components/number-input';
+import SimpleSelect from '@/components/simple-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -84,8 +86,6 @@ export default function VacancyForm({ company, vacancy }: Props) {
         }
     };
 
-    const selectClass =
-        'h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
     const textareaClass =
         'rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
@@ -134,34 +134,55 @@ export default function VacancyForm({ company, vacancy }: Props) {
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
                             <Label htmlFor="seniority">Seniority</Label>
-                            <select id="seniority" className={selectClass} value={data.seniority} onChange={(e) => setData('seniority', e.target.value)}>
-                                <option value="">—</option>
-                                <option value="junior">Junior</option>
-                                <option value="mid">Mid</option>
-                                <option value="senior">Senior</option>
-                                <option value="lead">Lead</option>
-                            </select>
+                            <SimpleSelect
+                                id="seniority"
+                                className="w-full"
+                                value={data.seniority}
+                                onChange={(v) => setData('seniority', v)}
+                                placeholder="—"
+                                options={[
+                                    { value: '', label: '—' },
+                                    { value: 'junior', label: 'Junior' },
+                                    { value: 'mid', label: 'Mid' },
+                                    { value: 'senior', label: 'Senior' },
+                                    { value: 'lead', label: 'Lead' },
+                                ]}
+                            />
                             <InputError message={errors.seniority} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="work_type">Work type</Label>
-                            <select id="work_type" className={selectClass} value={data.work_type} onChange={(e) => setData('work_type', e.target.value)}>
-                                <option value="">—</option>
-                                <option value="remote">Remote</option>
-                                <option value="hybrid">Hybrid</option>
-                                <option value="office">Office</option>
-                            </select>
+                            <SimpleSelect
+                                id="work_type"
+                                className="w-full"
+                                value={data.work_type}
+                                onChange={(v) => setData('work_type', v)}
+                                placeholder="—"
+                                options={[
+                                    { value: '', label: '—' },
+                                    { value: 'remote', label: 'Remote' },
+                                    { value: 'hybrid', label: 'Hybrid' },
+                                    { value: 'office', label: 'Office' },
+                                ]}
+                            />
                             <InputError message={errors.work_type} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="employment_type">Employment</Label>
-                            <select id="employment_type" className={selectClass} value={data.employment_type} onChange={(e) => setData('employment_type', e.target.value)}>
-                                <option value="">—</option>
-                                <option value="full">Full-time</option>
-                                <option value="part">Part-time</option>
-                                <option value="contract">Contract</option>
-                                <option value="intern">Internship</option>
-                            </select>
+                            <SimpleSelect
+                                id="employment_type"
+                                className="w-full"
+                                value={data.employment_type}
+                                onChange={(v) => setData('employment_type', v)}
+                                placeholder="—"
+                                options={[
+                                    { value: '', label: '—' },
+                                    { value: 'full', label: 'Full-time' },
+                                    { value: 'part', label: 'Part-time' },
+                                    { value: 'contract', label: 'Contract' },
+                                    { value: 'intern', label: 'Internship' },
+                                ]}
+                            />
                             <InputError message={errors.employment_type} />
                         </div>
                     </div>
@@ -169,21 +190,27 @@ export default function VacancyForm({ company, vacancy }: Props) {
                     <div className="grid gap-4 sm:grid-cols-4">
                         <div className="grid gap-2">
                             <Label htmlFor="salary_min">Salary from</Label>
-                            <Input id="salary_min" type="number" min={0} value={data.salary_min} onChange={(e) => setData('salary_min', e.target.value === '' ? '' : Number(e.target.value))} />
+                            <NumberInput id="salary_min" min={0} step={100} value={data.salary_min} onChange={(v) => setData('salary_min', v)} />
                             <InputError message={errors.salary_min} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="salary_max">Salary to</Label>
-                            <Input id="salary_max" type="number" min={0} value={data.salary_max} onChange={(e) => setData('salary_max', e.target.value === '' ? '' : Number(e.target.value))} />
+                            <NumberInput id="salary_max" min={0} step={100} value={data.salary_max} onChange={(v) => setData('salary_max', v)} />
                             <InputError message={errors.salary_max} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="currency">Currency</Label>
-                            <select id="currency" className={selectClass} value={data.currency} onChange={(e) => setData('currency', e.target.value)}>
-                                <option value="EUR">EUR</option>
-                                <option value="USD">USD</option>
-                                <option value="MDL">MDL</option>
-                            </select>
+                            <SimpleSelect
+                                id="currency"
+                                className="w-full"
+                                value={data.currency}
+                                onChange={(v) => setData('currency', v)}
+                                options={[
+                                    { value: 'EUR', label: 'EUR' },
+                                    { value: 'USD', label: 'USD' },
+                                    { value: 'MDL', label: 'MDL' },
+                                ]}
+                            />
                             <InputError message={errors.currency} />
                         </div>
                         <div className="grid gap-2">

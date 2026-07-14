@@ -1,5 +1,12 @@
 # IT-Hunt Design System
 
+> ⚠️ **PRECEDENCE NOTICE:** [design-rules.md](./design-rules.md) is the stakeholder-authored,
+> NORMATIVE design constitution and **supersedes this file and its siblings wherever they
+> conflict**. Known superseded guidance in these docs: the gradient CTA (now: solid brand red, no
+> gradient, no hover shadow), hover elevation/scale on cards & buttons (now: color-change-only
+> hovers, elements never move), and pill-radius CTAs (now: 12px @ 56px proportion). Check
+> design-rules.md and its resolved decisions before styling anything.
+
 The single source of truth for how IT-Hunt looks and feels. It is a **reference for every feature**
 (001, 002, and beyond), not a feature itself. The goal: a premium, modern, fast, accessible,
 mobile-first interface with quality comparable to Linear, Stripe, Vercel, Apple, and Fiverr.

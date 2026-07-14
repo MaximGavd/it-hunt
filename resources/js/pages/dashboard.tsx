@@ -48,7 +48,7 @@ export default function Dashboard() {
                         <Link
                             key={link.href}
                             href={link.href}
-                            className="group rounded-xl border p-5 shadow-xs transition-[transform,box-shadow] duration-[var(--duration-fast)] hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                            className="group rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out hover:border-foreground/50 hover:text-foreground"
                         >
                             <link.icon className="size-6 text-muted-foreground" aria-hidden />
                             <h2 className="mt-3 font-semibold group-hover:underline">{link.title}</h2>

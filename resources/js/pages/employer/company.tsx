@@ -1,5 +1,6 @@
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import SimpleSelect from '@/components/simple-select';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,8 +39,6 @@ export default function Company({ company }: { company: CompanyData | null }) {
         post('/employer/company', { preserveScroll: true });
     };
 
-    const selectClass =
-        'h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
     const textareaClass =
         'rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
@@ -85,14 +84,21 @@ export default function Company({ company }: { company: CompanyData | null }) {
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="size">Company size</Label>
-                            <select id="size" className={selectClass} value={data.size} onChange={(e) => setData('size', e.target.value)}>
-                                <option value="">—</option>
-                                <option value="1-10">1–10</option>
-                                <option value="11-50">11–50</option>
-                                <option value="51-200">51–200</option>
-                                <option value="201-500">201–500</option>
-                                <option value="500+">500+</option>
-                            </select>
+                            <SimpleSelect
+                                id="size"
+                                className="w-full"
+                                value={data.size}
+                                onChange={(v) => setData('size', v)}
+                                placeholder="—"
+                                options={[
+                                    { value: '', label: '—' },
+                                    { value: '1-10', label: '1–10' },
+                                    { value: '11-50', label: '11–50' },
+                                    { value: '51-200', label: '51–200' },
+                                    { value: '201-500', label: '201–500' },
+                                    { value: '500+', label: '500+' },
+                                ]}
+                            />
                             <InputError message={errors.size} />
                         </div>
                         <div className="grid gap-2">

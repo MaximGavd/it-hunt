@@ -1,9 +1,11 @@
 import { AppFooter } from '@/components/app-footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import SimpleSelect from '@/components/simple-select';
 import { Input } from '@/components/ui/input';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { Head, Link, router } from '@inertiajs/react';
+import { formatTag } from '@/lib/labels';
 import { Search as SearchIcon } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
@@ -35,7 +37,7 @@ interface SearchProps {
 function salaryLabel(job: JobResult): string | null {
     if (job.salary_min == null && job.salary_max == null) return null;
     const cur = job.currency ?? '';
-    if (job.salary_min != null && job.salary_max != null) return `${job.salary_min}–${job.salary_max} ${cur}`;
+    if (job.salary_min != null && job.salary_max != null) return `${job.salary_min} – ${job.salary_max} ${cur}`;
     return `${job.salary_min ?? job.salary_max} ${cur}`;
 }
 
@@ -64,14 +66,11 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
         router.get('/jobs', {}, { preserveState: true, replace: true });
     };
 
-    const selectClass =
-        'h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
-
     return (
         <>
             <Head title="Find IT jobs" />
             <AppHeaderLayout />
-            <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 pt-10">
+            <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 py-[var(--spacing-body-y)]">
                 <h1 className="text-2xl font-semibold">Find your next IT job</h1>
 
                 <form onSubmit={submit} className="mt-6 flex flex-wrap items-center gap-3" role="search" aria-label="Job search">
@@ -90,26 +89,30 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                         />
                     </div>
 
-                    <label className="sr-only" htmlFor="filter-seniority">
-                        Seniority
-                    </label>
-                    <select id="filter-seniority" className={selectClass} value={seniority} onChange={(e) => setSeniority(e.target.value)}>
-                        <option value="">Any seniority</option>
-                        <option value="junior">Junior</option>
-                        <option value="mid">Mid</option>
-                        <option value="senior">Senior</option>
-                        <option value="lead">Lead</option>
-                    </select>
+                    <SimpleSelect
+                        ariaLabel="Seniority"
+                        value={seniority}
+                        onChange={setSeniority}
+                        options={[
+                            { value: '', label: 'Any seniority' },
+                            { value: 'junior', label: 'Junior' },
+                            { value: 'mid', label: 'Mid' },
+                            { value: 'senior', label: 'Senior' },
+                            { value: 'lead', label: 'Lead' },
+                        ]}
+                    />
 
-                    <label className="sr-only" htmlFor="filter-worktype">
-                        Work type
-                    </label>
-                    <select id="filter-worktype" className={selectClass} value={workType} onChange={(e) => setWorkType(e.target.value)}>
-                        <option value="">Any work type</option>
-                        <option value="remote">Remote</option>
-                        <option value="hybrid">Hybrid</option>
-                        <option value="office">Office</option>
-                    </select>
+                    <SimpleSelect
+                        ariaLabel="Work type"
+                        value={workType}
+                        onChange={setWorkType}
+                        options={[
+                            { value: '', label: 'Any work type' },
+                            { value: 'remote', label: 'Remote' },
+                            { value: 'hybrid', label: 'Hybrid' },
+                            { value: 'office', label: 'Office' },
+                        ]}
+                    />
 
                     <Button type="submit" variant="cta" size="default">
                         Search
@@ -129,7 +132,7 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                         <Link
                             key={job.id}
                             href={`/jobs/${job.slug}`}
-                            className="group rounded-xl border p-5 shadow-xs transition-[transform,box-shadow] duration-[var(--duration-fast)] hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                            className="group rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out hover:border-foreground/50 hover:text-foreground"
                         >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div>
@@ -137,13 +140,13 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                                     <p className="text-sm text-muted-foreground">
                                         {job.company.name}
                                         {job.location ? ` · ${job.location}` : ''}
-                                        {job.work_type ? ` · ${job.work_type}` : ''}
+                                        {job.work_type ? ` · ${formatTag(job.work_type)}` : ''}
                                     </p>
                                 </div>
                                 {salaryLabel(job) && <div className="text-sm font-semibold">{salaryLabel(job)}</div>}
                             </div>
                             <div className="mt-3 flex flex-wrap gap-1.5">
-                                {job.seniority && <Badge variant="secondary">{job.seniority}</Badge>}
+                                {job.seniority && <Badge variant="secondary">{formatTag(job.seniority)}</Badge>}
                                 {[...new Set([...(job.required_skills ?? []), ...(job.technologies ?? [])])].slice(0, 6).map((t) => (
                                     <Badge key={t} variant="outline">
                                         {t}

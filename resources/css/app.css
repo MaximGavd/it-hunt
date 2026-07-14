@@ -64,7 +64,7 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    --color-brand: var(--brand-500);
+    --color-brand: var(--brand-red);
     --color-brand-foreground: var(--brand-foreground);
 }
 
@@ -121,17 +121,24 @@
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
 
-    /* IT-Hunt brand (design-system tokens.md) */
-    --brand-400: oklch(0.70 0.20 27);
-    --brand-500: oklch(0.62 0.23 25);
-    --brand-600: oklch(0.55 0.23 20);
+    /* IT-Hunt brand (design-rules.md + design-rules-decisions.md) */
+    /* Q9: exact hex from the logo mark; theme-independent — never inverts (§2.1). */
+    --brand-red: #fb3d46;
+    /* Q8(a): lighter red at FULL opacity (≈ white 20% over brand red). */
+    --brand-red-hover: #fc646b;
     --brand-foreground: oklch(0.985 0 0);
-    --brand-subtle: oklch(0.62 0.23 25 / 0.10);
-    --gradient-cta: linear-gradient(135deg, oklch(0.68 0.21 30), oklch(0.56 0.23 18));
-    --gradient-cta-hover: linear-gradient(135deg, oklch(0.71 0.21 30), oklch(0.59 0.23 18));
-    --shadow-cta: 0 6px 20px oklch(0.62 0.23 25 / 0.35);
+    --brand-subtle: color-mix(in oklch, var(--brand-red) 10%, transparent);
+    /* Q7: one global transition for all hover/state changes (§2.2). */
+    --transition-default: 200ms ease-in-out;
+    /* §2.3: body vertical rhythm between header ↔ body ↔ footer. */
+    --spacing-body-y: 50px;
+    /* Q1: proportional button radii (height × 0.214, rounded). */
+    --radius-button-sm: 7px;   /* 32px */
+    --radius-button-md: 8px;   /* 36px */
+    --radius-button-lg: 9px;   /* 40px */
+    --radius-button-xl: 12px;  /* 56px */
     --duration-fast: 150ms;
-    --duration-base: 220ms;
+    --duration-base: 200ms;
     --duration-slow: 300ms;
 }
 
@@ -169,15 +176,7 @@
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
 
-    /* IT-Hunt brand — brightened for dark surfaces (theming.md) */
-    --brand-400: oklch(0.74 0.20 27);
-    --brand-500: oklch(0.66 0.23 25);
-    --brand-600: oklch(0.59 0.23 20);
-    --brand-foreground: oklch(0.985 0 0);
-    --brand-subtle: oklch(0.66 0.23 25 / 0.16);
-    --gradient-cta: linear-gradient(135deg, oklch(0.72 0.21 30), oklch(0.60 0.23 18));
-    --gradient-cta-hover: linear-gradient(135deg, oklch(0.75 0.21 30), oklch(0.63 0.23 18));
-    --shadow-cta: 0 6px 24px oklch(0.62 0.23 25 / 0.45);
+    /* Brand red is theme-independent (design-rules §2.1 exception) — no dark overrides. */
 }
 
 @layer base {
@@ -187,5 +186,27 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* design-rules §2.2: cursor pointer is mandatory on every interactive element. */
+    button:not(:disabled),
+    [role='button']:not(:disabled),
+    select,
+    summary,
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    /* design-rules §3.4: no native number spinners (custom arrows via <NumberInput/>). */
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
     }
 }

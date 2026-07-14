@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
+import { formatTag } from '@/lib/labels';
 import { BadgeCheck, LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -58,14 +59,14 @@ export default function Vacancy({ vacancy, company, alreadyApplied, canApply, is
 
     const salary =
         vacancy.salary_min != null && vacancy.salary_max != null
-            ? `${vacancy.salary_min}–${vacancy.salary_max} ${vacancy.currency ?? ''}`
+            ? `${vacancy.salary_min} – ${vacancy.salary_max} ${vacancy.currency ?? ''}`
             : null;
 
     return (
         <>
             <Head title={vacancy.title} />
             <AppHeaderLayout />
-            <main className="mx-auto min-h-[90vh] w-full max-w-4xl px-4 pt-10">
+            <main className="mx-auto min-h-[90vh] w-full max-w-4xl px-4 py-[var(--spacing-body-y)]">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-semibold">{vacancy.title}</h1>
@@ -85,9 +86,9 @@ export default function Vacancy({ vacancy, company, alreadyApplied, canApply, is
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
                     {vacancy.status === 'closed' && <Badge variant="destructive">Closed</Badge>}
-                    {vacancy.seniority && <Badge variant="secondary">{vacancy.seniority}</Badge>}
-                    {vacancy.work_type && <Badge variant="secondary">{vacancy.work_type}</Badge>}
-                    {vacancy.employment_type && <Badge variant="secondary">{vacancy.employment_type}</Badge>}
+                    {vacancy.seniority && <Badge variant="secondary">{formatTag(vacancy.seniority)}</Badge>}
+                    {vacancy.work_type && <Badge variant="secondary">{formatTag(vacancy.work_type)}</Badge>}
+                    {vacancy.employment_type && <Badge variant="secondary">{formatTag(vacancy.employment_type)}</Badge>}
                     {[...new Set([...(vacancy.required_skills ?? []), ...(vacancy.technologies ?? [])])].map((t) => (
                         <Badge key={t} variant="outline">
                             {t}
