@@ -50,8 +50,8 @@ export default function Dashboard() {
                             href={link.href}
                             className="group rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out hover:border-foreground/50 hover:text-foreground"
                         >
-                            <link.icon className="size-6 text-muted-foreground" aria-hidden />
-                            <h2 className="mt-3 font-semibold group-hover:underline">{link.title}</h2>
+                            <link.icon className="size-6 text-muted-foreground transition-colors duration-200 ease-in-out group-hover:text-foreground" aria-hidden />
+                            <h2 className="mt-3 font-semibold">{link.title}</h2>
                             <p className="mt-1 text-sm text-muted-foreground">{link.description}</p>
                         </Link>
                     ))}
