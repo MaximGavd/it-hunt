@@ -32,12 +32,12 @@ recorded here. Session: 2026-07-14.
 
 | Q | Decision |
 |---|---|
-| **FS-Q1** | Literal reuse of the Jobs-filter dropdown: `SimpleSelect` + `side="top"`. |
+| **FS-Q1** | *(amended 2026-07-15)* Footer triggers keep the ORIGINAL footer chip look (label + Globe/Coins icon, no input border); only the options PANEL reuses the shared project dropdown (`SelectContent`, drop-up). `SimpleSelect side="top"` remains available for input-style drop-ups elsewhere. |
 | **FS-Q2** | Chevron up at rest, rotates when open; Radix collision auto-flip as fallback. |
 | **FS-Q3** | 200ms ease-in-out (shared Select fade/zoom/slide animation). |
 | **FS-Q4** | Same source of truth as popup: shared `settings` prop + `POST /settings/popup`. |
 | **FS-Q5** | Languages as full names; currencies compact "€ EUR" / "$ USD" / "MDL". |
-| **FS-Q6** | Drop-up on all screens; footer selectors visible on mobile. |
+| **FS-Q6** | *(amended 2026-07-15)* Rolled back to the original visibility: footer chips are desktop-only (`hidden lg:flex`), as before; mobile users change settings via the header popup. |
 
 ## Still open (blocked work is annotated in code/docs)
 

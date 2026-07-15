@@ -32,9 +32,9 @@ The footer MUST allow the user to change the language and the currency directly,
 
 | Q | Decision |
 |---|---|
-| **Q1 — Shared component** | **Literal reuse**: the footer uses the exact Jobs-filter component (`SimpleSelect`) extended with a `side="top"` prop — no visual-only copy. |
+| **Q1 — Shared component** | *(amended)* Footer triggers keep the original chip look (label + icon); the options panel literally reuses the shared project dropdown panel (`SelectContent`) as a drop-up. |
 | **Q2 — Arrow & collision** | Chevron points **up at rest** (drop-up affordance) and rotates when open; Radix collision detection **auto-flips downward** as the fallback when there is no room above. |
 | **Q3 — Animation** | Same as `motion-popup`/`transition-default`: fade + zoom + slide-from-bottom, 200ms ease-in-out (built into the shared Select content). |
 | **Q4 — Value source & sync** | Same single source of truth as the header popup: shared Inertia `settings` prop; writes via `POST /settings/popup` (session + 1-year cookie, HF-Q7). |
 | **Q5 — Options & labels** | Languages en/ro/ru shown as "English/Romanian/Russian"; currencies EUR/USD/MDL shown compact as "€ EUR" / "$ USD" / "MDL" (HF-Q9 format). |
-| **Q6 — Mobile** | Same drop-up on all screens; selectors are visible on mobile (previous footer chips were desktop-only). |
+| **Q6 — Mobile** | *(amended)* Original visibility restored: chips desktop-only; mobile changes via the header Settings popup. |
