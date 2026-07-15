@@ -14,6 +14,20 @@ recorded here. Session: 2026-07-14.
 
 **Additional decision (2026-07-14, dashboard requirements):** the appearance switcher is removed — the platform is **dark-theme only**. design-rules §2.1 light-theme inversion rules apply only if a light theme is ever reintroduced.
 
+## Header/Footer spec decisions (2026-07-15)
+
+| Q | Decision |
+|---|---|
+| **HF-Q1 — Profile button** | Text button (same form as "Join us") → `/dashboard` (role-aware hub). |
+| **HF-Q2 — Auth condition** | Logged in / active session (only technically detectable condition). |
+| **HF-Q3/Q4 — Popup motion & overlay** | Fade + scale (0.95→1) 200ms ease-in-out via the shared Radix dialog; overlay flat black 50% (`--color-overlay`); Esc AND overlay-click close; Language↔Currency views cross-fade. |
+| **HF-blue — color-accent-blue** | `#3E82FF` (the existing "light-blue"/Dashboard blue) → `--accent-blue`. |
+| **HF-Q5 — Icon placement** | Footer (per existing implementation); header carries Settings + Join us/Profile. |
+| **HF-Q6 — Currency icon** | Lucide `Coins` replaces the mismatched `Currency` icon. |
+| **HF-Q7 — Persistence** | Server session + 1-year cookie (`settings_language`/`settings_currency`), shared via Inertia `settings` prop — single source of truth; per-user cross-device storage deferred. |
+| **HF-Q8 — Options** | Languages: en/ro/ru. Currencies: EUR/USD/MDL (aligned with 002 FR-110). Labels only — full i18n later. |
+| **HF-Q9 — Currency format** | Symbol + code ("€ EUR") in footer; "(symbol) Name" in the popup list. |
+
 ## Still open (blocked work is annotated in code/docs)
 
 - **Q3** — Full theme-inversion token map beyond the existing OKLCH pairs; images/shadows/borders.

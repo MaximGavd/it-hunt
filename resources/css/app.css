@@ -66,6 +66,7 @@
 
     --color-brand: var(--brand-red);
     --color-brand-foreground: var(--brand-foreground);
+    --color-accent-blue: var(--accent-blue);
 }
 
 /*
@@ -130,6 +131,10 @@
     --brand-subtle: color-mix(in oklch, var(--brand-red) 10%, transparent);
     /* Q7: one global transition for all hover/state changes (§2.2). */
     --transition-default: 200ms ease-in-out;
+    /* header-footer-spec: Dashboard accent blue + popup overlay + popup motion. */
+    --accent-blue: #3e82ff;
+    --color-overlay: rgb(0 0 0 / 0.5);
+    /* motion-popup: fade + scale (zoom-95→100), 200ms ease-in-out — via dialog.tsx. */
     /* §2.3: body vertical rhythm between header ↔ body ↔ footer. */
     --spacing-body-y: 50px;
     /* Q1: proportional button radii (height × 0.214, rounded). */

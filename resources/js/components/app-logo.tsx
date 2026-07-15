@@ -10,7 +10,7 @@ export default function AppLogo() {
         <div className="flex items-center gap-2">
             <AppLogoMark className="size-7 shrink-0" />
             <span className="text-base font-semibold text-foreground group-data-[collapsible=icon]:hidden">
-                ITHunt
+                ITHUNT
             </span>
         </div>
     );

@@ -28,10 +28,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Inertia::share([
+            // Single source of truth for the settings popup AND footer
+            // (header-footer-spec §3): session → 1-year cookie → defaults.
             'settings' => function () {
+                $request = request();
+
+                $language = session('language', $request->cookie('settings_language'));
+                $currency = session('currency', $request->cookie('settings_currency'));
+
                 return [
-                    'language' => session('language'),
-                    'currency' => session('currency'),
+                    'language' => in_array($language, \App\Http\Controllers\SettingsController::LANGUAGES, true) ? $language : 'en',
+                    'currency' => in_array($currency, \App\Http\Controllers\SettingsController::CURRENCIES, true) ? $currency : 'EUR',
                 ];
             },
         ]);

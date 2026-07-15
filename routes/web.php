@@ -34,7 +34,6 @@ Route::get('/services', function (Request $request) {
 });
 
 Route::post('settings/popup', [SettingsController::class, 'popup'])->name('settings.popup');
-Route::get('settings/popup', [SettingsController::class, 'getCookies']);
 
 Route::get('dashboard', function () {
     return Inertia::render('dashboard');
