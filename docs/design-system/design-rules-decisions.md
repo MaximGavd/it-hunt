@@ -28,6 +28,17 @@ recorded here. Session: 2026-07-14.
 | **HF-Q8 — Options** | Languages: en/ro/ru. Currencies: EUR/USD/MDL (aligned with 002 FR-110). Labels only — full i18n later. |
 | **HF-Q9 — Currency format** | Symbol + code ("€ EUR") in footer; "(symbol) Name" in the popup list. |
 
+## Footer-selectors spec decisions (2026-07-15)
+
+| Q | Decision |
+|---|---|
+| **FS-Q1** | Literal reuse of the Jobs-filter dropdown: `SimpleSelect` + `side="top"`. |
+| **FS-Q2** | Chevron up at rest, rotates when open; Radix collision auto-flip as fallback. |
+| **FS-Q3** | 200ms ease-in-out (shared Select fade/zoom/slide animation). |
+| **FS-Q4** | Same source of truth as popup: shared `settings` prop + `POST /settings/popup`. |
+| **FS-Q5** | Languages as full names; currencies compact "€ EUR" / "$ USD" / "MDL". |
+| **FS-Q6** | Drop-up on all screens; footer selectors visible on mobile. |
+
 ## Still open (blocked work is annotated in code/docs)
 
 - **Q3** — Full theme-inversion token map beyond the existing OKLCH pairs; images/shadows/borders.
