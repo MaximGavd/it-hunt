@@ -144,3 +144,32 @@ Blocks: spec 003 T007 (Phase 3). Phases 4 to 6 do not depend on it.
 **Next:** Phase 4 (User Story 2) has four tasks (T009–T012), and nothing in it depends on D9. Nothing was committed.
 
 HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 01:24, 003 Phase 4: User Story 2 — clean page with every deprecation still on record (Priority: P1)
+
+A` are both `int(1008)`. With the env value set, both connections resolve to `{1008: path}`. With it unset, both resolve to `[]`.
+- **T011, ticked, no file change:** `curl -s /` returns 200 and the body starts at `<!DOCTYPE html>`, which Blade emits in upper case. It contains no `Deprecated`, `<br />` or `<b>`.
+- **T012, left unticked.** A request's log does not hold everything the request raises.
+  - The log gained two lines for the request, the vendor `config/database.php` notices at lines 62 and 82.
+  - An in-process probe saw six deprecations. The other four are `Using null as an array offset` at `vendor/symfony/http-foundation/ResponseHeaderBag.php:162`, from `setCookie()` with a null domain.
+  - Those four fire after the framework installs its error handler. They go to the `null` deprecations channel and never reach the log. This is the same mechanism as existing Finding 11.
+  - The implementer measured the count of four in-process. It did not measure the count over HTTP.
+
+### Scope check
+`git status` shows only `config/database.php`, `tasks.md` and `regression.md` (plus the driver's own `hunt/` files). That matches the implementer's report. Only the three checkboxes were ticked in `tasks.md`.
+
+### Other results
+- **PHPUnit:** `php artisan test` gives 216 deprecated, 74 passed, 0 failed. The earlier "53 deprecated" is not comparable, because the suite grew from 66 to 290 tests. `--display-deprecations` now lists only the two vendor notices. The two notices from `config/database.php` are gone.
+- **Regression log:**
+  - Finding 1 and Finding 2 are now marked Resolved (2026-11-26).
+  - I did not independently re-verify the Finding 2 state change.
+  - A Phase 4 verification section was appended, and Finding 19 records the cookie deprecations.
+
+### Open decision
+Closing T012 and SC-203 means making request-time deprecations reach the log. That is `config/logging.php` or `LOG_DEPRECATIONS_CHANNEL`, which is outside the three files `plan.md` scopes this feature to. `.env` is untracked.
+1. **Route deprecations to a real channel.** Set the `deprecations` channel in `config/logging.php` to `single` or `stack`. This widens the three-file boundary and needs a plan change. It closes Findings 11 and 19 together.
+2. **Leave it as is.** Record Findings 11 and 19 as accepted limits and amend T012 or SC-203 to cover only config-load deprecations.
+
+Nothing was committed. Next after this phase is Phase 5 (User Story 3, four tasks, T013–T016).
+
+HUNT_RESULT: OPEN_DECISION
