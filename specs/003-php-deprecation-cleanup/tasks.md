@@ -72,10 +72,10 @@
 **Goal**: A maintainer opens regression.md and finds one entry per diagnosed finding, each with its symptom, location, reproduction, impact, and resolution state.
 **Independent Test**: Read regression.md → all seven findings from the 2026-09-11 diagnosis are present with five parts each, and the latent entry states the condition that would make it fire.
 
-- [ ] T013 [US3] Verify every finding diagnosed on 2026-09-11 is present in regression.md carrying all five mandatory parts — symptom, location, reproduction, impact, state (FR-230/231).
-- [ ] T014 [US3] Update each resolved entry's state in regression.md within the same change that resolves it, appending never deleting (FR-233).
-- [ ] T015 [US3] Add an entry for any further finding surfaced while implementing this feature, including latent ones, stating the condition that would make each fire (FR-232).
-- [ ] T016 [P] [US3] Verify the log holds one entry per finding and that no entry is missing any of the five parts (SC-208).
+- [X] T013 [US3] Verify every finding diagnosed on 2026-09-11 is present in regression.md carrying all five mandatory parts — symptom, location, reproduction, impact, state (FR-230/231).
+- [X] T014 [US3] Update each resolved entry's state in regression.md within the same change that resolves it, appending never deleting (FR-233).
+- [X] T015 [US3] Add an entry for any further finding surfaced while implementing this feature, including latent ones, stating the condition that would make each fire (FR-232).
+- [X] T016 [P] [US3] Verify the log holds one entry per finding and that no entry is missing any of the five parts (SC-208).
 
 **Checkpoint**: every diagnosed finding is on record with its reproduction and its state.
 
