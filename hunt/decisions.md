@@ -60,6 +60,11 @@ currently reports every key missing in ro and ru. Only UI strings and Laravel PH
 no user data. docs/privacy-processors.md already lists the processor (T046).
 Recommendation: (a), run by a human who holds the key.
 Blocks: spec 005 T021 (Phase 3), T038 (Phase 5), T043 (Phase 6); T048 (Phase 7) depends on them.
+Also blocks T044 and T045 (Phase 7), checked 2026-11-26: `lang/ro.json` and `lang/ru.json` are still
+`{}`, so axe in ro/ru would only see English fallbacks (SC-407) and the `translations` prop would
+measure ~0 KB instead of the real size (SC-408). Regression finding 21 projects ~45-50 KB transmitted
+for the real ru catalogue against the 30 KB cap, so the real measurement may then need a second
+decision (JSON encoder flag, per-page key scoping, or a tighter key set).
 
 ## Redesign items (frame 3, "queued for a human")
 - Q10 "For you" tag logic: product behaviour the boards do not define.
@@ -171,5 +176,65 @@ Closing T012 and SC-203 means making request-time deprecations reach the log. Th
 2. **Leave it as is.** Record Findings 11 and 19 as accepted limits and amend T012 or SC-203 to cover only config-load deprecations.
 
 Nothing was committed. Next after this phase is Phase 5 (User Story 3, four tasks, T013–T016).
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 01:56, 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3) (blocker)
+
+Phase 6 is blocked and I didn't dispatch the implementer or the tester, because neither could change this.
+
+**Spec and phase:** `specs/005-automatic-language-translation`, Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3). Checkpoint: "Emails follow recipient language." Only T043 is unticked in this phase. T039–T042 were already ticked from an earlier pass and I left them alone.
+
+**Why T043 can't run:** it means running `php artisan i18n:fill` and committing the filled `lang/` files. I re-checked just now, and the translation provider is still off:
+- `php artisan i18n:fill --locale=ro,ru --dry-run` reports "Translation provider unavailable: Machine translation is disabled (TRANSLATION_DRIVER=null)". It shows 481 keys still missing for `ro`.
+- `config('translation.driver')` is `null` and the API key is empty (length 0).
+- `lang/en.json`, `lang/ro.json` and `lang/ru.json` are still 3 bytes each.
+- `i18n:check` reports every key missing in `ro` and `ru`.
+
+I did not read `.env`, so these values come from the resolved config.
+
+Hand-translating 481 keys into Romanian and Russian would skip the review step `research.md` §2 sets for this command. It would also settle the open question in `hunt/decisions.md` D8, which isn't mine to settle. D8 is still OPEN and covers T021, T038 and T043.
+
+**Open decision D8 (unanswered):**
+- (a) Set `TRANSLATION_DRIVER=anthropic` and `ANTHROPIC_API_KEY` in `.env`. Then run `php artisan i18n:fill --locale=ro,ru` and commit the `lang/` diff. Only UI strings and Laravel PHP groups are sent, no user data, and `docs/privacy-processors.md` already lists the processor.
+- (b) Translate `lang/ro.json`, `lang/ru.json` and `lang/{ro,ru}/*.php` by hand, or with a tool a person reviews.
+- I recommend (a), run by someone who holds the key.
+
+**Files changed:** none. `tasks.md` is unchanged, T043 stays unticked, and nothing was committed.
+
+**Verdicts:** no `SC-` verdicts, because the tester wasn't run. The only criterion tied to T043 is FR-411 (the catalogue filled and `i18n:check` green), and it is not met. Rounds used: 0.
+
+**Next:** once someone answers D8 and the `lang/` files are filled, re-run `/spec-implement 005` for T043. After that, Phase 7 (Polish) has 5 tasks, T044–T048, and T048 depends on T021, T038 and T043.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 01:56, 005 Phase 7: Polish & Cross-Cutting (decision)
+
+I did not dispatch the implementer or the tester, and T044, T045 and T048 are all still unticked. Phase 7 depends on decision D8, which is still open.
+
+**Spec and phase:** `specs/005-automatic-language-translation`, Phase 7: Polish & Cross-Cutting. This run covers T044, T045 and T048.
+
+**Why it can't run:** all three tasks need the real Romanian and Russian catalogues, and those don't exist.
+- `lang/ro.json` and `lang/ru.json` are still empty (3 bytes each).
+- `php artisan i18n:fill --locale=ro,ru --dry-run` reports "Translation provider unavailable: Machine translation is disabled (TRANSLATION_DRIVER=null)", with 481 keys still missing.
+- T021, T038 and T043 never ran, because they need `TRANSLATION_DRIVER=anthropic` and an `ANTHROPIC_API_KEY`.
+- **T044 (axe in ro and ru):** it would only see English fallbacks. A pass would not be evidence for SC-407, and I won't tick it on that basis.
+- **T045 (Lighthouse and the 30 KB `translations` prop):** the prop would measure close to nothing. Regression finding 21 projects about 45–50 KB transmitted for a real Russian catalogue, against the 30 KB cap in SC-408.
+- **T048 (quickstart steps 1–11):** steps 2, 3, 4 and 8 need the filled catalogue and a live driver.
+
+I didn't make up translations by hand or use a pseudo catalogue to get a pass. That would settle D8 myself, and it would weaken the criteria.
+
+**Open decisions:**
+- **D8, unanswered:** either (a) set `TRANSLATION_DRIVER=anthropic` and `ANTHROPIC_API_KEY`, run `php artisan i18n:fill --locale=ro,ru`, and commit the `lang/` diff, or (b) translate the files by hand or with a tool a person reviews. I recommend (a), run by whoever holds the key.
+- **Possible second decision, once the catalogue is real:** the 30 KB cap may fail. The fix would be a JSON encoder flag, per-page key scoping, or a smaller key set.
+
+**Files changed:**
+- I only added a note to D8 in `hunt/decisions.md`. It says D8 also blocks T044 and T045, and records the finding 21 projection.
+- `tasks.md` is unchanged and no application code changed.
+- I ran no git commands and committed nothing.
+
+**Verdicts:** none. SC-407 and SC-408 were not measured, and the quickstart was not run. No remediation round was used.
+
+**Next:** once D8 is answered and T021, T038 and T043 are done, re-run `/spec-implement 005` for T044, T045 and T048.
 
 HUNT_RESULT: OPEN_DECISION

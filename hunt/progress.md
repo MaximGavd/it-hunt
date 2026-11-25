@@ -11,3 +11,5 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 01:26  GREEN 003 Phase 5: User Story 3 — every finding is on record (Priority: P2)
     reasons: on.md` and `tasks.md` modified. One stray untracked `.playwright-cli/` directory was left by the tester; I did not delete it.  **Next:** this is the last phase in `tasks.md`, but the spec is not complete: T007, T009–T012, T020, T021 and T023 are unticked. Nothing was committed.  HUNT_RESULT: BLOCKED
 - 2026-11-26 01:36  BLOCKED 003 Phase 6: Polish & Cross-Cutting (branch hunt/003-p6 kept)
+- 2026-11-26 01:56  BLOCKED 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3) (branch hunt/005-p6 kept)
+- 2026-11-26 01:56  OPEN_DECISION 005 Phase 7: Polish & Cross-Cutting (branch hunt/005-p7 kept)
