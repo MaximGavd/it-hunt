@@ -50,8 +50,97 @@ Options: keep AI_FOR_YOU_CONFIDENCE=0.75 or change it; label scores as AI or key
 Recommendation: keep 0.75 until the eval set says otherwise; always show which kind of score it is.
 Blocks: 3.8.
 
+## D8 Translation provider key for i18n:fill (spec 005, T021, T038, T043)
+Status: OPEN
+Options: (a) set TRANSLATION_DRIVER=anthropic and ANTHROPIC_API_KEY in .env, then run
+`php artisan i18n:fill --locale=ro,ru` and commit the lang/ diff; (b) translate lang/ro.json,
+lang/ru.json and lang/{ro,ru}/*.php by hand or with a tool a person reviews.
+Facts: driver is `null` and api_key is empty, so i18n:fill cannot produce any entry. `i18n:check`
+currently reports every key missing in ro and ru. Only UI strings and Laravel PHP groups are sent,
+no user data. docs/privacy-processors.md already lists the processor (T046).
+Recommendation: (a), run by a human who holds the key.
+Blocks: spec 005 T021 (Phase 3), T038 (Phase 5), T043 (Phase 6); T048 (Phase 7) depends on them.
+
 ## Redesign items (frame 3, "queued for a human")
 - Q10 "For you" tag logic: product behaviour the boards do not define.
 - Role choice at sign-up, notification content, profile strength formula, save and share, AI-drafted
   descriptions: behaviour the boards do not define.
 - A provider key and the production database: missing access.
+
+## 2026-11-26 01:15, 005 Phase 3: User Story 1 — Interface switches language instantly (Priority: P1)
+
+**Phase 3 (spec 005) is blocked: T021 can't run without a translation provider key, and none is configured.** I didn't dispatch `spec-implementer` or `spec-tester`, because neither could have done the work.
+
+**What T021 needs:** `php artisan i18n:fill --locale=ro,ru` machine-translates the missing strings through the bound provider.
+
+**What's configured:**
+- `config('translation.driver')` is `null`.
+- `api_key` is empty.
+- `i18n:check` currently lists every key as missing in `ro` and `ru`, including the Laravel `validation.php` attribute entries.
+- `lang/ro.json` and `lang/ru.json` are empty (3 bytes each).
+
+The null driver reports every translation as unavailable, so the command would write nothing. Writing the translations by hand would mean making up output for a step the spec assigns to a provider, which I didn't do.
+
+**What I changed:**
+- I added decision `D8` to `hunt/decisions.md`, status OPEN. It covers T021, T038 and T043, and T048 depends on them.
+- It gives two options: (a) set `TRANSLATION_DRIVER=anthropic` and `ANTHROPIC_API_KEY`, then run the fill and commit the `lang/` diff, or (b) translate by hand or with a tool a person reviews. I recommend (a).
+- `tasks.md` is unchanged. T021 stays unticked, and T013–T020 were already done.
+- I ran no git commands and didn't touch the specs or `lang/`.
+
+**Next:** once someone answers D8 and the `lang/` files are filled, re-run `/spec-implement 005` to verify the phase.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26, 003 Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1)
+
+**D9 `application-mcp` needs an MCP endpoint the application does not have (spec 003, T007, SC-202).**
+Status: OPEN
+Facts: the transport half of SC-202 is met. A strict parser reads every structured response with zero
+bytes stripped (14 of 14 payloads, recorded in `regression.md`, finding 6 and the Phase 3 verification
+section). The connection half cannot be met. `/` is `GET|HEAD` only and no route matches `mcp`. No MCP
+server package is installed; `mcp/sdk` appears in `composer.lock` only as an optional `suggest` of the
+Anthropic SDK. `application-mcp` points at the Laravel root (`http://127.0.0.1:8000/`), which is not an
+MCP endpoint, so a handshake there could never complete. `plan.md` scopes this feature to "No route,
+screen, table, or column changes".
+Options: (a) amend SC-202 and T007 to the transport clause only, which is met, and tick T007; (b) add a
+Streamable-HTTP MCP endpoint under its own spec (new route, package, auth and exposure decisions); (c)
+repoint or remove the `application-mcp` entry in `~/.claude.json`, since it targets the wrong URL.
+Recommendation: (a) plus (c). (b) is a product decision about exposing the app to agents.
+Blocks: spec 003 T007 (Phase 3). Phases 4 to 6 do not depend on it.
+
+## 2026-11-26 01:16, 003 Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1)
+
+## Completion Report: spec 003, Phase 3 (User Story 1)
+
+**Spec and phase:** `specs/003-php-deprecation-cleanup`, "Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1)". Checkpoint: "machine clients — including `application-mcp` — consume the application again."
+
+**Tasks:**
+- **T007: left unticked.** It is the only open task in the phase.
+- **T006 and T008:** already ticked from an earlier pass, untouched.
+
+**Why I didn't dispatch the implementer or tester:** T007 is blocked by a missing precondition, and nothing either agent could do would change that. I re-checked the blocker instead:
+- `/` is registered as `GET|HEAD` only, and no route in `routes/` matches `mcp`.
+- No MCP server package is installed. The `mcp/sdk` hit in `composer.lock` is only an optional `suggest` entry of the Anthropic SDK.
+- `application-mcp` points at the Laravel root, so a handshake there could never complete. `plan.md` says "No route, screen, table, or column changes", so adding an endpoint is out of scope.
+
+**Files changed:** only `hunt/decisions.md`, where I added decision D9. `regression.md` already holds the before and after for finding 6, so I left it alone. No application code changed.
+
+**Verdicts:**
+- **SC-202, parse clause: PASS.** 14 of 14 structured payloads parse under a strict parser with zero bytes stripped. This is the evidence in `regression.md`, which I did not re-measure.
+- **SC-202, connection clause: BLOCKED.** The application has no MCP endpoint.
+- **Not re-checked in this session:**
+  - I did not re-run the curl checks. Bash refused the combined route-list and curl command.
+  - I did not re-run the `php artisan route:list` check, so the no-MCP-route finding rests on a grep of `routes/` plus the earlier recording.
+  - I did not look at the `~/.claude.json` entry; I rely on the earlier recording of its URL.
+
+**Rounds used:** 0, with no remediation round.
+
+**Open decision, D9** (appended to `hunt/decisions.md`, still unanswered):
+- (a) Amend SC-202 and T007 to the transport clause only, which is met, and tick T007.
+- (b) Build an MCP endpoint under its own spec.
+- (c) Repoint or remove the `application-mcp` entry in `~/.claude.json`.
+- I recommend (a) plus (c). (b) is a product decision about exposing the app to agents.
+
+**Next:** Phase 4 (User Story 2) has four tasks (T009–T012), and nothing in it depends on D9. Nothing was committed.
+
+HUNT_RESULT: OPEN_DECISION

@@ -1,0 +1,24 @@
+{
+  "blocked": {},
+  "consecutive_red": 0,
+  "history": [
+    {
+      "at": "2026-11-26 01:15",
+      "outcome": "OPEN_DECISION",
+      "phase": 3,
+      "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 01:16",
+      "outcome": "OPEN_DECISION",
+      "phase": 3,
+      "slice": "specs/003-php-deprecation-cleanup"
+    }
+  ],
+  "redesign_done": [],
+  "skipped": {
+    "specs/003-php-deprecation-cleanup": "open decision at 003 Phase 3: User Story 1 \u2014 machine clients receive a parseable body (Priority: P1)",
+    "specs/005-automatic-language-translation": "open decision at 005 Phase 3: User Story 1 \u2014 Interface switches language instantly (Priority: P1)"
+  },
+  "tests_baseline": 45
+}
