@@ -84,7 +84,7 @@ specs/002-vacancy-page/
 │   ├── filters.md       #   vacancy filters + AI suggestions + approval
 │   ├── applicants.md    #   scored/grouped applicant list, ranking, decline
 │   └── auth.md          #   Google/LinkedIn/email + role selection
-└── tasks.md             # Phase 2: /speckit-tasks output (created later)
+└── tasks.md             # Phase 2: /spec-add task breakdown
 ```
 
 ### Source Code (repository root) — additions to the 001 layout

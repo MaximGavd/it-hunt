@@ -3,6 +3,11 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
+// Keep PHP diagnostics out of the response body and write them to the application log instead...
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__.'/../storage/logs/laravel.log');
+
 define('LARAVEL_START', microtime(true));
 
 // Determine if the application is in maintenance mode...

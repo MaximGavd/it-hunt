@@ -4,12 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { type TranslateFn, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Response templates', href: '/employer/templates' }];
 
 interface TemplateRow {
     id: number;
@@ -19,17 +18,29 @@ interface TemplateRow {
     is_default: boolean;
 }
 
-const typeLabels: Record<TemplateRow['type'], string> = {
-    invite: 'Invite to interview',
-    request_info: 'Request additional information',
-    advance: 'Move to next stage',
-    reject: 'Decline candidate',
+/** Template type as interface text; the template subject and body stay as stored (FR-442). */
+const typeLabel = (type: TemplateRow['type'], t: TranslateFn): string => {
+    switch (type) {
+        case 'invite':
+            return t('Invite to interview');
+        case 'request_info':
+            return t('Request additional information');
+        case 'advance':
+            return t('Move to next stage');
+        case 'reject':
+            return t('Decline candidate');
+    }
 };
 
 export default function Templates({ templates, hasCompany }: { templates: TemplateRow[]; hasCompany: boolean }) {
-    const { data, setData, put, processing, errors, recentlySuccessful } = useForm({
-        templates: templates.map((t) => ({ id: t.id, type: t.type, subject: t.subject ?? '', body: t.body })),
+    const { t } = useT();
+    const { data, setData, put, processing, errors, recentlySuccessful, clearErrors } = useForm({
+        templates: templates.map((row) => ({ id: row.id, type: row.type, subject: row.subject ?? '', body: row.body })),
     });
+
+    useResetErrorsOnLocaleChange({ clearErrors });
+
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('Response templates'), href: '/employer/templates' }];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -41,28 +52,33 @@ export default function Templates({ templates, hasCompany }: { templates: Templa
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Response templates" />
+            <Head title={t('Response templates')} />
             <div className="max-w-2xl space-y-6 px-4 py-6">
                 <HeadingSmall
-                    title="Response templates"
-                    description="One-click messages sent to candidates — {vacancy} and {company} are replaced automatically"
+                    title={t('Response templates')}
+                    description={t('One-click messages sent to candidates — :vacancy and :company are replaced automatically', {
+                        vacancy: '{vacancy}',
+                        company: '{company}',
+                    })}
                 />
 
                 {!hasCompany && (
                     <p className="rounded-md border p-4 text-sm">
-                        Create your <Link href="/employer/company" className="underline underline-offset-4">company profile</Link> first.
+                        <Link href="/employer/company" className="underline underline-offset-4">
+                            {t('Create your company profile first.')}
+                        </Link>
                     </p>
                 )}
 
                 <form onSubmit={submit} className="grid gap-8">
-                    {data.templates.map((t, i) => (
-                        <fieldset key={t.id} className="grid gap-3 rounded-xl border p-4">
-                            <legend className="px-1 text-sm font-semibold">{typeLabels[t.type as TemplateRow['type']]}</legend>
+                    {data.templates.map((template, i) => (
+                        <fieldset key={template.id} className="grid gap-3 rounded-xl border p-4">
+                            <legend className="px-1 text-sm font-semibold">{typeLabel(template.type, t)}</legend>
                             <div className="grid gap-2">
-                                <Label htmlFor={`subject-${t.id}`}>Subject</Label>
+                                <Label htmlFor={`subject-${template.id}`}>{t('Subject')}</Label>
                                 <Input
-                                    id={`subject-${t.id}`}
-                                    value={t.subject}
+                                    id={`subject-${template.id}`}
+                                    value={template.subject}
                                     onChange={(e) => {
                                         const next = [...data.templates];
                                         next[i] = { ...next[i], subject: e.target.value };
@@ -71,12 +87,12 @@ export default function Templates({ templates, hasCompany }: { templates: Templa
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor={`body-${t.id}`}>Message</Label>
+                                <Label htmlFor={`body-${template.id}`}>{t('Message')}</Label>
                                 <textarea
-                                    id={`body-${t.id}`}
+                                    id={`body-${template.id}`}
                                     rows={6}
                                     className={textareaClass}
-                                    value={t.body}
+                                    value={template.body}
                                     onChange={(e) => {
                                         const next = [...data.templates];
                                         next[i] = { ...next[i], body: e.target.value };
@@ -91,7 +107,7 @@ export default function Templates({ templates, hasCompany }: { templates: Templa
                     {data.templates.length > 0 && (
                         <div className="flex items-center gap-4">
                             <Button type="submit" variant="cta" disabled={processing}>
-                                Save templates
+                                {t('Save templates')}
                             </Button>
                             <Transition
                                 show={recentlySuccessful}
@@ -100,7 +116,7 @@ export default function Templates({ templates, hasCompany }: { templates: Templa
                                 leave="transition ease-in-out"
                                 leaveTo="opacity-0"
                             >
-                                <p className="text-sm text-neutral-600">Saved</p>
+                                <p className="text-sm text-neutral-600">{t('Saved')}</p>
                             </Transition>
                         </div>
                     )}

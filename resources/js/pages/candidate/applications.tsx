@@ -1,11 +1,10 @@
 import HeadingSmall from '@/components/heading-small';
 import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
+import { useFormat, useT } from '@/lib/i18n';
+import { stageLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
-import { formatTag } from '@/lib/labels';
 import { Head, Link } from '@inertiajs/react';
-
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'My applications', href: '/applications' }];
 
 interface ApplicationRow {
     id: number;
@@ -29,50 +28,62 @@ const stageVariant = (stage: string): 'default' | 'secondary' | 'destructive' | 
 };
 
 export default function Applications({ applications, notifications }: { applications: ApplicationRow[]; notifications: NotificationRow[] }) {
+    const { t } = useT();
+    const format = useFormat();
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('My applications'), href: '/applications' }];
+
+    // `applied_at` is a calendar date (YYYY-MM-DD), so it is read as UTC to never shift a day.
+    const appliedOn = (date: string | null) => (date ? format.date(date, { dateStyle: 'medium', timeZone: 'UTC' }) : '');
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="My applications" />
+            <Head title={t('My applications')} />
             <div className="max-w-3xl space-y-8 px-4 py-6">
                 <div className="space-y-4">
-                    <HeadingSmall title="My applications" description="Track the status of every job you applied to" />
+                    <HeadingSmall title={t('My applications')} description={t('Track the status of every job you applied to')} />
 
                     {applications.length === 0 && (
                         <div className="rounded-xl border p-8 text-center">
-                            <p className="font-medium">No applications yet.</p>
+                            <p className="font-medium">{t('No applications yet.')}</p>
                             <Link href="/jobs" className="mt-2 inline-block text-sm underline underline-offset-4">
-                                Browse jobs
+                                {t('Browse jobs')}
                             </Link>
                         </div>
                     )}
 
                     <ul className="grid gap-3">
-                        {applications.map((a) => (
-                            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-4">
-                                <div>
-                                    <Link href={`/jobs/${a.vacancy.slug}`} className="font-medium hover:underline">
-                                        {a.vacancy.title}
-                                    </Link>
-                                    <p className="text-sm text-muted-foreground">
-                                        {a.vacancy.company} · applied {a.applied_at}
-                                        {a.vacancy.status === 'closed' ? ' · vacancy closed' : ''}
-                                    </p>
-                                </div>
-                                <Badge variant={stageVariant(a.stage)}>{formatTag(a.stage)}</Badge>
-                            </li>
-                        ))}
+                        {applications.map((a) => {
+                            const replacements = { company: a.vacancy.company ?? '', date: appliedOn(a.applied_at) };
+
+                            return (
+                                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-4">
+                                    <div>
+                                        <Link href={`/jobs/${a.vacancy.slug}`} className="font-medium hover:underline">
+                                            {a.vacancy.title}
+                                        </Link>
+                                        <p className="text-muted-foreground text-sm">
+                                            {a.vacancy.status === 'closed'
+                                                ? t(':company · applied :date · vacancy closed', replacements)
+                                                : t(':company · applied :date', replacements)}
+                                        </p>
+                                    </div>
+                                    <Badge variant={stageVariant(a.stage)}>{stageLabel(a.stage, t)}</Badge>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
 
                 {notifications.length > 0 && (
                     <div className="space-y-4">
-                        <HeadingSmall title="Updates" description="Messages from employers" />
+                        <HeadingSmall title={t('Updates')} description={t('Messages from employers')} />
                         <ul className="grid gap-3">
                             {notifications.map((n) => (
                                 <li key={n.id} className="rounded-xl border p-4">
                                     <p className="text-sm font-medium">
                                         {n.data?.vacancy} — {n.data?.company}
                                     </p>
-                                    {n.data?.message && <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{n.data.message}</p>}
+                                    {n.data?.message && <p className="text-muted-foreground mt-1 text-sm whitespace-pre-line">{n.data.message}</p>}
                                 </li>
                             ))}
                         </ul>

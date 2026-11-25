@@ -63,6 +63,6 @@ class ProfileController extends Controller
             $validated,
         );
 
-        return back()->with('success', 'Profile saved.');
+        return back()->with('success', __('Profile saved.'));
     }
 }

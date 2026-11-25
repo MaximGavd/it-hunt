@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Candidate;
 use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
 use App\Models\VacancyView;
+use App\Services\Translation\ContentTranslator;
+use App\Services\Translation\TranslatableField;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,10 +14,19 @@ use Inertia\Response;
 /**
  * Public vacancy page: GET /jobs/{vacancy:slug} (spec 001 T023).
  * Closed vacancies keep their canonical page but stop accepting applications.
+ *
+ * Spec 005: `vacancy.*` always carries the stored original (FR-427). Cached
+ * translations of title and description ride along in `translated`; fields
+ * with no valid cache entry are resolved after first paint by the deferred
+ * `contentTranslations` prop, never in this request (FR-422,
+ * contracts/content-translation.md). With no provider configured the prop is
+ * left out altogether and the originals show quietly. The follow-up re-runs
+ * this action, so ContentTranslator::deferredProp() keeps the prop in the
+ * partial response even when another request cached everything meanwhile.
  */
 class VacancyController extends Controller
 {
-    public function show(Request $request, Vacancy $vacancy): Response
+    public function show(Request $request, Vacancy $vacancy, ContentTranslator $translator): Response
     {
         abort_unless(in_array($vacancy->status, ['published', 'closed'], true), 404);
 
@@ -24,6 +35,11 @@ class VacancyController extends Controller
         $profile = $request->user()?->candidateProfile;
         $alreadyApplied = $profile !== null
             && $vacancy->applications()->where('candidate_profile_id', $profile->id)->exists();
+
+        $locale = app()->getLocale();
+        $fields = [TranslatableField::for($vacancy, 'title'), TranslatableField::for($vacancy, 'description')];
+        $hits = $translator->lookup($fields, $locale);
+        $client = $request->session()->getId() ?: (string) $request->ip();
 
         return Inertia::render('vacancy', [
             'vacancy' => [
@@ -38,6 +54,7 @@ class VacancyController extends Controller
                 'salary_min' => $vacancy->salary_min,
                 'salary_max' => $vacancy->salary_max,
                 'currency' => $vacancy->currency,
+                'salary' => $vacancy->salaryOriginalBlock(),
                 'work_type' => $vacancy->work_type,
                 'employment_type' => $vacancy->employment_type,
                 'location' => $vacancy->location,
@@ -50,6 +67,11 @@ class VacancyController extends Controller
                 'size' => $vacancy->company?->size,
                 'verified' => $vacancy->company?->isVerified() ?? false,
             ],
+            'translated' => [
+                'title' => $hits[$fields[0]->key()] ?? null,
+                'description' => $hits[$fields[1]->key()] ?? null,
+            ],
+            ...$translator->deferredProp($request, $fields, $hits, $locale, $client),
             'alreadyApplied' => $alreadyApplied,
             'canApply' => $vacancy->status === 'published' && ! $alreadyApplied,
             'isCandidate' => $request->user() === null || $request->user()->isCandidate(),

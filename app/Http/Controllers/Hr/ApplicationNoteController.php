@@ -26,6 +26,6 @@ class ApplicationNoteController extends Controller
             'body' => $validated['body'],
         ]);
 
-        return back()->with('success', 'Note added.');
+        return back()->with('success', __('Note added.'));
     }
 }

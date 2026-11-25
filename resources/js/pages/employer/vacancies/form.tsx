@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { vacancyTagLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -41,13 +43,14 @@ const fromCsv = (value: string) =>
 
 export default function VacancyForm({ company, vacancy }: Props) {
     const editing = vacancy !== null;
+    const { t } = useT();
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Vacancies', href: '/employer/vacancies' },
-        { title: editing ? 'Edit vacancy' : 'New vacancy', href: '#' },
+        { title: t('Vacancies'), href: '/employer/vacancies' },
+        { title: editing ? t('Edit vacancy') : t('New vacancy'), href: '#' },
     ];
 
-    const { data, setData, post, put, processing, errors, transform } = useForm({
+    const { data, setData, post, put, processing, errors, transform, clearErrors } = useForm({
         title: vacancy?.title ?? '',
         description: vacancy?.description ?? '',
         required_skills_csv: toCsv(vacancy?.required_skills),
@@ -61,6 +64,8 @@ export default function VacancyForm({ company, vacancy }: Props) {
         employment_type: vacancy?.employment_type ?? '',
         location: vacancy?.location ?? '',
     });
+
+    useResetErrorsOnLocaleChange({ clearErrors });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -91,22 +96,28 @@ export default function VacancyForm({ company, vacancy }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={editing ? 'Edit vacancy' : 'New vacancy'} />
+            <Head title={editing ? t('Edit vacancy') : t('New vacancy')} />
             <div className="max-w-2xl space-y-6 px-4 py-6">
                 <HeadingSmall
-                    title={editing ? 'Edit vacancy' : 'Post a vacancy'}
-                    description={company ? `For ${company.name}` : 'Create your company first'}
+                    title={editing ? t('Edit vacancy') : t('Post a vacancy')}
+                    description={company ? t('For :company', { company: company.name }) : t('Create your company first')}
                 />
 
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="title">Title</Label>
-                        <Input id="title" required value={data.title} onChange={(e) => setData('title', e.target.value)} placeholder="e.g. Senior Frontend Engineer" />
+                        <Label htmlFor="title">{t('Title')}</Label>
+                        <Input
+                            id="title"
+                            required
+                            value={data.title}
+                            onChange={(e) => setData('title', e.target.value)}
+                            placeholder={t('e.g. Senior Frontend Engineer')}
+                        />
                         <InputError message={errors.title} />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="description">Description</Label>
+                        <Label htmlFor="description">{t('Description')}</Label>
                         <textarea
                             id="description"
                             required
@@ -120,20 +131,30 @@ export default function VacancyForm({ company, vacancy }: Props) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="skills">Required skills (comma-separated)</Label>
-                            <Input id="skills" value={data.required_skills_csv} onChange={(e) => setData('required_skills_csv', e.target.value)} placeholder="React, TypeScript" />
+                            <Label htmlFor="skills">{t('Required skills (comma-separated)')}</Label>
+                            <Input
+                                id="skills"
+                                value={data.required_skills_csv}
+                                onChange={(e) => setData('required_skills_csv', e.target.value)}
+                                placeholder="React, TypeScript"
+                            />
                             <InputError message={errors.required_skills_csv} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="tech">Technologies (comma-separated)</Label>
-                            <Input id="tech" value={data.technologies_csv} onChange={(e) => setData('technologies_csv', e.target.value)} placeholder="Next.js, Docker" />
+                            <Label htmlFor="tech">{t('Technologies (comma-separated)')}</Label>
+                            <Input
+                                id="tech"
+                                value={data.technologies_csv}
+                                onChange={(e) => setData('technologies_csv', e.target.value)}
+                                placeholder="Next.js, Docker"
+                            />
                             <InputError message={errors.technologies_csv} />
                         </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="seniority">Seniority</Label>
+                            <Label htmlFor="seniority">{t('Seniority')}</Label>
                             <SimpleSelect
                                 id="seniority"
                                 className="w-full"
@@ -142,16 +163,16 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                 placeholder="—"
                                 options={[
                                     { value: '', label: '—' },
-                                    { value: 'junior', label: 'Junior' },
-                                    { value: 'mid', label: 'Mid' },
-                                    { value: 'senior', label: 'Senior' },
-                                    { value: 'lead', label: 'Lead' },
+                                    { value: 'junior', label: vacancyTagLabel('junior', t) },
+                                    { value: 'mid', label: vacancyTagLabel('mid', t) },
+                                    { value: 'senior', label: vacancyTagLabel('senior', t) },
+                                    { value: 'lead', label: vacancyTagLabel('lead', t) },
                                 ]}
                             />
                             <InputError message={errors.seniority} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="work_type">Work type</Label>
+                            <Label htmlFor="work_type">{t('Work type')}</Label>
                             <SimpleSelect
                                 id="work_type"
                                 className="w-full"
@@ -160,15 +181,15 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                 placeholder="—"
                                 options={[
                                     { value: '', label: '—' },
-                                    { value: 'remote', label: 'Remote' },
-                                    { value: 'hybrid', label: 'Hybrid' },
-                                    { value: 'office', label: 'Office' },
+                                    { value: 'remote', label: vacancyTagLabel('remote', t) },
+                                    { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
+                                    { value: 'office', label: vacancyTagLabel('office', t) },
                                 ]}
                             />
                             <InputError message={errors.work_type} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="employment_type">Employment</Label>
+                            <Label htmlFor="employment_type">{t('Employment')}</Label>
                             <SimpleSelect
                                 id="employment_type"
                                 className="w-full"
@@ -177,10 +198,10 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                 placeholder="—"
                                 options={[
                                     { value: '', label: '—' },
-                                    { value: 'full', label: 'Full-time' },
-                                    { value: 'part', label: 'Part-time' },
-                                    { value: 'contract', label: 'Contract' },
-                                    { value: 'intern', label: 'Internship' },
+                                    { value: 'full', label: t('Full-time') },
+                                    { value: 'part', label: t('Part-time') },
+                                    { value: 'contract', label: t('Contract') },
+                                    { value: 'intern', label: t('Internship') },
                                 ]}
                             />
                             <InputError message={errors.employment_type} />
@@ -189,17 +210,17 @@ export default function VacancyForm({ company, vacancy }: Props) {
 
                     <div className="grid gap-4 sm:grid-cols-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="salary_min">Salary from</Label>
+                            <Label htmlFor="salary_min">{t('Salary from')}</Label>
                             <NumberInput id="salary_min" min={0} step={100} value={data.salary_min} onChange={(v) => setData('salary_min', v)} />
                             <InputError message={errors.salary_min} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="salary_max">Salary to</Label>
+                            <Label htmlFor="salary_max">{t('Salary to')}</Label>
                             <NumberInput id="salary_max" min={0} step={100} value={data.salary_max} onChange={(v) => setData('salary_max', v)} />
                             <InputError message={errors.salary_max} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="currency">Currency</Label>
+                            <Label htmlFor="currency">{t('Currency')}</Label>
                             <SimpleSelect
                                 id="currency"
                                 className="w-full"
@@ -214,23 +235,33 @@ export default function VacancyForm({ company, vacancy }: Props) {
                             <InputError message={errors.currency} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="location">Location</Label>
-                            <Input id="location" value={data.location} onChange={(e) => setData('location', e.target.value)} placeholder="Chișinău" />
+                            <Label htmlFor="location">{t('Location')}</Label>
+                            <Input
+                                id="location"
+                                value={data.location}
+                                onChange={(e) => setData('location', e.target.value)}
+                                placeholder={t('Chișinău')}
+                            />
                             <InputError message={errors.location} />
                         </div>
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="languages">Languages (comma-separated)</Label>
-                        <Input id="languages" value={data.languages_csv} onChange={(e) => setData('languages_csv', e.target.value)} placeholder="English, Romanian" />
+                        <Label htmlFor="languages">{t('Languages (comma-separated)')}</Label>
+                        <Input
+                            id="languages"
+                            value={data.languages_csv}
+                            onChange={(e) => setData('languages_csv', e.target.value)}
+                            placeholder={t('English, Romanian')}
+                        />
                         <InputError message={errors.languages_csv} />
                     </div>
 
                     <div className="flex items-center gap-3">
                         <Button type="submit" variant="cta" disabled={processing || !company}>
-                            {editing ? 'Save changes' : 'Create draft'}
+                            {editing ? t('Save changes') : t('Create draft')}
                         </Button>
-                        {!editing && <p className="text-sm text-muted-foreground">Created as a draft — publish from the vacancies list.</p>}
+                        {!editing && <p className="text-muted-foreground text-sm">{t('Created as a draft — publish from the vacancies list.')}</p>}
                     </div>
                 </form>
             </div>

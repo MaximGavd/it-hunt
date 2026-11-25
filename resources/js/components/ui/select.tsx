@@ -4,10 +4,41 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// Radix hides the rest of the page from assistive technology while a Select is
+// open (aria-hidden) but leaves it tabbable, which axe reports as
+// aria-hidden-focus on every page with an open drop-up (WCAG 2.2 AA, spec 005
+// NFR-401). `inert` makes the page unfocusable as well as hidden for as long as
+// the panel is open; the cleanup runs before Radix returns focus to the trigger.
+function useInertPageWhileOpen(open: boolean) {
+  React.useEffect(() => {
+    const root = open ? document.getElementById("app") : null
+    if (!root) return
+    root.inert = true
+    return () => {
+      root.inert = false
+    }
+  }, [open])
+}
+
 function Select({
+  open: openProp,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+  const [openState, setOpenState] = React.useState(props.defaultOpen ?? false)
+  useInertPageWhileOpen(openProp ?? openState)
+
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      open={openProp}
+      onOpenChange={(next) => {
+        setOpenState(next)
+        onOpenChange?.(next)
+      }}
+      {...props}
+    />
+  )
 }
 
 function SelectGroup({

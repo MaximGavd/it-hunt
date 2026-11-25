@@ -73,7 +73,7 @@ specs/001-it-hunt-mvp/
 │   ├── search.md
 │   ├── applications.md
 │   └── vacancies.md
-└── tasks.md             # Phase 2: /speckit-tasks output (created later)
+└── tasks.md             # Phase 2: /spec-add task breakdown
 ```
 
 ### Source Code (repository root)

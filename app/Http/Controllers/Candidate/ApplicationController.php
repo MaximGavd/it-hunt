@@ -9,17 +9,19 @@ use App\Models\CandidateProfile;
 use App\Models\Vacancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 
 /**
  * Apply to a vacancy: POST /vacancies/{vacancy}/apply (spec 001 T024/T026).
  * Supports registered candidates AND guests (email + resume, FR-007/FR-007a).
+ * Messages shown on the vacancy page use the active language (spec 005, FR-405).
  */
 class ApplicationController extends Controller
 {
     public function store(Request $request, Vacancy $vacancy): RedirectResponse
     {
         if ($vacancy->status !== 'published') {
-            return back()->withErrors(['apply' => 'This vacancy is no longer accepting applications.']);
+            return back()->withErrors(['apply' => __('This vacancy is no longer accepting applications.')]);
         }
 
         $user = $request->user();
@@ -29,7 +31,7 @@ class ApplicationController extends Controller
         }
 
         if ($user !== null) {
-            return back()->withErrors(['apply' => 'Employer accounts cannot apply to vacancies.']);
+            return back()->withErrors(['apply' => __('Employer accounts cannot apply to vacancies.')]);
         }
 
         return $this->applyAsGuest($request, $vacancy);
@@ -51,19 +53,20 @@ class ApplicationController extends Controller
             ->exists();
 
         if ($duplicate) {
-            return back()->withErrors(['apply' => 'You have already applied to this vacancy.']);
+            return back()->withErrors(['apply' => __('You have already applied to this vacancy.')]);
         }
 
         $application = Application::create([
             'vacancy_id' => $vacancy->id,
             'candidate_profile_id' => $profile->id,
             'stage' => 'applied',
+            'locale' => App::getLocale(), // language active at submit time (FR-451)
             'cover_note' => $validated['cover_note'] ?? null,
         ]);
 
         ScoreApplication::dispatch($application);
 
-        return back()->with('success', 'Application submitted. Good luck!');
+        return back()->with('success', __('Application submitted. Good luck!'));
     }
 
     private function applyAsGuest(Request $request, Vacancy $vacancy): RedirectResponse
@@ -80,7 +83,7 @@ class ApplicationController extends Controller
             ->exists();
 
         if ($duplicate) {
-            return back()->withErrors(['guest_email' => 'An application with this email already exists for this vacancy.']);
+            return back()->withErrors(['guest_email' => __('An application with this email already exists for this vacancy.')]);
         }
 
         $path = $request->file('resume')->store('resumes/guests');
@@ -92,11 +95,12 @@ class ApplicationController extends Controller
             'guest_email' => $validated['guest_email'],
             'guest_resume_path' => $path,
             'stage' => 'applied',
+            'locale' => App::getLocale(), // language active at submit time (FR-451)
             'cover_note' => $validated['cover_note'] ?? null,
         ]);
 
         ScoreApplication::dispatch($application);
 
-        return back()->with('success', 'Application submitted. The employer will contact you by email.');
+        return back()->with('success', __('Application submitted. The employer will contact you by email.'));
     }
 }

@@ -12,7 +12,7 @@ class Application extends Model
         'vacancy_id', 'candidate_profile_id',
         'guest_email', 'guest_name', 'guest_resume_path',
         'stage', 'ai_match_score', 'ai_category', 'ai_factors',
-        'ai_scored_at', 'is_ai_scored', 'cover_note',
+        'ai_scored_at', 'is_ai_scored', 'cover_note', 'locale',
     ];
 
     protected function casts(): array

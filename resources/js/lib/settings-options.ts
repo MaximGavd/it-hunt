@@ -2,7 +2,11 @@
  * Language & currency options (header-footer-spec §2.2/§3).
  * Canonical stored values are the codes; labels are display-only.
  * Defaults: English / EUR (spec tokens default-language / default-currency).
+ * Display names go through `t()` with literal keys (spec 005, FR-401) so the
+ * catalogue check sees every one; `label` stays the English source text.
  */
+import { type TranslateFn } from '@/lib/i18n';
+
 export interface LanguageOption {
     code: string;
     label: string;
@@ -29,8 +33,28 @@ export const CURRENCIES: CurrencyOption[] = [
 export const DEFAULT_LANGUAGE = 'en';
 export const DEFAULT_CURRENCY = 'EUR';
 
-export function languageLabel(code: string | undefined): string {
-    return LANGUAGES.find((l) => l.code === code)?.label ?? 'English';
+/** Language name in the active language; unknown codes read as English. */
+export function languageLabel(code: string | undefined, t: TranslateFn): string {
+    switch (code) {
+        case 'ro':
+            return t('Romanian');
+        case 'ru':
+            return t('Russian');
+        default:
+            return t('English');
+    }
+}
+
+/** Currency name in the active language; unknown codes read as the default (Euro). */
+export function currencyLabel(code: string | undefined, t: TranslateFn): string {
+    switch (code) {
+        case 'USD':
+            return t('US Dollar');
+        case 'MDL':
+            return t('Moldovan Leu');
+        default:
+            return t('Euro');
+    }
 }
 
 /** Footer/compact display, e.g. "€ EUR" (Q9 resolution: symbol + code). */

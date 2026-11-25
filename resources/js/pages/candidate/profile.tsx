@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { vacancyTagLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'My profile', href: '/profile' }];
 
 interface ProfileData {
     headline: string | null;
@@ -37,7 +37,8 @@ const fromCsv = (value: string) =>
         .filter(Boolean);
 
 export default function CandidateProfile({ profile }: { profile: ProfileData | null }) {
-    const { data, setData, put, processing, errors, recentlySuccessful, transform } = useForm({
+    const { t } = useT();
+    const { data, setData, put, processing, errors, recentlySuccessful, transform, clearErrors } = useForm({
         headline: profile?.headline ?? '',
         bio: profile?.bio ?? '',
         seniority: profile?.seniority ?? '',
@@ -52,6 +53,10 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
         salary_max: profile?.salary_max ?? ('' as number | ''),
         work_type: profile?.work_type ?? '',
     });
+
+    useResetErrorsOnLocaleChange({ clearErrors });
+
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('My profile'), href: '/profile' }];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -80,40 +85,34 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="My profile" />
+            <Head title={t('My profile')} />
             <div className="max-w-2xl space-y-6 px-4 py-6">
                 <HeadingSmall
-                    title="Candidate profile"
-                    description="Your skills and preferences power job matching and your personalized feed"
+                    title={t('Candidate profile')}
+                    description={t('Your skills and preferences power job matching and your personalized feed')}
                 />
 
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="headline">Headline</Label>
+                        <Label htmlFor="headline">{t('Headline')}</Label>
                         <Input
                             id="headline"
                             value={data.headline}
                             onChange={(e) => setData('headline', e.target.value)}
-                            placeholder="e.g. Frontend Developer (React/TypeScript)"
+                            placeholder={t('e.g. Frontend Developer (React/TypeScript)')}
                         />
                         <InputError message={errors.headline} />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="bio">About</Label>
-                        <textarea
-                            id="bio"
-                            rows={4}
-                            className={textareaClass}
-                            value={data.bio}
-                            onChange={(e) => setData('bio', e.target.value)}
-                        />
+                        <Label htmlFor="bio">{t('About')}</Label>
+                        <textarea id="bio" rows={4} className={textareaClass} value={data.bio} onChange={(e) => setData('bio', e.target.value)} />
                         <InputError message={errors.bio} />
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="seniority">Seniority</Label>
+                            <Label htmlFor="seniority">{t('Seniority')}</Label>
                             <SimpleSelect
                                 id="seniority"
                                 className="w-full"
@@ -122,29 +121,23 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                                 placeholder="—"
                                 options={[
                                     { value: '', label: '—' },
-                                    { value: 'junior', label: 'Junior' },
-                                    { value: 'mid', label: 'Mid' },
-                                    { value: 'senior', label: 'Senior' },
-                                    { value: 'lead', label: 'Lead' },
+                                    { value: 'junior', label: vacancyTagLabel('junior', t) },
+                                    { value: 'mid', label: vacancyTagLabel('mid', t) },
+                                    { value: 'senior', label: vacancyTagLabel('senior', t) },
+                                    { value: 'lead', label: vacancyTagLabel('lead', t) },
                                 ]}
                             />
                             <InputError message={errors.seniority} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="years">Years of experience</Label>
-                            <NumberInput
-                                id="years"
-                                min={0}
-                                max={60}
-                                value={data.years_experience}
-                                onChange={(v) => setData('years_experience', v)}
-                            />
+                            <Label htmlFor="years">{t('Years of experience')}</Label>
+                            <NumberInput id="years" min={0} max={60} value={data.years_experience} onChange={(v) => setData('years_experience', v)} />
                             <InputError message={errors.years_experience} />
                         </div>
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="skills">Skills (comma-separated)</Label>
+                        <Label htmlFor="skills">{t('Skills (comma-separated)')}</Label>
                         <Input
                             id="skills"
                             value={data.skills_csv}
@@ -155,7 +148,7 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="technologies">Technologies (comma-separated)</Label>
+                        <Label htmlFor="technologies">{t('Technologies (comma-separated)')}</Label>
                         <Input
                             id="technologies"
                             value={data.technologies_csv}
@@ -166,12 +159,12 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="languages">Languages (comma-separated)</Label>
+                        <Label htmlFor="languages">{t('Languages (comma-separated)')}</Label>
                         <Input
                             id="languages"
                             value={data.languages_csv}
                             onChange={(e) => setData('languages_csv', e.target.value)}
-                            placeholder="Romanian, English"
+                            placeholder={t('Romanian, English')}
                         />
                         <InputError message={errors.languages_csv} />
                     </div>
@@ -179,34 +172,49 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
                             <Label htmlFor="github">GitHub</Label>
-                            <Input id="github" value={data.github_url} onChange={(e) => setData('github_url', e.target.value)} placeholder="https://github.com/…" />
+                            <Input
+                                id="github"
+                                value={data.github_url}
+                                onChange={(e) => setData('github_url', e.target.value)}
+                                placeholder="https://github.com/…"
+                            />
                             <InputError message={errors.github_url} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="linkedin">LinkedIn</Label>
-                            <Input id="linkedin" value={data.linkedin_url} onChange={(e) => setData('linkedin_url', e.target.value)} placeholder="https://linkedin.com/in/…" />
+                            <Input
+                                id="linkedin"
+                                value={data.linkedin_url}
+                                onChange={(e) => setData('linkedin_url', e.target.value)}
+                                placeholder="https://linkedin.com/in/…"
+                            />
                             <InputError message={errors.linkedin_url} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="portfolio">Portfolio</Label>
-                            <Input id="portfolio" value={data.portfolio_url} onChange={(e) => setData('portfolio_url', e.target.value)} placeholder="https://…" />
+                            <Label htmlFor="portfolio">{t('Portfolio')}</Label>
+                            <Input
+                                id="portfolio"
+                                value={data.portfolio_url}
+                                onChange={(e) => setData('portfolio_url', e.target.value)}
+                                placeholder="https://…"
+                            />
                             <InputError message={errors.portfolio_url} />
                         </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
-                            <Label htmlFor="salary_min">Salary from</Label>
+                            <Label htmlFor="salary_min">{t('Salary from')}</Label>
                             <NumberInput id="salary_min" min={0} step={100} value={data.salary_min} onChange={(v) => setData('salary_min', v)} />
                             <InputError message={errors.salary_min} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="salary_max">Salary to</Label>
+                            <Label htmlFor="salary_max">{t('Salary to')}</Label>
                             <NumberInput id="salary_max" min={0} step={100} value={data.salary_max} onChange={(v) => setData('salary_max', v)} />
                             <InputError message={errors.salary_max} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="work_type">Work type</Label>
+                            <Label htmlFor="work_type">{t('Work type')}</Label>
                             <SimpleSelect
                                 id="work_type"
                                 className="w-full"
@@ -215,9 +223,9 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                                 placeholder="—"
                                 options={[
                                     { value: '', label: '—' },
-                                    { value: 'remote', label: 'Remote' },
-                                    { value: 'hybrid', label: 'Hybrid' },
-                                    { value: 'office', label: 'Office' },
+                                    { value: 'remote', label: vacancyTagLabel('remote', t) },
+                                    { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
+                                    { value: 'office', label: vacancyTagLabel('office', t) },
                                 ]}
                             />
                             <InputError message={errors.work_type} />
@@ -226,7 +234,7 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
 
                     <div className="flex items-center gap-4">
                         <Button type="submit" variant="cta" disabled={processing}>
-                            Save profile
+                            {t('Save profile')}
                         </Button>
                         <Transition
                             show={recentlySuccessful}
@@ -235,7 +243,7 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                             leave="transition ease-in-out"
                             leaveTo="opacity-0"
                         >
-                            <p className="text-sm text-neutral-600">Saved</p>
+                            <p className="text-sm text-neutral-600">{t('Saved')}</p>
                         </Transition>
                     </div>
                 </form>

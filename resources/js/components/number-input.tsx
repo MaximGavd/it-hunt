@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { useT } from '@/lib/i18n';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 /**
@@ -16,6 +17,7 @@ interface NumberInputProps {
 }
 
 export default function NumberInput({ id, value, onChange, min, max, step = 1, placeholder }: NumberInputProps) {
+    const { t } = useT();
     const clamp = (n: number) => Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min ?? 0, n));
     const bump = (delta: number) => onChange(clamp((value === '' ? (min ?? 0) : Number(value)) + delta));
 
@@ -37,18 +39,18 @@ export default function NumberInput({ id, value, onChange, min, max, step = 1, p
                 <button
                     type="button"
                     tabIndex={-1}
-                    aria-label="Increase value"
+                    aria-label={t('Increase value')}
                     onClick={() => bump(step)}
-                    className="flex h-4 w-6 items-center justify-center text-foreground/60 transition-colors duration-200 ease-in-out hover:text-foreground"
+                    className="text-foreground/60 hover:text-foreground flex h-4 w-6 items-center justify-center transition-colors duration-200 ease-in-out"
                 >
                     <ChevronUp className="size-3.5" aria-hidden />
                 </button>
                 <button
                     type="button"
                     tabIndex={-1}
-                    aria-label="Decrease value"
+                    aria-label={t('Decrease value')}
                     onClick={() => bump(-step)}
-                    className="flex h-4 w-6 items-center justify-center text-foreground/60 transition-colors duration-200 ease-in-out hover:text-foreground"
+                    className="text-foreground/60 hover:text-foreground flex h-4 w-6 items-center justify-center transition-colors duration-200 ease-in-out"
                 >
                     <ChevronDown className="size-3.5" aria-hidden />
                 </button>

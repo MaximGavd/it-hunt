@@ -1,13 +1,18 @@
 import { AppFooter } from '@/components/app-footer';
+import SimpleSelect from '@/components/simple-select';
+import { TranslatedText } from '@/components/translated-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import SimpleSelect from '@/components/simple-select';
 import { Input } from '@/components/ui/input';
+import { VacancySalary } from '@/components/vacancy-salary';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
-import { Head, Link, router } from '@inertiajs/react';
-import { formatTag } from '@/lib/labels';
+import { type ContentTranslations, type TranslatedField } from '@/lib/content-translation';
+import { useFormat, useT } from '@/lib/i18n';
+import { vacancyTagLabel } from '@/lib/labels';
+import { type SalaryOriginal } from '@/lib/use-display-salary';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Search as SearchIcon } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useRef, useState } from 'react';
 
 interface JobResult {
     id: number;
@@ -23,8 +28,11 @@ interface JobResult {
     salary_min: number | null;
     salary_max: number | null;
     currency: string | null;
+    salary: { original: SalaryOriginal } | null;
     relevance: number | null;
     published_at: string | null;
+    /** Cached title translation that came with the page; `null` = none yet (spec 005). */
+    translated: { title: TranslatedField | null };
 }
 
 interface SearchProps {
@@ -34,17 +42,49 @@ interface SearchProps {
     applied_filters: Record<string, unknown> & { q?: string | null };
 }
 
-function salaryLabel(job: JobResult): string | null {
-    if (job.salary_min == null && job.salary_max == null) return null;
-    const cur = job.currency ?? '';
-    if (job.salary_min != null && job.salary_max != null) return `${job.salary_min} – ${job.salary_max} ${cur}`;
-    return `${job.salary_min ?? job.salary_max} ${cur}`;
+function SearchSalaryLiveRegion() {
+    const { settings } = usePage<{ settings?: { currency?: string } }>().props;
+    const { t } = useT();
+    const currency = (settings?.currency ?? 'EUR').toUpperCase();
+    const previousCurrencyRef = useRef<string | null>(null);
+    const announcementRef = useRef('');
+
+    if (previousCurrencyRef.current === null) {
+        previousCurrencyRef.current = currency;
+    } else if (previousCurrencyRef.current !== currency) {
+        announcementRef.current = t('Salaries updated to :currency', { currency });
+        previousCurrencyRef.current = currency;
+    }
+
+    return (
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+            {announcementRef.current}
+        </div>
+    );
+}
+
+/** One polite announcement when the batch of card titles is translated after first paint. */
+function SearchTranslationLiveRegion() {
+    const { contentTranslations } = usePage<{ contentTranslations?: ContentTranslations }>().props;
+    const { t, locale } = useT();
+    const arrived =
+        contentTranslations !== undefined &&
+        contentTranslations.locale === locale &&
+        Object.values(contentTranslations.items).some((item) => item?.status === 'translated');
+
+    return (
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {arrived ? t('Job titles translated automatically') : ''}
+        </div>
+    );
 }
 
 export default function Search({ results, meta, suggestions, applied_filters }: SearchProps) {
     const [q, setQ] = useState<string>((applied_filters.q as string) ?? '');
     const [seniority, setSeniority] = useState<string>((applied_filters.seniority as string) ?? '');
     const [workType, setWorkType] = useState<string>((applied_filters.work_type as string) ?? '');
+    const { t } = useT();
+    const format = useFormat();
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -68,101 +108,112 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
 
     return (
         <>
-            <Head title="Find IT jobs" />
+            <Head title={t('Find IT jobs')} />
             <AppHeaderLayout />
             <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 py-[var(--spacing-body-y)]">
-                <h1 className="text-2xl font-semibold">Find your next IT job</h1>
+                <h1 className="text-2xl font-semibold">{t('Find your next IT job')}</h1>
 
-                <form onSubmit={submit} className="mt-6 flex flex-wrap items-center gap-3" role="search" aria-label="Job search">
+                <form onSubmit={submit} className="mt-6 flex flex-wrap items-center gap-3" role="search" aria-label={t('Job search')}>
                     <div className="relative min-w-64 flex-1">
                         <SearchIcon
-                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
                             aria-hidden
                         />
                         <Input
                             type="search"
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
-                            placeholder="Try “React”, “DevOps”, “QA”…"
+                            placeholder={t('Try “React”, “DevOps”, “QA”…')}
                             className="pl-9"
-                            aria-label="Search jobs"
+                            aria-label={t('Search jobs')}
                         />
                     </div>
 
                     <SimpleSelect
-                        ariaLabel="Seniority"
+                        ariaLabel={t('Seniority')}
                         value={seniority}
                         onChange={setSeniority}
                         options={[
-                            { value: '', label: 'Any seniority' },
-                            { value: 'junior', label: 'Junior' },
-                            { value: 'mid', label: 'Mid' },
-                            { value: 'senior', label: 'Senior' },
-                            { value: 'lead', label: 'Lead' },
+                            { value: '', label: t('Any seniority') },
+                            { value: 'junior', label: vacancyTagLabel('junior', t) },
+                            { value: 'mid', label: vacancyTagLabel('mid', t) },
+                            { value: 'senior', label: vacancyTagLabel('senior', t) },
+                            { value: 'lead', label: vacancyTagLabel('lead', t) },
                         ]}
                     />
 
                     <SimpleSelect
-                        ariaLabel="Work type"
+                        ariaLabel={t('Work type')}
                         value={workType}
                         onChange={setWorkType}
                         options={[
-                            { value: '', label: 'Any work type' },
-                            { value: 'remote', label: 'Remote' },
-                            { value: 'hybrid', label: 'Hybrid' },
-                            { value: 'office', label: 'Office' },
+                            { value: '', label: t('Any work type') },
+                            { value: 'remote', label: vacancyTagLabel('remote', t) },
+                            { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
+                            { value: 'office', label: vacancyTagLabel('office', t) },
                         ]}
                     />
 
                     <Button type="submit" variant="cta" size="default">
-                        Search
+                        {t('Search')}
                     </Button>
                     <Button type="button" variant="ghost" onClick={reset}>
-                        Reset
+                        {t('Reset')}
                     </Button>
                 </form>
 
-                <div className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-                    {meta.total} {meta.total === 1 ? 'job' : 'jobs'} found
-                    {!meta.ai && meta.total > 0 && <span className="ml-2">(keyword match)</span>}
+                <div className="text-muted-foreground mt-2 text-sm" aria-live="polite">
+                    {meta.total === 1
+                        ? t(':count job found', { count: format.number(meta.total) })
+                        : t(':count jobs found', { count: format.number(meta.total) })}
+                    {!meta.ai && meta.total > 0 ? <span className="ml-2">{t('(keyword match)')}</span> : null}
                 </div>
+                <SearchSalaryLiveRegion />
+                <SearchTranslationLiveRegion />
 
                 <div className="mt-6 grid gap-4">
                     {results.map((job) => (
-                        <Link
+                        <div
                             key={job.id}
-                            href={`/jobs/${job.slug}`}
-                            className="group rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out hover:border-foreground/50 hover:text-foreground"
+                            className="group hover:border-foreground/50 hover:text-foreground relative rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out"
                         >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div>
-                                    <h2 className="text-lg font-semibold group-hover:underline">{job.title}</h2>
-                                    <p className="text-sm text-muted-foreground">
+                                    <TranslatedText
+                                        as="h2"
+                                        fieldKey={`vacancy:${job.id}:title`}
+                                        original={job.title}
+                                        hit={job.translated.title}
+                                        href={`/jobs/${job.slug}`}
+                                        className="text-lg font-semibold group-hover:underline"
+                                        announce={false}
+                                    />
+                                    <p className="text-muted-foreground text-sm">
                                         {job.company.name}
                                         {job.location ? ` · ${job.location}` : ''}
-                                        {job.work_type ? ` · ${formatTag(job.work_type)}` : ''}
+                                        {job.work_type ? ` · ${vacancyTagLabel(job.work_type, t)}` : ''}
                                     </p>
                                 </div>
-                                {salaryLabel(job) && <div className="text-sm font-semibold">{salaryLabel(job)}</div>}
+                                <VacancySalary original={job.salary?.original} variant="compact" />
                             </div>
                             <div className="mt-3 flex flex-wrap gap-1.5">
-                                {job.seniority && <Badge variant="secondary">{formatTag(job.seniority)}</Badge>}
-                                {[...new Set([...(job.required_skills ?? []), ...(job.technologies ?? [])])].slice(0, 6).map((t) => (
-                                    <Badge key={t} variant="outline">
-                                        {t}
+                                {job.seniority && <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>}
+                                {[...new Set([...(job.required_skills ?? []), ...(job.technologies ?? [])])].slice(0, 6).map((tag) => (
+                                    <Badge key={tag} variant="outline">
+                                        {tag}
                                     </Badge>
                                 ))}
                             </div>
-                        </Link>
+                        </div>
                     ))}
                 </div>
 
                 {meta.total === 0 && (
                     <div className="mt-10 rounded-xl border p-8 text-center">
-                        <p className="font-medium">No jobs matched your search.</p>
+                        <p className="font-medium">{t('No jobs matched your search.')}</p>
                         {suggestions.length > 0 && (
                             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                                <span className="text-sm text-muted-foreground">Try:</span>
+                                <span className="text-muted-foreground text-sm">{t('Try:')}</span>
                                 {suggestions.map((s) => (
                                     <button
                                         key={s}
@@ -171,7 +222,7 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                                             setQ(s);
                                             router.get('/jobs', { q: s }, { preserveState: true, replace: true });
                                         }}
-                                        className="rounded-full border px-3 py-1 text-sm hover:bg-accent"
+                                        className="hover:bg-accent rounded-full border px-3 py-1 text-sm"
                                     >
                                         {s}
                                     </button>
@@ -188,7 +239,7 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                                 variant="outline"
                                 onClick={() => router.get('/jobs', { ...applied_filters, page: meta.page - 1 }, { preserveState: true })}
                             >
-                                Previous
+                                {t('Previous')}
                             </Button>
                         )}
                         {meta.page * meta.per_page < meta.total && (
@@ -196,7 +247,7 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                                 variant="outline"
                                 onClick={() => router.get('/jobs', { ...applied_filters, page: meta.page + 1 }, { preserveState: true })}
                             >
-                                Next
+                                {t('Next')}
                             </Button>
                         )}
                     </div>

@@ -61,7 +61,7 @@ class CompanyController extends Controller
             AuditLog::record('company.created', $company, $user->id);
         }
 
-        return back()->with('success', 'Company saved.');
+        return back()->with('success', __('Company saved.'));
     }
 
     private function uniqueSlug(string $name): string

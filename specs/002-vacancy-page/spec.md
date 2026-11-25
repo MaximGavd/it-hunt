@@ -428,7 +428,7 @@ account is created and no unconsented LinkedIn data is imported.
 (latest at view), Match Score weights (global default + per-vacancy override), automatic rejection
 (off by default, HR opt-in), LinkedIn (login only in MVP).
 
-**Remaining — to resolve during /speckit-plan (implementation-level):**
+**Remaining — to resolve before /spec-implement (implementation-level):**
 
 - Which exchange-rate provider, and refresh cadence? (integration choice)
 - Which auth provider/library manages Google & LinkedIn OAuth? (e.g., Socialite)

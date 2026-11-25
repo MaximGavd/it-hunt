@@ -71,7 +71,7 @@ class VacancyController extends Controller
         GenerateVacancyEmbedding::dispatch($vacancy);
         AuditLog::record('vacancy.created', $vacancy, $request->user()->id);
 
-        return redirect()->route('employer.vacancies.index')->with('success', 'Vacancy created as draft.');
+        return redirect()->route('employer.vacancies.index')->with('success', __('Vacancy created as draft.'));
     }
 
     public function update(Request $request, Vacancy $vacancy): RedirectResponse
@@ -81,7 +81,7 @@ class VacancyController extends Controller
         $vacancy->update($this->validated($request));
         GenerateVacancyEmbedding::dispatch($vacancy);
 
-        return back()->with('success', 'Vacancy updated.');
+        return back()->with('success', __('Vacancy updated.'));
     }
 
     /** Publish gate: requires a verified company (FR-021, contracts/vacancies.md → 403). */
@@ -89,13 +89,13 @@ class VacancyController extends Controller
     {
         $this->authorize('manage', $vacancy);
 
-        abort_unless($vacancy->company->isVerified(), 403, 'Company must be verified before publishing vacancies.');
+        abort_unless($vacancy->company->isVerified(), 403, __('Company must be verified before publishing vacancies.'));
 
         $vacancy->update(['status' => 'published', 'published_at' => now(), 'closed_at' => null]);
         GenerateVacancyEmbedding::dispatch($vacancy);
         AuditLog::record('vacancy.published', $vacancy, $request->user()->id);
 
-        return back()->with('success', 'Vacancy published.');
+        return back()->with('success', __('Vacancy published.'));
     }
 
     public function close(Request $request, Vacancy $vacancy): RedirectResponse
@@ -105,7 +105,7 @@ class VacancyController extends Controller
         $vacancy->update(['status' => 'closed', 'closed_at' => now()]);
         AuditLog::record('vacancy.closed', $vacancy, $request->user()->id);
 
-        return back()->with('success', 'Vacancy closed.');
+        return back()->with('success', __('Vacancy closed.'));
     }
 
     public function destroy(Request $request, Vacancy $vacancy): RedirectResponse
@@ -115,7 +115,7 @@ class VacancyController extends Controller
         $vacancy->delete();
         AuditLog::record('vacancy.deleted', $vacancy, $request->user()->id);
 
-        return redirect()->route('employer.vacancies.index')->with('success', 'Vacancy deleted.');
+        return redirect()->route('employer.vacancies.index')->with('success', __('Vacancy deleted.'));
     }
 
     private function form(Request $request, ?Vacancy $vacancy): Response

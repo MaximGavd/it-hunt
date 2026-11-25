@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\Ai\AiMatchingService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -108,6 +109,8 @@ class DemoDataSeeder extends Seeder
             ]);
         });
 
+        $this->seedMultilingualVacancies($companies);
+
         // --- Applications: registered + guest, scored synchronously ---------------
         $matcher = app(AiMatchingService::class);
 
@@ -144,5 +147,97 @@ class DemoDataSeeder extends Seeder
             'name' => 'Guest Dev',
             'resume_text' => 'React and TypeScript developer, 3 years of experience, English B2.',
         ]);
+    }
+
+    /**
+     * Vacancies written in English, Romanian and Russian for the automatic
+     * translation demo (spec 005, quickstart steps 4-6). The Romanian backend
+     * role carries an email, a phone number and a URL so the masking step
+     * (quickstart step 7) has contacts to protect. Keyed by slug, so running
+     * the seeder again updates these rows instead of duplicating them.
+     *
+     * @param  Collection<int, Company>  $companies
+     */
+    private function seedMultilingualVacancies(Collection $companies): void
+    {
+        $company = fn (string $name) => $companies->firstWhere('name', $name) ?? $companies->first();
+
+        $rows = [
+            // English
+            [
+                'company' => 'B-pay', 'slug' => 'senior-react-developer-en', 'title' => 'Senior React Developer',
+                'seniority' => 'senior', 'skills' => ['React', 'TypeScript'], 'tech' => ['React', 'Next.js', 'Vite'],
+                'salary' => [2800, 3800], 'work_type' => 'remote', 'age' => 0,
+                'description' => "We are looking for a Senior React Developer to build the web payments dashboard used by thousands of merchants.\n\n"
+                    ."What you will do:\n"
+                    ."- Design and ship features in React and TypeScript\n"
+                    ."- Review code and mentor mid-level engineers\n"
+                    ."- Work with product and design on accessible, fast interfaces\n\n"
+                    ."What we expect:\n"
+                    ."- 5+ years of frontend experience\n"
+                    ."- Strong testing habits (Vitest, Playwright)\n"
+                    .'- Good written English',
+            ],
+            // Romanian, with contacts to mask
+            [
+                'company' => 'MAIB', 'slug' => 'dezvoltator-backend-php-laravel-ro', 'title' => 'Dezvoltator Backend PHP/Laravel (Senior)',
+                'seniority' => 'senior', 'skills' => ['PHP', 'Laravel', 'PostgreSQL'], 'tech' => ['Laravel', 'PostgreSQL', 'Redis'],
+                'salary' => [2500, 3600], 'work_type' => 'hybrid', 'age' => 1,
+                'description' => "Căutăm un dezvoltator backend cu experiență, care să construiască și să mențină serviciile noastre de plăți online în PHP și Laravel.\n\n"
+                    ."Responsabilități:\n"
+                    ."- Dezvoltarea de API-uri REST sigure și bine testate\n"
+                    ."- Optimizarea interogărilor PostgreSQL\n"
+                    ."- Participarea la code review și la planificarea sprinturilor\n\n"
+                    ."Cerințe:\n"
+                    ."- Minimum 5 ani de experiență cu PHP și Laravel\n"
+                    ."- Cunoștințe de Docker și CI/CD\n"
+                    ."- Engleza nivel B2\n\n"
+                    .'Trimite CV-ul la cariere@maib.md sau sună la +373 22 123 456. Detalii pe https://maib.md/cariere.',
+            ],
+            [
+                'company' => 'Backages-it', 'slug' => 'inginer-qa-automatizare-ro', 'title' => 'Inginer QA Automatizare',
+                'seniority' => 'mid', 'skills' => ['Playwright', 'TypeScript'], 'tech' => ['Playwright', 'GitHub Actions'],
+                'salary' => [1400, 2200], 'work_type' => 'office', 'age' => 2,
+                'description' => "Echipa noastră caută un inginer QA care să automatizeze testele end-to-end pentru aplicațiile web ale clienților.\n\n"
+                    ."Vei lucra cu:\n"
+                    ."- Playwright și TypeScript\n"
+                    ."- Pipeline-uri GitHub Actions\n"
+                    ."- Testarea API-urilor și a accesibilității\n\n"
+                    .'Oferim un colectiv prietenos, program flexibil și training plătit.',
+            ],
+            // Russian
+            [
+                'company' => 'it-hunt', 'slug' => 'devops-inzhener-ru', 'title' => 'DevOps-инженер (Kubernetes)',
+                'seniority' => 'mid', 'skills' => ['Docker', 'Kubernetes', 'CI/CD'], 'tech' => ['AWS', 'Terraform', 'Kubernetes'],
+                'salary' => [2400, 3400], 'work_type' => 'remote', 'age' => 3,
+                'description' => "Мы ищем DevOps-инженера, который будет развивать инфраструктуру нашей платформы подбора IT-специалистов.\n\n"
+                    ."Задачи:\n"
+                    ."- Поддержка кластеров Kubernetes в AWS\n"
+                    ."- Автоматизация развёртывания с помощью Terraform и CI/CD\n"
+                    ."- Мониторинг, алерты и разбор инцидентов\n\n"
+                    ."Требования:\n"
+                    ."- Опыт работы с Docker и Kubernetes от 3 лет\n"
+                    ."- Понимание принципов безопасности облачных систем\n"
+                    .'- Умение работать в распределённой команде',
+            ],
+        ];
+
+        foreach ($rows as $row) {
+            Vacancy::updateOrCreate(['slug' => $row['slug']], [
+                'company_id' => $company($row['company'])->id,
+                'title' => $row['title'],
+                'description' => $row['description'],
+                'required_skills' => $row['skills'],
+                'technologies' => $row['tech'],
+                'seniority' => $row['seniority'],
+                'languages' => ['English'],
+                'salary_min' => $row['salary'][0], 'salary_max' => $row['salary'][1], 'currency' => 'EUR',
+                'work_type' => $row['work_type'],
+                'employment_type' => 'full',
+                'location' => 'Chișinău',
+                'status' => 'published',
+                'published_at' => now()->subDays($row['age']),
+            ]);
+        }
     }
 }

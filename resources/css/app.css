@@ -214,4 +214,18 @@
         -moz-appearance: textfield;
         appearance: textfield;
     }
+
+    /* motion-accessibility.md: prefers-reduced-motion is honoured. The drop-up and dialog slide/zoom
+       and every colour transition become near-instant; animationend still fires, so Radix unmounts
+       closed panels as usual. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }

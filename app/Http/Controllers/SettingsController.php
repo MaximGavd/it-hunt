@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 class SettingsController extends Controller
 {
     public const LANGUAGES = ['en', 'ro', 'ru'];
+
     public const CURRENCIES = ['EUR', 'USD', 'MDL'];
 
     private const COOKIE_MINUTES = 60 * 24 * 365; // 1 year
@@ -33,6 +34,12 @@ class SettingsController extends Controller
 
         session([$validated['group'] => $validated['value']]);
         cookie()->queue('settings_'.$validated['group'], $validated['value'], self::COOKIE_MINUTES);
+
+        // A signed-in user's language is also kept on the account: it is the language of every
+        // email and notification sent to them, where no session exists (FR-450). Not mass-assigned.
+        if ($validated['group'] === 'language' && $request->user() !== null) {
+            $request->user()->forceFill(['locale' => $validated['value']])->save();
+        }
 
         return back();
     }

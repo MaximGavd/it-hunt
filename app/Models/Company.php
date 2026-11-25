@@ -2,15 +2,29 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model
 {
-    use SoftDeletes;
+    use HasContentTranslations, SoftDeletes;
 
     protected $table = 'companies';
+
+    protected static function booted(): void
+    {
+        // vacancies.company_id cascades in the database, which fires no model
+        // events, so the vacancies' cached translations (FR-433) are cleared
+        // here, before the cascade removes the rows they belong to.
+        static::forceDeleting(function (Company $company): void {
+            ContentTranslation::query()
+                ->where('translatable_type', (new Vacancy)->getMorphClass())
+                ->whereIn('translatable_id', Vacancy::withTrashed()->where('company_id', $company->id)->select('id'))
+                ->delete();
+        });
+    }
 
     protected $fillable = [
         'name', 'slug', 'description', 'size', 'website', 'logo_path',

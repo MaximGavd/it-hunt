@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { verificationStatusLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Company', href: '/employer/company' }];
 
 interface CompanyData {
     id: number;
@@ -25,7 +25,8 @@ interface CompanyData {
 }
 
 export default function Company({ company }: { company: CompanyData | null }) {
-    const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
+    const { t } = useT();
+    const { data, setData, post, processing, errors, recentlySuccessful, clearErrors } = useForm({
         name: company?.name ?? '',
         description: company?.description ?? '',
         size: company?.size ?? '',
@@ -33,6 +34,10 @@ export default function Company({ company }: { company: CompanyData | null }) {
         mail: company?.mail ?? '',
         tel: company?.tel ?? '',
     });
+
+    useResetErrorsOnLocaleChange({ clearErrors });
+
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('Company'), href: '/employer/company' }];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -44,33 +49,34 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Company profile" />
+            <Head title={t('Company profile')} />
             <div className="max-w-2xl space-y-6 px-4 py-6">
                 <div className="flex items-center justify-between">
-                    <HeadingSmall title="Company profile" description="Your company page and hiring identity" />
+                    <HeadingSmall title={t('Company profile')} description={t('Your company page and hiring identity')} />
                     {company && (
                         <Badge variant={company.verification_status === 'verified' ? 'default' : 'secondary'}>
-                            {company.verification_status}
+                            {verificationStatusLabel(company.verification_status, t)}
                         </Badge>
                     )}
                 </div>
 
                 {company && company.verification_status !== 'verified' && (
                     <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
-                        Your company is awaiting verification. You can create draft vacancies now; publishing unlocks
-                        once an administrator verifies the company.
+                        {t(
+                            'Your company is awaiting verification. You can create draft vacancies now; publishing unlocks once an administrator verifies the company.',
+                        )}
                     </p>
                 )}
 
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Company name</Label>
+                        <Label htmlFor="name">{t('Company name')}</Label>
                         <Input id="name" required value={data.name} onChange={(e) => setData('name', e.target.value)} />
                         <InputError message={errors.name} />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="description">Description</Label>
+                        <Label htmlFor="description">{t('Description')}</Label>
                         <textarea
                             id="description"
                             rows={4}
@@ -83,7 +89,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="size">Company size</Label>
+                            <Label htmlFor="size">{t('Company size')}</Label>
                             <SimpleSelect
                                 id="size"
                                 className="w-full"
@@ -102,7 +108,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
                             <InputError message={errors.size} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="website">Website</Label>
+                            <Label htmlFor="website">{t('Website')}</Label>
                             <Input id="website" value={data.website} onChange={(e) => setData('website', e.target.value)} placeholder="https://…" />
                             <InputError message={errors.website} />
                         </div>
@@ -110,12 +116,12 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="mail">Contact email</Label>
+                            <Label htmlFor="mail">{t('Contact email')}</Label>
                             <Input id="mail" type="email" value={data.mail} onChange={(e) => setData('mail', e.target.value)} />
                             <InputError message={errors.mail} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="tel">Phone</Label>
+                            <Label htmlFor="tel">{t('Phone')}</Label>
                             <Input id="tel" value={data.tel} onChange={(e) => setData('tel', e.target.value)} placeholder="+373 …" />
                             <InputError message={errors.tel} />
                         </div>
@@ -123,7 +129,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
                     <div className="flex items-center gap-4">
                         <Button type="submit" variant="cta" disabled={processing}>
-                            {company ? 'Save company' : 'Create company'}
+                            {company ? t('Save company') : t('Create company')}
                         </Button>
                         <Transition
                             show={recentlySuccessful}
@@ -132,7 +138,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
                             leave="transition ease-in-out"
                             leaveTo="opacity-0"
                         >
-                            <p className="text-sm text-neutral-600">Saved</p>
+                            <p className="text-sm text-neutral-600">{t('Saved')}</p>
                         </Transition>
                     </div>
                 </form>

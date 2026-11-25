@@ -42,7 +42,7 @@ class PipelineController extends Controller
 
         $applicants = collect($applications->items())->map(fn (Application $a) => [
             'application_id' => $a->id,
-            'name' => $a->isGuest() ? $a->guest_name.' (guest)' : $a->candidateProfile?->user?->name,
+            'name' => $a->isGuest() ? __(':name (guest)', ['name' => $a->guest_name]) : $a->candidateProfile?->user?->name,
             'email' => $a->isGuest() ? $a->guest_email : $a->candidateProfile?->user?->email,
             'headline' => $a->candidateProfile?->headline,
             'seniority' => $a->candidateProfile?->seniority,

@@ -43,6 +43,6 @@ class TemplateController extends Controller
                 ->update(['subject' => $row['subject'] ?? null, 'body' => $row['body']]);
         }
 
-        return back()->with('success', 'Templates saved.');
+        return back()->with('success', __('Templates saved.'));
     }
 }

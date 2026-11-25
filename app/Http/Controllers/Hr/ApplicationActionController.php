@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Hr;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetLocale;
 use App\Models\Application;
 use App\Models\ApplicationStageEvent;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Models\ResponseTemplate;
+use App\Notifications\ApplicationStageChanged;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification as NotificationChannel;
 
 /**
  * One-click HR stage actions (spec 001 T035/T037, FR-025/FR-026):
@@ -57,11 +60,18 @@ class ApplicationActionController extends Controller
             'to' => $toStage,
         ]);
 
+        // One whole sentence per stage, so the active language can inflect the stage name (FR-405).
         return back()->with('success', match ($action) {
-            'reject' => 'Candidate declined and notified respectfully.',
-            'invite' => 'Interview invitation sent.',
-            'request_info' => 'Information request sent.',
-            default => 'Application moved to '.$toStage.'.',
+            'reject' => __('Candidate declined and notified respectfully.'),
+            'invite' => __('Interview invitation sent.'),
+            'request_info' => __('Information request sent.'),
+            default => match ($toStage) {
+                'screening' => __('Application moved to screening.'),
+                'interview' => __('Application moved to interview.'),
+                'offer' => __('Application moved to offer.'),
+                'hired' => __('Application moved to hired.'),
+                default => __('Application moved to :stage.', ['stage' => $toStage]),
+            },
         });
     }
 
@@ -89,14 +99,16 @@ class ApplicationActionController extends Controller
 
     private function notifyCandidate(Application $application, string $action, ?string $custom, ?ResponseTemplate $template): void
     {
-        // Guests have no account; email delivery is a later polish task (T058/mailer).
+        $rawBody = $custom ?? $template?->body ?? '';
+        $this->emailApplicant($application, $action, $rawBody);
+
+        // Guests have no account, so no in-app notification.
         $userId = $application->candidateProfile?->user_id;
         if ($userId === null) {
             return;
         }
 
-        $body = $custom ?? $template?->body ?? '';
-        $body = strtr($body, [
+        $body = strtr($rawBody, [
             '{vacancy}' => $application->vacancy->title,
             '{company}' => $application->vacancy->company?->name ?? 'the employer',
         ]);
@@ -112,5 +124,27 @@ class ApplicationActionController extends Controller
                 'message' => $body,
             ],
         ]);
+    }
+
+    /**
+     * Email the applicant in THEIR language, never the acting HR user's (FR-450–452):
+     * a registered Talent via `User::preferredLocale()` (stored language, else English),
+     * a guest via the language recorded when they applied (else English).
+     */
+    private function emailApplicant(Application $application, string $action, string $rawBody): void
+    {
+        $notification = ApplicationStageChanged::for($application, $action, $rawBody);
+        $user = $application->candidateProfile?->user;
+
+        if ($user !== null) {
+            $user->notify($notification);
+
+            return;
+        }
+
+        if ($application->guest_email !== null) {
+            NotificationChannel::route('mail', $application->guest_email)
+                ->notify($notification->locale($application->locale ?? SetLocale::DEFAULT));
+        }
     }
 }

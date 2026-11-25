@@ -158,6 +158,7 @@ class SemanticSearch
             'salary_min' => $vacancy->salary_min,
             'salary_max' => $vacancy->salary_max,
             'currency' => $vacancy->currency,
+            'salary' => $vacancy->salaryOriginalBlock(),
             'relevance' => $relevance,
             'published_at' => $vacancy->published_at?->toIso8601String(),
         ];
@@ -180,9 +181,11 @@ class SemanticSearch
             ->values()
             ->all();
 
-        return $popular !== []
-            ? array_merge(['Try a broader term, e.g. "developer"'], $popular)
-            : ['Try a broader term, e.g. "developer"'];
+        // Interface text in the active language (spec 005 FR-405); the popular
+        // technology names that follow are data and stay as stored.
+        $broader = __('Try a broader term, e.g. "developer"');
+
+        return array_merge([$broader], $popular);
     }
 
     /** @return list<string> */

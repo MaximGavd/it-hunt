@@ -71,5 +71,9 @@ Route::middleware(['auth', 'role:employer,hr,admin'])->group(function () {
     Route::post('applications/{application}/notes', [ApplicationNoteController::class, 'store'])->name('applications.notes.store');
 });
 
+// Unmatched URLs get the web middleware too (session, cookies, SetLocale), so the
+// 404 page follows the visitor's language (spec 005, FR-403).
+Route::fallback(fn () => abort(404));
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
