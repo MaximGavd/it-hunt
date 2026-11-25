@@ -40,6 +40,9 @@ GIT_WRITE = re.compile(
     r"(push|commit|add|merge|rebase|reset|checkout|restore|clean|stash|switch|tag|cherry-pick|"
     r"revert|rm|mv|worktree|pull|fetch|am|apply|branch\s+-[dDmM]|branch\s+--delete|config)\b"
 )
+NETWORK_TOOL = re.compile(r"\b(curl|wget)\b")
+URL_HOST = re.compile(r"https?://([^/\s:'\"]+)", re.I)
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "0.0.0.0"}
 DESTRUCTIVE_DB = re.compile(r"artisan\s+(migrate:(fresh|reset|rollback|refresh)|db:wipe)|DROP\s+(TABLE|DATABASE)", re.I)
 SHELL_WRITES = (">", "sed -i", "perl -i", "tee ", "mv ", "cp ", "rm ", "ln ", "chmod ", "truncate ", "dd ")
 PATH_IN_COMMAND = re.compile(r"[\w./-]+")
@@ -83,6 +86,10 @@ def main():
         command = args.get("command", "")
         if GIT_WRITE.search(command):
             deny("git changes are made by the driver only; agents may read git state, not change it")
+        if NETWORK_TOOL.search(command):
+            hosts = URL_HOST.findall(command)
+            if not hosts or any(h.lower() not in LOCAL_HOSTS for h in hosts):
+                deny("curl and wget may only call a local server (127.0.0.1 or localhost) during a run")
         if DESTRUCTIVE_DB.search(command):
             deny("destructive database commands are not allowed during a run; use the test database through composer test")
         cleaned = command

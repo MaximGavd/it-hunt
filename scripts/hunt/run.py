@@ -47,6 +47,7 @@ CHEAT = re.compile(
     r"(markTestSkipped|->skip\(|\bit\.skip\b|\btest\.skip\b|\bxit\(|eslint-disable|@ts-ignore|"
     r"@ts-expect-error|phpcs:ignore|@codeCoverageIgnore)"
 )
+FOUNDATIONAL = re.compile(r"setup|foundational", re.I)
 TIERS = ("direct", "single", "full")
 EXIT_LIMIT = 75
 
@@ -72,7 +73,7 @@ ALLOWED_TOOLS = [
     "Bash(composer:*)", "Bash(php:*)", "Bash(npm:*)", "Bash(npx:*)", "Bash(node:*)",
     "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)",
     "Bash(ls:*)", "Bash(cat:*)", "Bash(grep:*)", "Bash(find:*)", "Bash(wc:*)", "Bash(head:*)",
-    "Bash(tail:*)", "Bash(sed -n:*)", "Bash(mkdir:*)", "Bash(playwright-cli:*)",
+    "Bash(tail:*)", "Bash(sed -n:*)", "Bash(mkdir:*)", "Bash(playwright-cli:*)", "Bash(curl:*)",
 ]
 
 HUNT_MODE = """HUNT MODE (unattended). Nobody can answer questions during this run, so never ask one.
@@ -138,7 +139,12 @@ def phase_tier(entry_tier, phase):
 
 
 def select(queue, state, root=ROOT):
-    """Return (target, skips). target is the next runnable phase or None; skips are slices to park."""
+    """Return (target, skips). target is the next runnable phase or None.
+
+    skips are (slice, phase_number_or_None, reason). A blocked phase is parked on its own and later
+    phases still run, because story phases are independent. Only a foundational or setup phase that
+    is parked parks its whole slice, since everything after it depends on it.
+    """
     skips = []
     for entry in queue:
         key = entry["path"]
@@ -146,17 +152,25 @@ def select(queue, state, root=ROOT):
             continue
         tasks_path = os.path.join(root, key, "tasks.md")
         if not os.path.exists(tasks_path):
-            skips.append((key, "no tasks.md"))
+            skips.append((key, None, "no tasks.md"))
             continue
         with open(tasks_path, encoding="utf-8") as handle:
             phases = parse_tasks(handle.read())
-        phase = next((p for p in phases if unticked(p)), None)
-        if phase is None:
-            continue
-        if any(t["needs_human"] for t in unticked(phase)):
-            skips.append((key, "Phase %d has a needs-human task" % phase["number"]))
-            continue
-        return {"slice": key, "phase": phase, "tier": phase_tier(entry["tier"], phase)}, skips
+        parked = dict(state["skipped_phases"].get(key, {}))
+        for phase in phases:
+            if not unticked(phase):
+                continue
+            number = str(phase["number"])
+            reason = parked.get(number)
+            if reason is None and any(t["needs_human"] for t in unticked(phase)):
+                reason = "Phase %d has a needs-human task" % phase["number"]
+                skips.append((key, phase["number"], reason))
+                parked[number] = reason
+            if reason is not None:
+                if FOUNDATIONAL.search(phase["title"]):
+                    break
+                continue
+            return {"slice": key, "phase": phase, "tier": phase_tier(entry["tier"], phase)}, skips
     return None, skips
 
 
@@ -168,9 +182,15 @@ def load_state():
             state = json.load(handle)
     except (OSError, ValueError):
         state = {}
-    for key, default in (("blocked", {}), ("skipped", {}), ("history", []), ("consecutive_red", 0),
-                         ("tests_baseline", None), ("redesign_done", [])):
+    for key, default in (("blocked", {}), ("skipped", {}), ("skipped_phases", {}), ("history", []),
+                         ("consecutive_red", 0), ("tests_baseline", None), ("redesign_done", [])):
         state.setdefault(key, default)
+    # Older runs parked a whole slice on an open decision. Narrow those to the phase that asked.
+    for key, reason in list(state["skipped"].items()):
+        match = re.search(r"Phase (\d+)", reason)
+        if reason.startswith("open decision") and match:
+            state["skipped_phases"].setdefault(key, {})[match.group(1)] = reason
+            del state["skipped"][key]
     return state
 
 
@@ -455,7 +475,7 @@ def execute_phase(target, state, args):
     git("switch", run_branch)
     if outcome == "OPEN_DECISION":
         append(DECISIONS, "\n## %s, %s\n\n%s\n" % (now(), label, text[-2500:]))
-        state["skipped"][key] = "open decision at %s" % label
+        state["skipped_phases"].setdefault(key, {})[str(phase["number"])] = "open decision at %s" % label
     elif outcome == "LIMIT":
         log_progress("LIMIT hit during %s; branch %s kept for inspection, the phase restarts from scratch" % (label, branch))
     else:
@@ -471,7 +491,10 @@ def write_summary(state, done, branch):
     if state["blocked"]:
         lines += ["## Blocked (needs a fix or a decision)", ""] + ["- %s: %s" % kv for kv in sorted(state["blocked"].items())] + [""]
     if state["skipped"]:
-        lines += ["## Skipped (needs a human)", ""] + ["- %s: %s" % kv for kv in sorted(state["skipped"].items())] + [""]
+        lines += ["## Skipped slices (needs a human)", ""] + ["- %s: %s" % kv for kv in sorted(state["skipped"].items())] + [""]
+    parked = [(k, n, r) for k, d in sorted(state["skipped_phases"].items()) for n, r in sorted(d.items(), key=lambda x: int(x[0]))]
+    if parked:
+        lines += ["## Skipped phases (needs a human; later phases still ran)", ""] + ["- %s, phase %s: %s" % p for p in parked] + [""]
     lines += ["Nothing was pushed or merged into dev. Review this branch, then open the pull request yourself.", ""]
     with open(SUMMARY, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines))
@@ -500,8 +523,11 @@ def loop(args, queue_path):
             print("STOP: time cap reached (%.1f h)" % args.max_hours)
             break
         target, skips = select(queue, state)
-        for key, reason in skips:
-            state["skipped"][key] = reason
+        for key, number, reason in skips:
+            if number is None:
+                state["skipped"][key] = reason
+            else:
+                state["skipped_phases"].setdefault(key, {})[str(number)] = reason
             log_progress("SKIP %s: %s" % (key, reason))
         if target is None:
             print("STOP: nothing runnable is left")
@@ -598,6 +624,9 @@ def status():
         done = sum(1 for p in phases for t in p["tasks"] if t["done"])
         total = sum(len(p["tasks"]) for p in phases)
         flag = state["blocked"].get(entry["path"]) and "BLOCKED" or state["skipped"].get(entry["path"]) and "SKIPPED" or ""
+        phases_parked = sorted(state["skipped_phases"].get(entry["path"], {}), key=int)
+        if phases_parked:
+            flag = (flag + " " if flag else "") + "phases parked: " + ",".join(phases_parked)
         print("%-52s %3d/%-3d tier=%-6s %s" % (entry["path"], done, total, entry["tier"], flag))
 
 
@@ -613,6 +642,8 @@ def main(argv=None):
     parser.add_argument("--claude", default="claude")
     args = parser.parse_args(argv)
     os.makedirs(HUNT, exist_ok=True)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
 
     if args.command == "status":
         status()

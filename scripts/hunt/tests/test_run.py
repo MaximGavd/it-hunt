@@ -25,7 +25,8 @@ TASKS = """# Tasks
 
 
 def empty_state():
-    return {"blocked": {}, "skipped": {}, "history": [], "consecutive_red": 0, "tests_baseline": None, "redesign_done": []}
+    return {"blocked": {}, "skipped": {}, "skipped_phases": {}, "history": [], "consecutive_red": 0,
+            "tests_baseline": None, "redesign_done": []}
 
 
 class ParseTest(unittest.TestCase):
@@ -72,7 +73,7 @@ class SelectTest(unittest.TestCase):
             b = self.make(root, "006-b", "## Phase 1: X\n- [ ] T001 do it\n")
             target, skips = run.select([{"path": a, "tier": "full"}, {"path": b, "tier": "full"}], empty_state(), root)
             self.assertEqual(target["slice"], b)
-            self.assertEqual(skips[0][0], a)
+            self.assertEqual(skips[0][:2], (a, 3))
 
     def test_blocked_and_complete_slices_are_skipped(self):
         with tempfile.TemporaryDirectory() as root:
@@ -87,7 +88,49 @@ class SelectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             target, skips = run.select([{"path": "specs/999-none", "tier": "full"}], empty_state(), root)
             self.assertIsNone(target)
-            self.assertEqual(skips, [("specs/999-none", "no tasks.md")])
+            self.assertEqual(skips, [("specs/999-none", None, "no tasks.md")])
+
+    def test_a_parked_story_phase_does_not_park_the_slice(self):
+        text = ("## Phase 1: Setup\n- [X] T001 a\n\n## Phase 2: Foundational\n- [X] T002 b\n\n"
+                "## Phase 3: User Story 1\n- [ ] T003 blocked\n\n## Phase 4: User Story 2\n- [ ] T004 free\n")
+        with tempfile.TemporaryDirectory() as root:
+            key = self.make(root, "003-x", text)
+            state = empty_state()
+            state["skipped_phases"][key] = {"3": "open decision"}
+            target, skips = run.select([{"path": key, "tier": "full"}], state, root)
+            self.assertEqual(target["phase"]["number"], 4)
+            self.assertEqual(skips, [])
+
+    def test_a_needs_human_story_phase_is_parked_and_later_phases_run(self):
+        text = "## Phase 3: US1\n- [ ] T003 [needs-human] x\n\n## Phase 4: US2\n- [ ] T004 free\n"
+        with tempfile.TemporaryDirectory() as root:
+            key = self.make(root, "003-x", text)
+            target, skips = run.select([{"path": key, "tier": "full"}], empty_state(), root)
+            self.assertEqual(target["phase"]["number"], 4)
+            self.assertEqual([(s[0], s[1]) for s in skips], [(key, 3)])
+
+    def test_a_parked_foundational_phase_parks_the_whole_slice(self):
+        text = "## Phase 1: Setup\n- [X] T001 a\n\n## Phase 2: Foundational\n- [ ] T002 x\n\n## Phase 3: US1\n- [ ] T003 y\n"
+        with tempfile.TemporaryDirectory() as root:
+            key = self.make(root, "003-x", text)
+            state = empty_state()
+            state["skipped_phases"][key] = {"2": "open decision"}
+            target, _ = run.select([{"path": key, "tier": "full"}], state, root)
+            self.assertIsNone(target)
+
+    def test_old_slice_level_skips_are_narrowed_to_their_phase(self):
+        with tempfile.TemporaryDirectory() as root:
+            old = os.path.join(root, "state.json")
+            with open(old, "w") as handle:
+                json.dump({"skipped": {"specs/003-x": "open decision at 003 Phase 3: User Story 1", "specs/009-y": "no tasks.md"}}, handle)
+            original = run.STATE
+            run.STATE = old
+            try:
+                state = run.load_state()
+            finally:
+                run.STATE = original
+            self.assertEqual(state["skipped_phases"], {"specs/003-x": {"3": "open decision at 003 Phase 3: User Story 1"}})
+            self.assertEqual(list(state["skipped"]), ["specs/009-y"])
 
 
 class BaselineLockTest(unittest.TestCase):
