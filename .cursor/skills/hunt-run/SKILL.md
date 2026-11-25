@@ -31,12 +31,12 @@ Never use `--execute` without an explicit go from the user in this conversation.
 
 The driver refuses to execute unless all of these hold. Report each failing one:
 
-- the branch is `hunt/YYYY-MM-DD`, cut from `dev`. Create it with `git switch -c hunt/$(date +%F) dev`
-  after the working tree is clean. **Do not do this for the user**: committing or parking their changes
-  is their decision.
-- the working tree is clean
+- a `hunt/YYYY-MM-DD` branch exists. Create it with `git switch -c hunt/$(date +%F)` once the working
+  tree is clean. **Do not do this for the user**: committing or parking their changes is their decision.
+- the user's own checkout is NOT on the run branch. A real run uses a separate git worktree
+  (`<repo>-hunt`), and git allows a branch in only one place. Tell the user to `git switch` away.
 - `hunt/baseline.lock` exists and matches. A human runs `python3 scripts/hunt/run.py lock` after
-  reviewing `scripts/hunt/` and `hunt/checks.json`
+  reviewing `scripts/hunt/` and `hunt/checks.json`, then commits it
 
 ## Redesign
 

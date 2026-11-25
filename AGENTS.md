@@ -64,7 +64,8 @@ remediation round, then report RED. Small specs need only `spec.md` and `tasks.m
 ## Unattended runs (hunt)
 
 `python3 scripts/hunt/run.py` works through `hunt/queue.md`, one phase per fresh `claude -p` session,
-on a `hunt/YYYY-MM-DD` branch. It is a dry run unless `--execute` is given. Rules that hold for a run:
+on a `hunt/YYYY-MM-DD` branch, in its own git worktree (`<repo>-hunt`) so the user's checkout is never
+touched. It is a dry run unless `--execute` is given. Rules that hold for a run:
 
 - Agents never run git; the driver commits, one commit per GREEN phase, and never pushes. Merging into
   `dev` is a human decision, through a pull request.
@@ -73,6 +74,8 @@ on a `hunt/YYYY-MM-DD` branch. It is a dry run unless `--execute` is given. Rule
   (`.claude/hooks/hunt_guard.py`). A run proposes design rules in
   `docs/design-system/design-rules-provisional.md`; a human promotes them.
 - Anything only a person can supply goes in `hunt/decisions.md` and its phase is skipped, not guessed.
+  Only that phase is parked; later independent phases still run. A phase that ticked tasks which then
+  pass every independent check is merged as partial before it is parked.
   That means a conflict with an explicit requirement, missing access, product behaviour nobody has
   defined, or real data, money or privacy.
 - Known failures in types, lint and format are ratcheted in `hunt/checks.json`: they may not grow.

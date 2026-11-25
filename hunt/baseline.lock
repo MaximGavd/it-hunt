@@ -1,6 +1,6 @@
 {
   ".claude/hooks/human_gate.py": "a362d29e2dc45066eaf1a720c940c4329f6198feab0ce54dcc62212cff5a4d24",
-  ".claude/hooks/hunt_guard.py": "a5ee85d96712856c35bde38fd2003038ac67aa56611f10b472d1b6e0f65e51c1",
+  ".claude/hooks/hunt_guard.py": "0c5794e862db7f53f3cd32ea2cdb0b50b5bfa22b05de912c816dada139d268bf",
   ".claude/settings.json": "60d8d53e5e8cdc0c5bf40f2ff57e3e020ae0c5f82b5af857339ffa4321bbc07e",
   "docs/design-system/design-rules-decisions.md": "80980be3cabb385be9ad3032a9a6377bb9b52ddf99a92392b1cd63d5ab8fa3ea",
   "docs/design-system/design-rules.md": "d8975da7d96fe3c72d6d3fafeaed3b038043bbebeba0069c7c18dd2f8259fc32",
@@ -9,10 +9,10 @@
   "phpunit.xml": "bbc808f5e83ec45da2c9e2493b73282149bef023dd3ed91e762a49f18f951e0f",
   "scripts/hunt/baseline/design_lint.baseline.json": "8bda596d65e655f24a373227abc8e3c7c30cab5baaa4e9bbb11dd769d8fb8d82",
   "scripts/hunt/baseline/design_lint.py": "041def98f912d625cd05ac5b60fb2b8f625be23cbdd6cb6f57605606ca66f672",
-  "scripts/hunt/run.py": "eff33b6073e799c8db6031f89ddfa899b8dccd575ac488023a9523d9afc3de13",
+  "scripts/hunt/run.py": "231f8c4f941fb0d941c10b3afc795797da7639398879c78a3024d690696c9aca",
   "scripts/hunt/tests/test_design_lint.py": "89bcd26fea2b5eb906005a6859806d01d59e066c967da4759592eeecbdb9da4d",
-  "scripts/hunt/tests/test_guard.py": "5b2126a9fd306102c634be34cced3b28a3270359ce4949434685d1af7efb760a",
-  "scripts/hunt/tests/test_run.py": "e573d179fed9df4643598f5b3c30fc6167548258387a604eea55b37b6bd3f5ee",
+  "scripts/hunt/tests/test_guard.py": "92eb2193722bef4df5a797666e2a917115fbf0a8bea93aae8464e2cde3cbcc70",
+  "scripts/hunt/tests/test_run.py": "934540160d39d7cd6520932ec2a23007564d9941b8f39d0fd1b4458ac1b6d513",
   "tsconfig.json": "9ef68259b6291bfabde2caa85464ec670c83b67797381749c04e27aec7e75c92",
   "vitest.config.ts": "b064bdf2ea7fdd3ebd27f5549fe72244ed151a75cb62dc910e79f741deaca653"
 }

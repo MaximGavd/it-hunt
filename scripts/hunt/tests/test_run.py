@@ -1,7 +1,9 @@
 import json
 import os
+import subprocess
 import sys
 import tempfile
+import types
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -132,6 +134,20 @@ class SelectTest(unittest.TestCase):
             self.assertEqual(state["skipped_phases"], {"specs/003-x": {"3": "open decision at 003 Phase 3: User Story 1"}})
             self.assertEqual(list(state["skipped"]), ["specs/009-y"])
 
+    def test_old_blocked_outcomes_become_phase_parks_but_red_stays_blocked(self):
+        with tempfile.TemporaryDirectory() as root:
+            old = os.path.join(root, "state.json")
+            with open(old, "w") as handle:
+                json.dump({"blocked": {"specs/003-x": "BLOCKED at 003 Phase 6: Polish & Cross-Cutting: ter",
+                                       "specs/005-y": "RED at 005 Phase 2: broke"}}, handle)
+            original, run.STATE = run.STATE, old
+            try:
+                state = run.load_state()
+            finally:
+                run.STATE = original
+            self.assertEqual(list(state["skipped_phases"]["specs/003-x"]), ["6"])
+            self.assertEqual(list(state["blocked"]), ["specs/005-y"])
+
 
 class BaselineLockTest(unittest.TestCase):
     def test_lock_detects_changes_and_missing(self):
@@ -179,6 +195,101 @@ class PromptTest(unittest.TestCase):
         self.assertEqual(run.RESULT.search("done\nHUNT_RESULT: OPEN_DECISION").group(1), "OPEN_DECISION")
         self.assertIsNone(run.RESULT.search("no marker"))
         self.assertTrue(run.LIMIT.search("Claude usage limit reached"))
+
+
+def sh(cwd, *cmd):
+    return subprocess.run(list(cmd), cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def make_repo(root, branches=("hunt/2026-11-26",)):
+    os.makedirs(root)
+    sh(root, "git", "init", "-q", "-b", "dev")
+    sh(root, "git", "config", "user.email", "t@t")
+    sh(root, "git", "config", "user.name", "t")
+    with open(os.path.join(root, "README.md"), "w") as handle:
+        handle.write("x")
+    os.makedirs(os.path.join(root, "public"))
+    with open(os.path.join(root, "public", "index.php"), "w") as handle:
+        handle.write("<?php")
+    sh(root, "git", "add", "-A")
+    sh(root, "git", "commit", "-q", "-m", "init")
+    for branch in branches:
+        sh(root, "git", "branch", branch)
+
+
+class WorktreeTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.main = os.path.join(self.tmp.name, "app")
+        make_repo(self.main, ("hunt/2026-11-25", "hunt/2026-11-26"))
+        self.original = run.MAIN_ROOT
+        run.MAIN_ROOT = self.main
+
+    def tearDown(self):
+        run.MAIN_ROOT = self.original
+        self.tmp.cleanup()
+
+    def args(self, **over):
+        values = {"branch": None, "worktree": None}
+        values.update(over)
+        return types.SimpleNamespace(**values)
+
+    def test_branch_choice(self):
+        self.assertEqual(run.pick_run_branch(self.main), "hunt/2026-11-26")
+        self.assertEqual(run.pick_run_branch(self.main, "hunt/2026-11-25"), "hunt/2026-11-25")
+        sh(self.main, "git", "switch", "-q", "hunt/2026-11-25")
+        self.assertEqual(run.pick_run_branch(self.main), "hunt/2026-11-25")
+
+    def test_worktree_is_created_next_to_the_checkout_on_the_run_branch(self):
+        path, problems = run.prepare_worktree(self.args())
+        self.assertEqual(problems, [])
+        self.assertEqual(path, os.path.join(self.tmp.name, "app-hunt"))
+        self.assertEqual(sh(path, "git", "rev-parse", "--abbrev-ref", "HEAD"), "hunt/2026-11-26")
+        again, problems = run.prepare_worktree(self.args())
+        self.assertEqual((again, problems), (path, []))
+
+    def test_refuses_while_your_checkout_sits_on_the_run_branch(self):
+        sh(self.main, "git", "switch", "-q", "hunt/2026-11-26")
+        path, problems = run.prepare_worktree(self.args(branch="hunt/2026-11-26"))
+        self.assertIsNone(path)
+        self.assertIn("main checkout", problems[0])
+
+    def test_no_run_branch_is_a_clear_problem(self):
+        with tempfile.TemporaryDirectory() as other:
+            repo = os.path.join(other, "r")
+            make_repo(repo, ())
+            original, run.MAIN_ROOT = run.MAIN_ROOT, repo
+            try:
+                path, problems = run.prepare_worktree(self.args())
+            finally:
+                run.MAIN_ROOT = original
+            self.assertIsNone(path)
+            self.assertIn("hunt/YYYY-MM-DD", problems[0])
+
+    def test_vendor_is_copied_never_linked_and_the_rest_is_provided(self):
+        for rel, content in (("vendor/a.php", "v"), ("node_modules/m.js", "n"), ("public/build/manifest.json", "{}"), (".env", "K=1")):
+            target = os.path.join(self.main, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w") as handle:
+                handle.write(content)
+        path, problems = run.prepare_worktree(self.args())
+        self.assertEqual(problems, [])
+        self.assertTrue(os.path.isfile(os.path.join(path, "vendor", "a.php")))
+        self.assertFalse(os.path.islink(os.path.join(path, "vendor")))
+        self.assertTrue(os.path.islink(os.path.join(path, "node_modules")))
+        self.assertTrue(os.path.islink(os.path.join(path, "public", "build")))
+        self.assertTrue(os.path.isfile(os.path.join(path, ".env")))
+        # a second call leaves existing files alone
+        run.link_runtime(self.main, path)
+
+    def test_set_root_repoints_every_path(self):
+        original = run.ROOT
+        try:
+            run.set_root(self.main)
+            self.assertEqual(run.STATE, os.path.join(self.main, "hunt", "state.json"))
+            self.assertEqual(run.LINT, os.path.join(self.main, "scripts", "hunt", "baseline", "design_lint.py"))
+        finally:
+            run.set_root(original)
 
 
 if __name__ == "__main__":

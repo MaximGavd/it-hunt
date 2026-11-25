@@ -22,21 +22,32 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-HUNT = os.path.join(ROOT, "hunt")
-STATE = os.path.join(HUNT, "state.json")
-QUEUE = os.path.join(HUNT, "queue.md")
-PROGRESS = os.path.join(HUNT, "progress.md")
-DECISIONS = os.path.join(HUNT, "decisions.md")
-SUMMARY = os.path.join(HUNT, "summary.md")
-CHECKS = os.path.join(HUNT, "checks.json")
-LOCK = os.path.join(HUNT, "baseline.lock")
-REFERENCES = os.path.join(ROOT, "docs", "design-reference")
-LINT = os.path.join(ROOT, "scripts", "hunt", "baseline", "design_lint.py")
+MAIN_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = HUNT = STATE = QUEUE = PROGRESS = DECISIONS = SUMMARY = CHECKS = LOCK = REFERENCES = LINT = None
+
+
+def set_root(path):
+    """Point every path at `path`. A real run works in its own worktree, never in your checkout."""
+    global ROOT, HUNT, STATE, QUEUE, PROGRESS, DECISIONS, SUMMARY, CHECKS, LOCK, REFERENCES, LINT
+    ROOT = os.path.abspath(path)
+    HUNT = os.path.join(ROOT, "hunt")
+    STATE = os.path.join(HUNT, "state.json")
+    QUEUE = os.path.join(HUNT, "queue.md")
+    PROGRESS = os.path.join(HUNT, "progress.md")
+    DECISIONS = os.path.join(HUNT, "decisions.md")
+    SUMMARY = os.path.join(HUNT, "summary.md")
+    CHECKS = os.path.join(HUNT, "checks.json")
+    LOCK = os.path.join(HUNT, "baseline.lock")
+    REFERENCES = os.path.join(ROOT, "docs", "design-reference")
+    LINT = os.path.join(ROOT, "scripts", "hunt", "baseline", "design_lint.py")
+
+
+set_root(MAIN_ROOT)
 
 RUN_BRANCH = re.compile(r"^hunt/\d{4}-\d{2}-\d{2}(-[a-z0-9]+)?$")
 PHASE = re.compile(r"^##\s+Phase\s+(\d+)\s*[:.\-—–]?\s*(.*)$")
@@ -138,13 +149,14 @@ def phase_tier(entry_tier, phase):
     return max(tiers, key=TIERS.index)
 
 
-def select(queue, state, root=ROOT):
+def select(queue, state, root=None):
     """Return (target, skips). target is the next runnable phase or None.
 
     skips are (slice, phase_number_or_None, reason). A blocked phase is parked on its own and later
     phases still run, because story phases are independent. Only a foundational or setup phase that
     is parked parks its whole slice, since everything after it depends on it.
     """
+    root = root or ROOT
     skips = []
     for entry in queue:
         key = entry["path"]
@@ -191,6 +203,12 @@ def load_state():
         if reason.startswith("open decision") and match:
             state["skipped_phases"].setdefault(key, {})[match.group(1)] = reason
             del state["skipped"][key]
+    # Likewise a BLOCKED outcome used to block the whole slice; it now parks only its phase.
+    for key, reason in list(state["blocked"].items()):
+        match = re.match(r"BLOCKED at \d+ Phase (\d+)", reason)
+        if match:
+            state["skipped_phases"].setdefault(key, {})[match.group(1)] = "blocker at " + reason.split(":")[0][len("BLOCKED at "):]
+            del state["blocked"][key]
     return state
 
 
@@ -216,7 +234,8 @@ def log_progress(line):
 
 # ---------------------------------------------------------------- baseline lock
 
-def protected_files(root=ROOT):
+def protected_files(root=None):
+    root = root or ROOT
     files = [f for f in PROTECTED_LOCK if os.path.exists(os.path.join(root, f))]
     for folder in PROTECTED_DIRS:
         for dirpath, dirs, names in os.walk(os.path.join(root, folder)):
@@ -227,7 +246,8 @@ def protected_files(root=ROOT):
     return sorted(set(files))
 
 
-def digest(root=ROOT):
+def digest(root=None):
+    root = root or ROOT
     result = {}
     for rel in protected_files(root):
         with open(os.path.join(root, rel), "rb") as handle:
@@ -235,8 +255,9 @@ def digest(root=ROOT):
     return result
 
 
-def lock_changes(root=ROOT):
+def lock_changes(root=None):
     """Files whose hash differs from the recorded lock. None when there is no lock."""
+    root = root or ROOT
     try:
         with open(os.path.join(root, "hunt", "baseline.lock"), encoding="utf-8") as handle:
             recorded = json.load(handle)
@@ -260,9 +281,80 @@ def current_branch():
     return git("rev-parse", "--abbrev-ref", "HEAD")
 
 
+def git_in(path, *args):
+    done = subprocess.run(["git"] + list(args), cwd=path, capture_output=True, text=True)
+    return done.returncode, done.stdout.strip(), done.stderr.strip()
+
+
+def default_worktree(main_root=None):
+    main_root = main_root or MAIN_ROOT
+    return os.path.join(os.path.dirname(main_root), os.path.basename(main_root) + "-hunt")
+
+
+def pick_run_branch(main_root, wanted=None):
+    if wanted:
+        return wanted
+    _, current, _ = git_in(main_root, "rev-parse", "--abbrev-ref", "HEAD")
+    if RUN_BRANCH.match(current):
+        return current
+    _, listing, _ = git_in(main_root, "branch", "--format=%(refname:short)")
+    runs = sorted(b for b in listing.split() if RUN_BRANCH.match(b))
+    return runs[-1] if runs else None
+
+
+def copy_tree(src, dst):
+    """Copy a file or folder. On APFS `cp -c` clones it instantly."""
+    if os.path.isdir(src):
+        for flags in (["-Rc"], ["-R"]):
+            if subprocess.run(["cp"] + flags + [src, dst], capture_output=True).returncode == 0:
+                return
+            shutil.rmtree(dst, ignore_errors=True)
+        raise RuntimeError("could not copy %s" % src)
+    shutil.copy2(src, dst)
+
+
+def link_runtime(main_root, work):
+    """Give the worktree what git does not track.
+
+    vendor is COPIED, never linked: PHP resolves symlinks, so a linked vendor would load the app's classes
+    from your checkout and the tests would exercise the wrong code. node_modules and public/build are
+    only read as files, so those are linked.
+    """
+    for rel, mode in (("vendor", "copy"), (".env", "copy"), ("node_modules", "link"), ("public/build", "link")):
+        src, dst = os.path.join(main_root, rel), os.path.join(work, rel)
+        if not os.path.exists(src) or os.path.lexists(dst):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if mode == "link":
+            os.symlink(src, dst)
+        else:
+            copy_tree(src, dst)
+
+
+def prepare_worktree(args):
+    """Create or reuse the run's worktree. Returns (path, problems)."""
+    branch = pick_run_branch(MAIN_ROOT, args.branch)
+    if not branch or not RUN_BRANCH.match(branch):
+        return None, ["no hunt/YYYY-MM-DD branch; create one with: git switch -c hunt/$(date +%F)"]
+    path = os.path.abspath(args.worktree or default_worktree())
+    if os.path.exists(os.path.join(path, ".git")):
+        code, head, _ = git_in(path, "rev-parse", "--abbrev-ref", "HEAD")
+        if code != 0 or head != branch:
+            return None, ["worktree %s is on %r, not %s" % (path, head, branch)]
+    else:
+        code, _, err = git_in(MAIN_ROOT, "worktree", "add", path, branch)
+        if code != 0:
+            if "already" in err:
+                return None, ["branch %s is checked out in your main checkout. Run `git switch <another branch>` there "
+                              "first, so the run gets its own worktree and your checkout stays yours" % branch]
+            return None, ["could not create the worktree: " + err]
+    link_runtime(MAIN_ROOT, path)
+    return path, []
+
+
 def stage_work():
     """Stage everything except the driver's own bookkeeping files."""
-    git("add", "-A", "--", ".", *[":(exclude)" + f for f in BOOKKEEPING])
+    git("add", "-A", "--", ".", *[":(exclude)" + f for f in BOOKKEEPING + [".playwright-cli"]])
 
 
 def commit_work(message):
@@ -429,53 +521,87 @@ def count_unticked(key, number):
     return 0
 
 
+def park_phase(state, key, phase, reason):
+    state["skipped_phases"].setdefault(key, {})[str(phase["number"])] = reason
+
+
+def verify(state, key, phase, before, need_tick):
+    """The independent checks a phase must pass before any of its work is merged."""
+    reasons = []
+    if need_tick and count_unticked(key, phase["number"]) >= before:
+        reasons.append("no task was ticked")
+    bad = cheating(added_lines())
+    if bad:
+        reasons.append("test or lint was bypassed: " + "; ".join(bad[:3]))
+    tests = count_tests()
+    if state["tests_baseline"] is not None and tests < state["tests_baseline"]:
+        reasons.append("test count dropped from %d to %d" % (state["tests_baseline"], tests))
+    return reasons + independent_checks()
+
+
 def execute_phase(target, state, args):
-    """Run one phase. Return the outcome string."""
+    """Run one phase. Returns GREEN, PARTIAL, OPEN_DECISION, BLOCKED, RED or LIMIT."""
     key, phase = target["slice"], target["phase"]
     run_branch = current_branch()
     branch = phase_branch_name(key, phase)
-    label = "%s %s" % (os.path.basename(key)[:3], phase["heading"].lstrip("# ").strip())
+    nnn = os.path.basename(key)[:3]
+    title = phase["heading"].lstrip("# ").strip()
+    label = "%s %s" % (nnn, title)
     git("switch", "-c", branch)
     before = len(unticked(phase))
     print("START %s [%s] on %s" % (label, target["tier"], branch))
     outcome, text = run_claude(build_prompt(target), args)
 
     reasons = []
-    if outcome == "GREEN":
+    if outcome != "LIMIT":
         changed = lock_changes()
         if changed:
-            reasons.append("protected baseline changed: " + ", ".join(changed))
-        if count_unticked(key, phase["number"]) >= before:
-            reasons.append("no task was ticked")
-        bad = cheating(added_lines())
-        if bad:
-            reasons.append("test or lint was bypassed: " + "; ".join(bad[:3]))
-        tests = count_tests()
-        if state["tests_baseline"] is not None and tests < state["tests_baseline"]:
-            reasons.append("test count dropped from %d to %d" % (state["tests_baseline"], tests))
-        reasons += independent_checks()
-        if reasons:
-            outcome = "RED"
+            reasons.append("protected files changed during the session: " + ", ".join(changed))
+    ticked = outcome != "LIMIT" and count_unticked(key, phase["number"]) < before
+    asked = outcome in ("OPEN_DECISION", "BLOCKED")
+    candidate = not reasons and (outcome == "GREEN" or (asked and ticked))
+    if candidate:
+        reasons += verify(state, key, phase, before, need_tick=(outcome == "GREEN"))
+    partial_ok = candidate and asked and not reasons
+    if reasons and outcome == "GREEN":
+        outcome = "RED"
+    elif reasons and not asked and outcome != "LIMIT":
+        outcome = "RED"
+    elif reasons and any(r.startswith("protected files") for r in reasons):
+        outcome = "RED"
 
-    if outcome == "GREEN":
-        committed = commit_work("hunt(%s): %s\n\nHunt-Run: %s\nCo-Authored-By: Claude <noreply@anthropic.com>" % (
-            os.path.basename(key)[:3], phase["heading"].lstrip("# ").strip(), now()))
-        if not committed:
-            outcome = "RED"
-            reasons.append("the session reported GREEN but changed nothing")
-    if outcome == "GREEN":
-        git("switch", run_branch)
-        git("merge", "--ff-only", branch)
-        git("branch", "-d", branch)
-        state["tests_baseline"] = max(state["tests_baseline"] or 0, count_tests())
-        log_progress("GREEN %s" % label)
-        return "GREEN"
+    if outcome == "GREEN" or partial_ok:
+        message = "hunt(%s): %s\n\nHunt-Run: %s\nCo-Authored-By: Claude <noreply@anthropic.com>" % (nnn, title, now())
+        if partial_ok:
+            message = "hunt(%s): %s, partial\n\nVerified work from a phase that then needed a decision.\n\n"\
+                      "Hunt-Run: %s\nCo-Authored-By: Claude <noreply@anthropic.com>" % (nnn, title, now())
+        if not commit_work(message):
+            if outcome == "GREEN":
+                outcome = "RED"
+                reasons.append("the session reported GREEN but changed nothing")
+            partial_ok = False
+        else:
+            git("switch", run_branch)
+            git("merge", "--ff-only", branch)
+            git("branch", "-d", branch)
+            state["tests_baseline"] = max(state["tests_baseline"] or 0, count_tests())
+            if partial_ok:
+                kind = "decision" if outcome == "OPEN_DECISION" else "blocker"
+                append(DECISIONS, "\n## %s, %s (%s)\n\n%s\n" % (now(), label, kind, text[-2500:]))
+                park_phase(state, key, phase, "partial: %s at %s" % (kind, label))
+                log_progress("PARTIAL %s: verified work merged, the rest needs a human" % label)
+                return "PARTIAL"
+            log_progress("GREEN %s" % label)
+            return "GREEN"
 
-    commit_work("hunt(%s): %s, %s, not merged" % (os.path.basename(key)[:3], phase["heading"].lstrip("# ").strip(), outcome))
+    commit_work("hunt(%s): %s, %s, not merged" % (nnn, title, outcome))
     git("switch", run_branch)
-    if outcome == "OPEN_DECISION":
-        append(DECISIONS, "\n## %s, %s\n\n%s\n" % (now(), label, text[-2500:]))
-        state["skipped_phases"].setdefault(key, {})[str(phase["number"])] = "open decision at %s" % label
+    if asked and outcome in ("OPEN_DECISION", "BLOCKED"):
+        kind = "decision" if outcome == "OPEN_DECISION" else "blocker"
+        append(DECISIONS, "\n## %s, %s (%s)\n\n%s\n" % (now(), label, kind, text[-2500:]))
+        park_phase(state, key, phase, "%s at %s" % (kind, label))
+        if reasons:
+            append(PROGRESS, "    work on %s failed its checks, so it was not merged: %s\n" % (branch, "; ".join(reasons)))
     elif outcome == "LIMIT":
         log_progress("LIMIT hit during %s; branch %s kept for inspection, the phase restarts from scratch" % (label, branch))
     else:
@@ -487,7 +613,7 @@ def execute_phase(target, state, args):
 
 def write_summary(state, done, branch):
     lines = ["# hunt-run summary", "", "Written %s on %s." % (now(), branch), "",
-             "Phases merged this run: %d" % done, ""]
+             "Phases merged this run (green or partial): %d" % done, ""]
     if state["blocked"]:
         lines += ["## Blocked (needs a fix or a decision)", ""] + ["- %s: %s" % kv for kv in sorted(state["blocked"].items())] + [""]
     if state["skipped"]:
@@ -500,9 +626,14 @@ def write_summary(state, done, branch):
         handle.write("\n".join(lines))
 
 
+def planning_only(args):
+    """A dry run in your own checkout, before any worktree exists: preflight would only describe your checkout."""
+    return not args.execute and ROOT == MAIN_ROOT and not args.in_place
+
+
 def loop(args, queue_path):
     state = load_state()
-    problems = preflight()
+    problems = [] if planning_only(args) else preflight()
     if problems:
         for problem in problems:
             print("PREFLIGHT:", problem)
@@ -539,7 +670,7 @@ def loop(args, queue_path):
             break
         outcome = execute_phase(target, state, args)
         state["history"].append({"at": now(), "slice": target["slice"], "phase": target["phase"]["number"], "outcome": outcome})
-        if outcome == "GREEN":
+        if outcome in ("GREEN", "PARTIAL"):
             done += 1
             red = 0
         elif outcome == "LIMIT":
@@ -634,16 +765,35 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["status", "lock", "check", "run", "redesign"])
     parser.add_argument("--execute", action="store_true", help="actually run agents and git; default is a dry run")
-    parser.add_argument("--queue", default=QUEUE)
+    parser.add_argument("--queue", default=None)
+    parser.add_argument("--branch", default=None, help="run branch; default is the current or newest hunt/YYYY-MM-DD")
+    parser.add_argument("--worktree", default=None, help="where the run works; default is <repo>-hunt next to your checkout")
+    parser.add_argument("--in-place", action="store_true", help="work in this checkout instead of a worktree (tests only)")
     parser.add_argument("--max-phases", type=int, default=3)
     parser.add_argument("--max-hours", type=float, default=4.0)
     parser.add_argument("--phase-timeout", type=int, default=7200)
     parser.add_argument("--max-turns", type=int, default=0)
     parser.add_argument("--claude", default="claude")
     args = parser.parse_args(argv)
-    os.makedirs(HUNT, exist_ok=True)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)
+
+    if args.command in ("run", "redesign") and not args.in_place:
+        planned = os.path.abspath(args.worktree or default_worktree())
+        if args.execute or os.path.exists(os.path.join(planned, ".git")):
+            path, problems = prepare_worktree(args)
+            if problems:
+                for problem in problems:
+                    print("PREFLIGHT:", problem)
+                if args.execute:
+                    return 2
+                print("(dry run continues in your checkout)")
+            else:
+                set_root(path)
+                print("worktree: %s" % path)
+        else:
+            print("dry run in your checkout; --execute works in a worktree at %s" % planned)
+    os.makedirs(HUNT, exist_ok=True)
 
     if args.command == "status":
         status()
@@ -664,7 +814,7 @@ def main(argv=None):
         return 1 if failures or changed else 0
     if args.command == "redesign":
         return redesign(args)
-    return loop(args, args.queue)
+    return loop(args, args.queue or QUEUE)
 
 
 if __name__ == "__main__":

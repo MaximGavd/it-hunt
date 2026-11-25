@@ -40,6 +40,9 @@ GIT_WRITE = re.compile(
     r"(push|commit|add|merge|rebase|reset|checkout|restore|clean|stash|switch|tag|cherry-pick|"
     r"revert|rm|mv|worktree|pull|fetch|am|apply|branch\s+-[dDmM]|branch\s+--delete|config)\b"
 )
+INLINE_CODE = re.compile(r"\b(node\s+(-e|--eval|-p|--print)|php\s+-r|python3?\s+-c|ruby\s+-e|perl\s+-\w*e)\b")
+WRITE_API = re.compile(r"(writeFile|appendFile|createWriteStream|copyFile|rename|unlink|rmSync|file_put_contents|fwrite|fopen|"
+                       r"open\s*\([^)]*[\"'][wa]|\.write\s*\()", re.I)
 NETWORK_TOOL = re.compile(r"\b(curl|wget)\b")
 URL_HOST = re.compile(r"https?://([^/\s:'\"]+)", re.I)
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "0.0.0.0"}
@@ -86,6 +89,9 @@ def main():
         command = args.get("command", "")
         if GIT_WRITE.search(command):
             deny("git changes are made by the driver only; agents may read git state, not change it")
+        if INLINE_CODE.search(command) and (WRITE_API.search(command) or any(
+                is_protected(relative(tok)) for tok in PATH_IN_COMMAND.findall(command))):
+            deny("inline interpreter code that writes files or names a protected path is not allowed during a run")
         if NETWORK_TOOL.search(command):
             hosts = URL_HOST.findall(command)
             if not hosts or any(h.lower() not in LOCAL_HOSTS for h in hosts):
