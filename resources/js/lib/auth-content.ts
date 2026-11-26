@@ -47,3 +47,42 @@ export function loginBrandCopy(t: TranslateFn): LoginBrandCopy {
         subline: t('Log in to see today’s matches.'),
     };
 }
+
+/**
+ * Static wording of the Register page (spec 024 phase 7), copied from
+ * `docs/design-reference/boards/Register.dc.html`. The board's "I am" role choice was dropped by
+ * decision, so only the candidate side of the brand panel is kept.
+ */
+export interface RegisterCopy {
+    title: string;
+    description: string;
+    hasAccount: string;
+    logIn: string;
+}
+
+export function registerCopy(t: TranslateFn): RegisterCopy {
+    return {
+        title: t('Create an account'),
+        description: t('Enter your details below to create your account'),
+        hasAccount: t('Already have an account?'),
+        logIn: t('Log in'),
+    };
+}
+
+export interface RegisterBrandCopy {
+    steps: { number: string; label: string }[];
+    headlineLead: string;
+    headlineAccent: string;
+}
+
+export function registerBrandCopy(t: TranslateFn): RegisterBrandCopy {
+    return {
+        steps: [
+            { number: '01', label: t('Create your account') },
+            { number: '02', label: t('Add skills, stack and languages') },
+            { number: '03', label: t('Get a ranked feed of IT jobs') },
+        ],
+        headlineLead: t('Stop scrolling.'),
+        headlineAccent: t('Start matching.'),
+    };
+}

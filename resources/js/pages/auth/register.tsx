@@ -3,11 +3,14 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
+import RegisterBrand from '@/components/register-brand';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
+import { registerCopy } from '@/lib/auth-content';
+import { AUTH_BLUE_LINK, AUTH_FIELD, AUTH_FIELD_LABEL } from '@/lib/auth-styles';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 type RegisterForm = {
@@ -17,8 +20,10 @@ type RegisterForm = {
     password_confirmation: string;
 };
 
+/** Board `Register.dc.html`: 52 px fields (radius 11), 16 px field gap, 56 px cta, blue links without underline. */
 export default function Register() {
     const { t } = useT();
+    const copy = registerCopy(t);
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<Required<RegisterForm>>({
         name: '',
         email: '',
@@ -36,12 +41,14 @@ export default function Register() {
     };
 
     return (
-        <AuthSplitLayout width="md" title={t('Create an account')} description={t('Enter your details below to create your account')}>
+        <AuthSplitLayout title={copy.title} description={copy.description} brand={<RegisterBrand />} tight>
             <Head title={t('Register')} />
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">{t('Name')}</Label>
+            <form className="flex flex-col gap-[26px]" onSubmit={submit}>
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="name" className={AUTH_FIELD_LABEL}>
+                            {t('Name')}
+                        </Label>
                         <Input
                             id="name"
                             type="text"
@@ -53,12 +60,15 @@ export default function Register() {
                             onChange={(e) => setData('name', e.target.value)}
                             disabled={processing}
                             placeholder={t('Full name')}
+                            className={AUTH_FIELD}
                         />
                         <InputError message={errors.name} />
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">{t('Email address')}</Label>
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="email" className={AUTH_FIELD_LABEL}>
+                            {t('Email address')}
+                        </Label>
                         <Input
                             id="email"
                             type="email"
@@ -69,13 +79,16 @@ export default function Register() {
                             onChange={(e) => setData('email', e.target.value)}
                             disabled={processing}
                             placeholder="email@example.com"
+                            className={AUTH_FIELD}
                         />
                         <InputError message={errors.email} />
                     </div>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div className="grid content-start gap-2">
-                            <Label htmlFor="password">{t('Password')}</Label>
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+                        <div className="flex flex-col content-start gap-2">
+                            <Label htmlFor="password" className={AUTH_FIELD_LABEL}>
+                                {t('Password')}
+                            </Label>
                             <Input
                                 id="password"
                                 type="password"
@@ -86,12 +99,15 @@ export default function Register() {
                                 onChange={(e) => setData('password', e.target.value)}
                                 disabled={processing}
                                 placeholder={t('Password')}
+                                className={AUTH_FIELD}
                             />
                             <InputError message={errors.password} />
                         </div>
 
-                        <div className="grid content-start gap-2">
-                            <Label htmlFor="password_confirmation">{t('Confirm password')}</Label>
+                        <div className="flex flex-col content-start gap-2">
+                            <Label htmlFor="password_confirmation" className={AUTH_FIELD_LABEL}>
+                                {t('Confirm password')}
+                            </Label>
                             <Input
                                 id="password_confirmation"
                                 type="password"
@@ -102,28 +118,24 @@ export default function Register() {
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 disabled={processing}
                                 placeholder={t('Confirm password')}
+                                className={AUTH_FIELD}
                             />
                             <InputError message={errors.password_confirmation} />
                         </div>
                     </div>
+                </div>
 
-                    <Button
-                        type="submit"
-                        variant="cta"
-                        className="mt-4 h-auto min-h-9 w-full py-2 whitespace-normal"
-                        tabIndex={5}
-                        disabled={processing}
-                    >
+                <div className="flex flex-col gap-3.5">
+                    <Button type="submit" variant="cta" size="xl" className="w-full" tabIndex={5} disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         {t('Create account')}
                     </Button>
-                </div>
-
-                <div className="text-muted-foreground text-center text-sm">
-                    {t('Already have an account?')}{' '}
-                    <TextLink href={route('login')} tabIndex={6}>
-                        {t('Log in')}
-                    </TextLink>
+                    <p className="text-muted-foreground text-center text-[15px]">
+                        {copy.hasAccount}{' '}
+                        <TextLink href={route('login')} className={`font-semibold ${AUTH_BLUE_LINK}`} tabIndex={6}>
+                            {copy.logIn}
+                        </TextLink>
+                    </p>
                 </div>
             </form>
         </AuthSplitLayout>

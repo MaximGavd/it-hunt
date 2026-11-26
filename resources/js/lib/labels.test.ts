@@ -1,5 +1,5 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
-import { loginBrandCopy, loginCopy } from '@/lib/auth-content';
+import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
 import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import {
@@ -1400,5 +1400,38 @@ describe('Log in board wording (spec 024 phase 6)', () => {
         expect(seen.length).toBeGreaterThan(10);
         expect(form.title.startsWith('x:')).toBe(true);
         expect(brand.jobTitle.startsWith('x:')).toBe(true);
+    });
+});
+
+describe('Register board wording (spec 024 phase 7)', () => {
+    const identity = (key: string) => key;
+
+    it('words the form side as the board does, without the dropped role choice', () => {
+        const copy = registerCopy(identity);
+        expect(copy.title).toBe('Create an account');
+        expect(copy.description).toBe('Enter your details below to create your account');
+        expect(copy.hasAccount).toBe('Already have an account?');
+        expect(copy.logIn).toBe('Log in');
+        expect(Object.keys(copy)).not.toContain('iAm');
+    });
+
+    it('words the brand panel as the candidate side of the board', () => {
+        const copy = registerBrandCopy(identity);
+        expect(copy.steps).toEqual([
+            { number: '01', label: 'Create your account' },
+            { number: '02', label: 'Add skills, stack and languages' },
+            { number: '03', label: 'Get a ranked feed of IT jobs' },
+        ]);
+        expect(copy.headlineLead).toBe('Stop scrolling.');
+        expect(copy.headlineAccent).toBe('Start matching.');
+    });
+
+    it('sends every string through t()', () => {
+        const spy = (key: string) => 'x:' + key;
+        const form = registerCopy(spy);
+        const brand = registerBrandCopy(spy);
+        expect(form.hasAccount.startsWith('x:')).toBe(true);
+        expect(brand.steps.every((step) => step.label.startsWith('x:'))).toBe(true);
+        expect(brand.headlineAccent.startsWith('x:')).toBe(true);
     });
 });

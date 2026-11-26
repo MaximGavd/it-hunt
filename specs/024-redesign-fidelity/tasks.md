@@ -26,7 +26,7 @@
 
 ## Phase 7: Register
 **Goal**: the code matches the board source.
-- [ ] T007 [tier: single] Compare resources/js/pages/auth/register.tsx with the board source `docs/design-reference/boards/Register.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The role choice on the board was dropped by decision; keep it dropped. Run the tier checks for the files you touched.
+- [X] T007 [tier: single] Compare resources/js/pages/auth/register.tsx with the board source `docs/design-reference/boards/Register.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The role choice on the board was dropped by decision; keep it dropped. Run the tier checks for the files you touched.
 
 ## Phase 8: Dashboard
 **Goal**: the code matches the board source.

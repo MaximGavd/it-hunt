@@ -14,6 +14,8 @@ interface AuthLayoutProps {
     brand?: ReactNode;
     /** Draws the dashed blue ring behind the brand content (Log in board). */
     dashedRing?: boolean;
+    /** Register board stacks header and form 26 px apart, Log in 28 px. */
+    tight?: boolean;
 }
 
 const DOT_GRID = {
@@ -27,7 +29,14 @@ const RING = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounde
  * Split auth layout (boards: Login, Register): the form column on the left, the brand panel (hidden
  * below `lg`) on the right as a rounded card with a dot grid, concentric rings and a cross.
  */
-export default function AuthSplitLayout({ children, title, description, brand, dashedRing = false }: PropsWithChildren<AuthLayoutProps>) {
+export default function AuthSplitLayout({
+    children,
+    title,
+    description,
+    brand,
+    dashedRing = false,
+    tight = false,
+}: PropsWithChildren<AuthLayoutProps>) {
     const { t } = useT();
 
     return (
@@ -42,7 +51,7 @@ export default function AuthSplitLayout({ children, title, description, brand, d
                 </Link>
 
                 <div className="flex flex-1 items-center justify-center py-12">
-                    <div className="flex w-full max-w-[480px] flex-col gap-7">
+                    <div className={`flex w-full max-w-[480px] flex-col ${tight ? 'gap-[26px]' : 'gap-7'}`}>
                         <div className="flex flex-col gap-2.5">
                             <h1 className="font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.03em]">{title}</h1>
                             <p className="text-muted-foreground text-base">{description}</p>

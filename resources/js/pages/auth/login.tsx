@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { loginCopy } from '@/lib/auth-content';
+import { AUTH_BLUE_LINK, AUTH_FIELD, AUTH_FIELD_LABEL } from '@/lib/auth-styles';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 type LoginForm = {
@@ -25,10 +26,9 @@ interface LoginProps {
 }
 
 /** Board `Login.dc.html`: 52 px fields (radius 11), 20 px checkbox, 56 px cta, blue links without underline. */
-const FIELD =
-    'h-[52px] rounded-[11px] border-[#262630] bg-card px-4 text-base shadow-none hover:border-[#3a3a46] md:text-base focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
-const FIELD_LABEL = 'text-sm font-medium text-[#c9c9d1]';
-const BLUE_LINK = 'text-accent-blue-text no-underline duration-200 ease-in-out hover:text-[#b9d1ff]';
+const FIELD = AUTH_FIELD;
+const FIELD_LABEL = AUTH_FIELD_LABEL;
+const BLUE_LINK = AUTH_BLUE_LINK;
 
 export default function Login({ status, canResetPassword }: LoginProps) {
     const { t } = useT();
