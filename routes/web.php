@@ -49,6 +49,7 @@ Route::middleware(['auth', 'role:employer,hr,admin'])->group(function () {
     Route::prefix('employer')->name('employer.')->group(function () {
         Route::get('company', [CompanyController::class, 'edit'])->name('company');
         Route::post('company', [CompanyController::class, 'store'])->name('company.store');
+        Route::post('company/{company}/logo', [CompanyController::class, 'logo'])->name('company.logo');
 
         Route::get('templates', [TemplateController::class, 'edit'])->name('templates');
         Route::put('templates', [TemplateController::class, 'update'])->name('templates.update');

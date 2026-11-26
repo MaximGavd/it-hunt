@@ -12,8 +12,8 @@ import { companyInitials } from '@/lib/search-filters';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
-import { Head, useForm } from '@inertiajs/react';
-import { FormEventHandler, type ReactNode } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { FormEventHandler, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 
 interface CompanyData {
     id: number;
@@ -23,6 +23,7 @@ interface CompanyData {
     website: string | null;
     mail: string | null;
     tel: string | null;
+    logo_url: string | null;
     verification_status: 'pending' | 'verified' | 'rejected';
     verified_at: string | null;
 }
@@ -126,8 +127,71 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
     );
 }
 
+/** Logo upload: png, jpg or webp up to 2 MB. Sent on its own as soon as a file is chosen; the server checks type and size. */
+function LogoUpload({ company, t }: { company: CompanyData | null; t: TranslateFn }) {
+    const input = useRef<HTMLInputElement>(null);
+    const [uploading, setUploading] = useState(false);
+    const [error, setError] = useState<string | undefined>();
+
+    if (company === null) {
+        return <p className="text-text-secondary text-sm">{t('Create the company first, then add a logo.')}</p>;
+    }
+
+    const choose = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setError(undefined);
+        router.post(
+            `/employer/company/${company.id}/logo`,
+            { logo: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onStart: () => setUploading(true),
+                onError: (bag) => setError(bag.logo),
+                onFinish: () => {
+                    setUploading(false);
+                    if (input.current) input.current.value = '';
+                },
+            },
+        );
+    };
+
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor="logo">{t('Logo')}</Label>
+            <div className="flex items-center gap-3">
+                {company.logo_url ? (
+                    <img src={company.logo_url} alt="" className="bg-muted size-11 shrink-0 rounded-lg object-cover" />
+                ) : (
+                    <div
+                        aria-hidden
+                        className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+                    >
+                        {companyInitials(company.name)}
+                    </div>
+                )}
+                <Input
+                    ref={input}
+                    id="logo"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    disabled={uploading}
+                    onChange={choose}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby="logo-hint"
+                />
+            </div>
+            <p id="logo-hint" className="text-text-secondary text-xs">
+                {t('PNG, JPG or WebP, up to 2 MB.')}
+            </p>
+            <InputError message={error} />
+        </div>
+    );
+}
+
 /** The company as candidates see it, drawn from the form values as they are typed. */
-function PreviewCard({ form, t }: { form: CompanyFormValues; t: TranslateFn }) {
+function PreviewCard({ form, logoUrl, t }: { form: CompanyFormValues; logoUrl: string | null; t: TranslateFn }) {
     const preview = companyPreview(form);
     const meta = [preview.size ? t('Company size: :size', { size: preview.size }) : null, preview.website].filter(Boolean);
     const contact = [preview.mail, preview.tel].filter(Boolean);
@@ -138,12 +202,16 @@ function PreviewCard({ form, t }: { form: CompanyFormValues; t: TranslateFn }) {
                 {t('Preview')}
             </h2>
             <div className="flex gap-3">
-                <div
-                    aria-hidden
-                    className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                >
-                    {companyInitials(preview.name)}
-                </div>
+                {logoUrl ? (
+                    <img src={logoUrl} alt="" className="bg-muted size-11 shrink-0 rounded-lg object-cover" />
+                ) : (
+                    <div
+                        aria-hidden
+                        className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+                    >
+                        {companyInitials(preview.name)}
+                    </div>
+                )}
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold break-words">{preview.name ?? t('Company name')}</p>
                     {meta.length > 0 && <p className="text-muted-foreground mt-0.5 text-sm break-words">{meta.join(' · ')}</p>}
@@ -203,6 +271,8 @@ export default function Company({ company }: { company: CompanyData | null }) {
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
                     <form onSubmit={submit} className="grid min-w-0 gap-6" aria-busy={processing}>
                         <Section id="company-identity" title={t('Company')}>
+                            <LogoUpload company={company} t={t} />
+
                             <Field htmlFor="name" label={t('Company name')} error={errors.name}>
                                 <Input
                                     id="name"
@@ -295,7 +365,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
                     <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={t('Preview')}>
                         {company && <VerificationTimeline company={company} t={t} />}
-                        <PreviewCard form={data} t={t} />
+                        <PreviewCard form={data} logoUrl={company?.logo_url ?? null} t={t} />
                     </aside>
                 </div>
             </div>

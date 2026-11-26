@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,6 +30,7 @@ class CompanyController extends Controller
                 'website' => $company->website,
                 'mail' => $company->mail,
                 'tel' => $company->tel,
+                'logo_url' => $company->logo_path ? Storage::disk('public')->url($company->logo_path) : null,
                 'verification_status' => $company->verification_status,
                 'verified_at' => $company->verified_at?->toIso8601String(),
             ] : null,
@@ -63,6 +65,31 @@ class CompanyController extends Controller
         }
 
         return back()->with('success', __('Company saved.'));
+    }
+
+    /**
+     * Replace the company logo (spec 022 T004). Only a member of that company may do it;
+     * type and size are checked here, not trusted from the browser.
+     */
+    public function logo(Request $request, Company $company): RedirectResponse
+    {
+        abort_unless($company->members()->where('user_id', $request->user()->id)->exists(), 403);
+
+        $validated = $request->validate([
+            'logo' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'mimetypes:image/png,image/jpeg,image/webp', 'max:2048'],
+        ]);
+
+        $disk = Storage::disk('public');
+        $old = $company->logo_path;
+        $path = $validated['logo']->store('company-logos', 'public');
+
+        $company->update(['logo_path' => $path]);
+
+        if ($old !== null && $old !== $path) {
+            $disk->delete($old);
+        }
+
+        return back()->with('success', __('Logo saved.'));
     }
 
     private function uniqueSlug(string $name): string
