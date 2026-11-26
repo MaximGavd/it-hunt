@@ -87,3 +87,9 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 16:46  GREEN 024 Phase 4: Jobs
 - 2026-11-26 16:46  LIMIT hit during 024 Phase 5: Vacancy; branch hunt/024-p5 kept for inspection, the phase restarts from scratch
 - 2026-11-26 16:46  LIMIT 024 Phase 5: Vacancy (branch hunt/024-p5 kept)
+- 2026-11-26 21:16  GREEN 024 Phase 5: Vacancy
+- 2026-11-26 21:20  GREEN 024 Phase 6: Login
+- 2026-11-26 21:23  GREEN 024 Phase 7: Register
+- 2026-11-26 21:27  GREEN 024 Phase 8: Dashboard
+    reasons: design lint: design-lint FAIL native-number-input: 1 findings, baseline allows 0  (No native number input spinner (design-rules 3.4))
+- 2026-11-26 21:31  RED 024 Phase 9: Profile (branch hunt/024-p9 kept)

@@ -1,8 +1,12 @@
 # hunt-run summary
 
-Written 2026-11-26 16:46 on hunt/2026-11-26.
+Written 2026-11-26 21:31 on hunt/2026-11-26.
 
 Phases merged this run (green or partial): 4
+
+## Blocked (needs a fix or a decision)
+
+- specs/024-redesign-fidelity: RED at 024 Phase 9: Profile: design lint: design-lint FAIL native-number-input: 1 findings, baseline allows 0  (No native number input spinner (design-rules 3.4))
 
 ## Skipped phases (needs a human; later phases still ran)
 
