@@ -15,6 +15,9 @@ class MatchExplainer
     /** How many strongest matches the reason names. */
     private const MAX_STRONG = 2;
 
+    /** The four factors every matcher fills, in reading order. */
+    private const FACTORS = ['skills', 'stack', 'languages', 'seniority'];
+
     /**
      * @param  array<string, float|int>  $factors  skills|stack|languages|seniority, each 0-1
      * @param  list<string>  $matched  vacancy requirements the profile has, strongest first
@@ -31,6 +34,46 @@ class MatchExplainer
             'strong' => $strong,
             'gap' => $gap,
         ];
+    }
+
+    /**
+     * Reason for an applicant already scored: only the stored four factors are
+     * left (the matched and missing lists are not stored), so it names the
+     * strongest factors and the weakest one instead of skills. Nothing is
+     * rescored. A keyword-scored applicant is told so (spec 009 FR-806).
+     *
+     * @param  array<string, float|int>|null  $factors  stored ai_factors
+     * @return array{reason: string, strong: list<string>, gap: ?string}
+     */
+    public function explainStored(?array $factors, bool $aiScored): array
+    {
+        $factors = array_filter(
+            array_intersect_key($factors ?? [], array_flip(self::FACTORS)),
+            'is_numeric',
+        );
+
+        if ($factors === []) {
+            return ['reason' => 'Not scored yet.', 'strong' => [], 'gap' => null];
+        }
+
+        // PHP's sort is stable, so ties keep the factor order and the output is deterministic.
+        $ranked = array_keys($factors);
+        usort($ranked, fn ($a, $b) => $factors[$b] <=> $factors[$a]);
+
+        $strong = array_slice(array_values(array_filter($ranked, fn ($k) => $factors[$k] >= 0.5)), 0, self::MAX_STRONG);
+        $weakest = end($ranked);
+        $gap = $factors[$weakest] < 0.5 && ! in_array($weakest, $strong, true) ? $weakest : null;
+
+        $body = match (true) {
+            $strong !== [] && $gap !== null => 'strong on '.implode(' and ', $strong).", weak on {$gap}.",
+            $strong !== [] => 'strong on '.implode(' and ', $strong).'.',
+            $gap !== null => "weak on {$gap}.",
+            default => 'no factor stands out.',
+        };
+
+        $reason = $aiScored ? ucfirst($body) : 'Keyword-scored: '.$body;
+
+        return ['reason' => $reason, 'strong' => $strong, 'gap' => $gap];
     }
 
     /** @param  list<string>  $strong */

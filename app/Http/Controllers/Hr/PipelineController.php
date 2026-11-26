@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Hr;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\Vacancy;
+use App\Services\Ai\MatchExplainer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 /**
  * HR applicant pipeline: GET /employer/vacancies/{vacancy}/pipeline
@@ -40,6 +42,9 @@ class PipelineController extends Controller
 
         $applications = $query->paginate(50)->withQueryString();
 
+        // Reasons come from the stored factors: nothing is rescored here (spec 009 FR-806).
+        $explainer = new MatchExplainer;
+
         $applicants = collect($applications->items())->map(fn (Application $a) => [
             'application_id' => $a->id,
             'name' => $a->isGuest() ? __(':name (guest)', ['name' => $a->guest_name]) : $a->candidateProfile?->user?->name,
@@ -52,6 +57,7 @@ class PipelineController extends Controller
             'ai_category' => $a->ai_category,
             'ai_factors' => $a->ai_factors,
             'is_ai_scored' => $a->is_ai_scored,
+            ...$this->reason($explainer, $a),
             'stage' => $a->stage,
             'cover_note' => $a->cover_note,
             'applied_at' => $a->created_at?->toDateString(),
@@ -87,6 +93,27 @@ class PipelineController extends Controller
                 'sort' => $sort,
             ],
         ]);
+    }
+
+    /**
+     * `reason` plus its structured parts for translation. A failure here never
+     * breaks the pipeline (constitution I): the applicant just has no reason text.
+     *
+     * @return array{reason: string, reason_parts: array{strong: list<string>, gap: ?string}}
+     */
+    private function reason(MatchExplainer $explainer, Application $a): array
+    {
+        try {
+            $explained = $explainer->explainStored($a->ai_factors, (bool) $a->is_ai_scored);
+        } catch (Throwable $e) {
+            report($e);
+            $explained = ['reason' => 'Not scored yet.', 'strong' => [], 'gap' => null];
+        }
+
+        return [
+            'reason' => $explained['reason'],
+            'reason_parts' => ['strong' => $explained['strong'], 'gap' => $explained['gap']],
+        ];
     }
 
     /** Basic per-vacancy analytics: views, applications, pipeline funnel (FR-029). */

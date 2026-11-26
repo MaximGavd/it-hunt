@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\CandidateProfile;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -226,6 +227,83 @@ class MatchPropsTest extends TestCase
             );
 
         Log::shouldHaveReceived('error')->atLeast()->once();
+    }
+
+    /** SC-806 */
+    public function test_pipeline_applicants_carry_a_reason_and_no_matcher_runs(): void
+    {
+        $company = $this->makeCompany();
+        $vacancy = $this->makeVacancy($company);
+        $hr = $this->makeHr($company);
+
+        $this->makeApplication($vacancy, [
+            'ai_match_score' => 62,
+            'ai_category' => 'potential',
+            'ai_factors' => ['skills' => 0.9, 'stack' => 0.8, 'languages' => 0.1, 'seniority' => 0.5],
+            'is_ai_scored' => false,
+        ]);
+        $this->makeApplication($vacancy, [
+            'ai_match_score' => 80,
+            'ai_category' => 'strong',
+            'ai_factors' => ['skills' => 1.0, 'stack' => 0.2, 'languages' => 0.6, 'seniority' => 0.5],
+            'is_ai_scored' => true,
+        ]);
+        $this->makeApplication($vacancy, []); // not scored yet: no factors stored
+
+        $matcher = new class extends FallbackMatcher
+        {
+            public int $calls = 0;
+
+            public function score(Vacancy $vacancy, CandidateProfile $profile): MatchResult
+            {
+                $this->calls++;
+
+                return parent::score($vacancy, $profile);
+            }
+
+            public function scoreText(Vacancy $vacancy, string $text): MatchResult
+            {
+                $this->calls++;
+
+                return parent::scoreText($vacancy, $text);
+            }
+        };
+        $this->app->instance(AiMatchingService::class, $matcher);
+
+        $response = $this->actingAs($hr)->get("/employer/vacancies/{$vacancy->id}/pipeline");
+
+        $response->assertOk();
+        $applicants = collect($response->inertiaPage()['props']['applicants']);
+        $this->assertCount(3, $applicants);
+        foreach ($applicants as $applicant) {
+            $this->assertIsString($applicant['reason']);
+            $this->assertNotSame('', $applicant['reason']);
+        }
+        $this->assertSame(0, $matcher->calls);
+
+        $keyword = $applicants->firstWhere('ai_match_score', 62);
+        $this->assertStringContainsString('Keyword', $keyword['reason']);
+        $this->assertStringContainsString('skills', $keyword['reason']);
+        $this->assertStringContainsString('languages', $keyword['reason']);
+        $this->assertSame(['skills', 'stack'], $keyword['reason_parts']['strong']);
+        $this->assertSame('languages', $keyword['reason_parts']['gap']);
+        $this->assertSame(62, $keyword['ai_match_score']); // stored score is untouched
+
+        $ai = $applicants->firstWhere('ai_match_score', 80);
+        $this->assertStringNotContainsString('Keyword', $ai['reason']);
+        $this->assertSame('stack', $ai['reason_parts']['gap']);
+    }
+
+    private function makeApplication(Vacancy $vacancy, array $attributes): Application
+    {
+        $user = User::factory()->create(['role' => 'candidate']);
+        $profile = CandidateProfile::create(['user_id' => $user->id, 'headline' => 'Dev']);
+
+        return Application::create(array_merge([
+            'vacancy_id' => $vacancy->id,
+            'candidate_profile_id' => $profile->id,
+            'stage' => 'applied',
+        ], $attributes));
     }
 
     private function throwingMatcher(): AiMatchingService

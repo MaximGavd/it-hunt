@@ -21,5 +21,5 @@
 **Goal**: the pipeline reads reasons; everything passes.
 **Independent Test**: `composer test` passes.
 **Checkpoint**: every pipeline applicant has a `reason` and no matcher runs there.
-- [ ] T008 [tier: full] Add `reason` to each applicant in `PipelineController`, built from stored `ai_factors` (FR-806, SC-806).
-- [ ] T009 [tier: full] Run `quickstart.md` Verify steps 1 to 7 and `composer test`.
+- [X] T008 [tier: full] Add `reason` to each applicant in `PipelineController`, built from stored `ai_factors` (FR-806, SC-806).
+- [X] T009 [tier: full] Run `quickstart.md` Verify steps 1 to 7 and `composer test`.
