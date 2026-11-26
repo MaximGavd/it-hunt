@@ -1,8 +1,8 @@
 # hunt-run summary
 
-Written 2026-11-26 15:54 on hunt/2026-11-26.
+Written 2026-11-26 16:46 on hunt/2026-11-26.
 
-Phases merged this run (green or partial): 10
+Phases merged this run (green or partial): 4
 
 ## Skipped phases (needs a human; later phases still ran)
 

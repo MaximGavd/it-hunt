@@ -81,3 +81,9 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 15:53  GREEN 022 Phase 3: Board wording
 - 2026-11-26 15:54  GREEN 023 Phase 2: Board wording
 - 2026-11-26 16:28  Ticked 4 check-only tasks (012 T007, 013 T003, 016 T004, 021 T006); 020 T005 deferred to 024; added specs/024-redesign-fidelity and docs/design-reference/boards
+- 2026-11-26 16:32  GREEN 024 Phase 1: Shell: header and footer
+- 2026-11-26 16:36  GREEN 024 Phase 2: Shell: sidebar and settings popup
+- 2026-11-26 16:40  GREEN 024 Phase 3: Home
+- 2026-11-26 16:46  GREEN 024 Phase 4: Jobs
+- 2026-11-26 16:46  LIMIT hit during 024 Phase 5: Vacancy; branch hunt/024-p5 kept for inspection, the phase restarts from scratch
+- 2026-11-26 16:46  LIMIT 024 Phase 5: Vacancy (branch hunt/024-p5 kept)
