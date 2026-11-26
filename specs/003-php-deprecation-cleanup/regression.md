@@ -25,7 +25,10 @@ raw body.
 **Impact**: Two of the four notices that pollute every response body. This is the half of the defect
 the repository owns and can fix directly by renaming the attribute (FR-210).
 
-**State**: Open.
+**State**: Resolved (2026-11-26) — by T009: both the `mysql` and `mariadb` option arrays in
+`config/database.php` now key on `\Pdo\Mysql::ATTR_SSL_CA`; the `env('MYSQL_ATTR_SSL_CA')` value is
+untouched. A fresh config load raises no notice naming `config/database.php` of this repository.
+Evidence in `## Verification — Phase 4 / User Story 2`.
 
 ## Finding 2 — The framework's base configuration raises the same deprecation
 
@@ -43,7 +46,11 @@ because the base configuration is merged first.
 the file: any hand edit is erased by the next dependency install and the defect returns silently on
 every other machine. It is covered by the response-body rule instead (FR-212).
 
-**State**: Open.
+**State**: Resolved (2026-11-26) — neutralized by the response-body rule installed in
+`public/index.php` (T004), not by editing `vendor/`. After T009 these two notices are the only
+config-load deprecations still raised; they are still raised and still recorded in
+`storage/logs/laravel.log`, and no longer reach the response body. Evidence in
+`## Verification — Phase 4 / User Story 2`.
 
 ## Finding 3 — Diagnostics are written into the HTTP response body
 
@@ -748,3 +755,102 @@ approximate ranges marked as varying per request, with a note naming the randoml
 redirect, `/up` and debug-page sizes are kept exact, having re-measured byte-for-byte identically on
 three consecutive requests, as were the status codes, content types, strict-parse results, leading
 bytes and the zero `Deprecated:` counts — the load-bearing evidence, which is preserved unchanged.
+
+## Verification — Phase 4 / User Story 2 — captured 2026-11-26 (post-T009)
+
+Environment: PHP 8.5.8, `APP_ENV=local`, `php artisan serve --host=127.0.0.1 --port=8000` started for
+the check and stopped afterwards. `php artisan config:clear` was run first so configuration was
+evaluated fresh.
+
+### T009 — constant renamed (FR-210)
+
+`config/database.php` lines 61 and 81 now read `\Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),`
+in the `mysql` and `mariadb` definitions respectively (no `class_exists()` guard, no integer literal,
+no `@`; research Decision 2). A search of the repository outside `vendor/`, `node_modules/`,
+`storage/`, `public/build/` and `specs/` for `MYSQL_ATTR_SSL` returns only those two lines.
+`php artisan config:clear` printed exactly two `Deprecated:` notices, both naming
+`vendor/laravel/framework/config/database.php` on lines 62 and 82, and none naming this repository's
+`config/database.php` (the CLI has no output rule, so display is on).
+
+### T010 — the environment key still reaches the connection (FR-213, SC-206)
+
+`php -d display_errors=0 -r 'var_dump(Pdo\Mysql::ATTR_SSL_CA, @PDO::MYSQL_ATTR_SSL_CA);'` printed
+`int(1008)` and `int(1008)`: the two constants are the same integer.
+
+With `MYSQL_ATTR_SSL_CA=/tmp/ca-test.pem` set in `$_SERVER` / `$_ENV` before the application is
+booted in-process, `config('database.connections.mysql.options')` and
+`config('database.connections.mariadb.options')` both resolved to `{"1008":"/tmp/ca-test.pem"}`.
+With the variable unset both resolved to `[]` (`array_filter` drops the null), the same as before the
+rename. The key `MYSQL_ATTR_SSL_CA` inside `env()` was not touched. (The shell-environment form of this
+probe, `MYSQL_ATTR_SSL_CA=... php artisan tinker`, was refused by the permission system in this run, so
+the variable was injected inside the PHP process instead; the resolution path through `env()` and
+`config()` is the same.)
+
+### T011 — the page begins at the doctype (FR-201, SC-200/201)
+
+`curl -s http://127.0.0.1:8000/` returned status 200; the first bytes of the body are
+`<!DOCTYPE html>\n<html lang="en" class="dark">` (Blade emits the doctype upper-case; HTML doctypes are
+case-insensitive and standards mode is selected either way). The body contains zero occurrences of
+`Deprecated`, and zero of `<br />` or `<b>`. None of the four notices of findings 1 and 2 are present.
+
+### T012 — what the log records for that request (FR-222, SC-203)
+
+The log was 9174 lines before the request and 9176 after. The two added lines:
+
+```
+PHP Deprecated:  Constant PDO::MYSQL_ATTR_SSL_CA is deprecated since 8.5, use Pdo\Mysql::ATTR_SSL_CA instead in .../vendor/laravel/framework/config/database.php on line 62
+PHP Deprecated:  Constant PDO::MYSQL_ATTR_SSL_CA is deprecated since 8.5, use Pdo\Mysql::ATTR_SSL_CA instead in .../vendor/laravel/framework/config/database.php on line 82
+```
+
+Those are the two vendor notices, with message and origin intact. The two repository-owned notices are
+absent because the cause is gone, not because they were dropped.
+
+To measure what is *raised*, independent of the log, a scratch script outside the repository served
+`GET /` in-process through the HTTP kernel with `error_reporting=E_ALL`, display on and a recording
+handler (one before bootstrap, one wrapping the framework's handler afterwards). It recorded six
+deprecations: the two vendor `config/database.php` notices (before bootstrap), and **four**
+`Using null as an array offset is deprecated, use an empty string instead` at
+`vendor/symfony/http-foundation/ResponseHeaderBag.php:162` (after bootstrap). The first two are in the
+log. The four are not: `grep -c ResponseHeaderBag storage/logs/laravel.log` returns `0` for the entire
+file. So the request's log is not a complete record of what the request raised; see finding 19. T012
+is therefore **not** satisfied as written and is left unticked.
+
+### PHPUnit
+
+`php artisan test` reports `Tests: 216 deprecated, 74 passed (2056 assertions)`, no failures. This is
+not comparable with the `53 deprecated, 13 passed` of the baseline: the suite has grown from 66 to 290
+tests since, and the "deprecated" count is a number of *tests* in which any deprecation was raised, not
+a number of distinct notices. The comparable figure is the distinct list: `phpunit
+--display-deprecations` now lists exactly two (`vendor/laravel/framework/config/database.php:62` and
+`:82`), where the application's own `config/database.php` lines no longer appear.
+
+## Finding 19 — Per-request cookie-writing deprecations in vendor code are raised on every page and recorded nowhere
+
+**Symptom**: Serving `GET /` raises four `Using null as an array offset is deprecated, use an empty
+string instead` deprecations (PHP 8.5). None is displayed (the T004 rule) and none is written to
+`storage/logs/laravel.log` or PHP's `error_log`; `grep -c ResponseHeaderBag storage/logs/laravel.log`
+returns `0` over the whole file.
+
+**Location**: `vendor/symfony/http-foundation/ResponseHeaderBag.php` line 162, in `setCookie()`:
+`$this->cookies[$cookie->getDomain()][...]` is indexed with a cookie whose domain is `null`. The
+cookies are the `XSRF-TOKEN` and `laravel_session` ones the application sets on every page (two
+`Set-Cookie` headers observed on `GET /`). The loss is by the mechanism of finding 11: the
+deprecation fires after `HandleExceptions` is installed and is routed to the `null` deprecations
+channel.
+
+**Reproduction**: serve `GET /` in-process with a recording `set_error_handler` installed after
+`$kernel->bootstrap()` that wraps the framework's handler, with `error_reporting(E_ALL)`; four
+deprecations of this message are recorded. Then fetch `http://127.0.0.1:8000/` and search
+`storage/logs/laravel.log` for `ResponseHeaderBag`: no match. (The count of four was measured
+in-process; over HTTP the same code path runs, and two cookies are set, but the HTTP-side count was
+not independently measured.)
+
+**Impact**: Against FR-222 and SC-203 ("zero net loss of diagnostic information"): a deprecation raised
+by a given request cannot be read from the log for it. It is not a regression of this feature
+(before T004 these would also have been discarded, not displayed) and is a concrete instance of the
+class finding 11 describes, which until now had no observed member. It is vendor-owned (FR-212 forbids
+editing it) and closing it needs the deprecations channel changed (`config/logging.php` /
+`LOG_DEPRECATIONS_CHANNEL`), which lies outside the three files `plan.md` scopes to.
+
+**State**: Open — outside this phase's scope and the three-file boundary; recorded rather than fixed so
+the decision on the deprecations channel is taken deliberately. T012 stays unticked until it is.

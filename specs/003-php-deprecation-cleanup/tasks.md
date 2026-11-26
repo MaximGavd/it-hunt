@@ -58,9 +58,9 @@
 **Goal**: A developer loads the home page and sees the document begin at `<!doctype html>` with no diagnostic banners, while the deprecations raised during that request remain readable in the log.
 **Independent Test**: Fetch `http://127.0.0.1:8000/` → the first bytes of the body are `<!doctype html>`, and the application log for that same request carries every deprecation it raised.
 
-- [ ] T009 [US2] Replace the deprecated SSL certificate-authority constant with `Pdo\Mysql::ATTR_SSL_CA` in both the `mysql` and `mariadb` connection definitions in `config/database.php` (FR-210).
-- [ ] T010 [US2] Verify the SSL certificate-authority environment key still reaches the connection under the new attribute name, so a deployment already setting it observes no change (FR-213, SC-206).
-- [ ] T011 [P] [US2] Verify `curl -s http://127.0.0.1:8000/` returns a body starting at `<!doctype html>` with none of the four notices recorded in regression.md findings 1 and 2 (FR-201, SC-200/201).
+- [X] T009 [US2] Replace the deprecated SSL certificate-authority constant with `Pdo\Mysql::ATTR_SSL_CA` in both the `mysql` and `mariadb` connection definitions in `config/database.php` (FR-210).
+- [X] T010 [US2] Verify the SSL certificate-authority environment key still reaches the connection under the new attribute name, so a deployment already setting it observes no change (FR-213, SC-206).
+- [X] T011 [P] [US2] Verify `curl -s http://127.0.0.1:8000/` returns a body starting at `<!doctype html>` with none of the four notices recorded in regression.md findings 1 and 2 (FR-201, SC-200/201).
 - [ ] T012 [P] [US2] Verify each deprecation raised during that request appears in the application log for it, with message and origin intact (FR-222, SC-203).
 
 **Checkpoint**: the page renders in standards mode and no diagnostic information has been lost.
