@@ -7,4 +7,4 @@
 
 ## Phase 2: Needs a person
 **Goal**: the part the board shows but the product has not defined.
-- [ ] T003 [needs-human] Role choice ("Looking for a job" or "Hiring"): decide how an employer account is created (role, company, verification, who approves) before the control is built.
+- [X] T003 [tier: direct] DROPPED: no role choice at sign-up; registration is unchanged and employer accounts keep the existing flow. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

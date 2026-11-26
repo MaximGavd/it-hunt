@@ -13,5 +13,5 @@
 
 ## Phase 3: Needs a person
 **Goal**: parts the board shows but the product has not defined.
-- [ ] T006 [needs-human] Description toolbar (bold, italic, list): decide the storage format (plain, markdown or sanitised HTML) before it is built.
-- [ ] T007 [needs-human] "Draft from title and skills": needs the AI provider (D1), the data rules (D5) and a budget (D6) from `hunt/decisions.md`.
+- [X] T006 [tier: direct] DROPPED: the description is stored and shown as plain text, so there is no toolbar. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T007 [tier: direct] DROPPED: no AI-drafted description; it needs the provider, data rules and budget (D1, D5, D6), which stay open. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

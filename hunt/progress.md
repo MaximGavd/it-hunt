@@ -64,3 +64,4 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 11:33  SKIP specs/022-redesign-company: Phase 2 has a needs-human task
 - 2026-11-26 11:37  PARTIAL 023 Phase 1: List, editor and preview: verified work merged, the rest needs a human
 - 2026-11-26 11:37  VERIFIED BY HAND: nine check-only tasks ticked (008 T006, 010 T005, 011 T007, 014 T002, 015 T005, 017 T004, 018 T005, 022 T003, 023 T003). Agents could not run the design lint (approval prompt); the driver's check pass is green on the branch.
+- 2026-11-26 15:32  APPROVED the parked redesign decisions (hunt/decisions.md, Approved decisions); budget raised to 40 KB; phases unparked

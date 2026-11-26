@@ -15,4 +15,4 @@
 ## Phase 3: Fonts and small-button contrast
 **Goal**: finish what needs a person.
 - [ ] T007 [needs-human] Install the self-hosted fonts. `package.json` is protected during a run: run `npm i @fontsource-variable/space-grotesk @fontsource/jetbrains-mono @fontsource/instrument-serif`, then wire the imports in `app.css` and remove the Google Fonts `@import`.
-- [ ] T008 [needs-human] White on `#FB3D46` fails for labels under 18.66 px bold. Options: keep the brand red and accept it for the 36 and 40 px buttons, darken the red for those fills only, or use near-black labels there. `design-rules.md` fixes the red, so this is yours to decide.
+- [X] T008 [tier: direct] DONE BY DECISION: keep the brand red `#FB3D46` with white labels on the 36 and 40 px buttons, label weight 600; the contrast exception is accepted and recorded. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

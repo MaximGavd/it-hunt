@@ -16,7 +16,7 @@
 - [X] T006 [tier: single] Add `similar` (up to 3) to `VacancyController@show` with a feature test, and render the three cards.
 - [ ] T007 [tier: single] Add the breadcrumb and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
-## Phase 4: Needs a person
+## Phase 4: Share button
 **Goal**: what the boards show but the product has not defined.
-- [ ] T008 [needs-human] Benefits cards: there is no field for them. Decide whether to add one (a migration and an editor field) or drop the section.
-- [ ] T009 [needs-human] Save and share buttons: decide what they do (saved jobs list, copy link, share sheet) before they are built.
+- [X] T008 [tier: direct] DROPPED: no benefits cards; no field, no migration, the section is not built. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [ ] T009 [tier: single] Share button only: it copies the vacancy page URL and shows a short confirmation; use existing translation keys where possible. The Save button is NOT built (no saved-jobs list exists). (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

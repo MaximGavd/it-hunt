@@ -737,3 +737,24 @@ Two other deviations from the spec:
 - The preview uses a fixed sample vacancy title, "Senior Backend Engineer", since the real one isn't known until a message is sent. The company name comes from the new `companyName` prop.
 
 HUNT_RESULT: OPEN_DECISION
+
+## Approved decisions, 2026-11-26
+
+The owner said "approve, and do not ask for permission" for the parked redesign items. Claude chose the defaults
+below; change any of them and the matching task can be redone. Phases they affected were unparked.
+
+- **Translation budget (NFR-400):** raised from 30 KB to 40 KB in `tests/Feature/TranslationsPayloadSizeTest.php`
+  (it blocked 013, 016, 020, 022 and 023). Scoping the catalogue per page is the proper long-term fix and is still open.
+  Spec 005's text still says 30 KB; it was not edited (spec contract), so the spec and the test now disagree.
+  Board wording is restored in a "Board wording" phase in 013, 016, 022 and 023.
+- **R2 small-button contrast:** keep the brand red with white labels on the 36 and 40 px buttons, weight 600. An accepted
+  WCAG exception, recorded, not fixed.
+- **R3 benefits cards:** dropped. **R4:** Share copies the page URL; Save is dropped.
+- **R5 role choice at sign-up:** dropped; registration is unchanged. **R6 notifications bell:** dropped.
+- **R7 profile strength:** percent of six filled fields, equal weight. **R8 skill suggestions:** common required skills in
+  published vacancies, no model, no personal data.
+- **R9 description:** plain text, no toolbar. **R10 AI draft:** dropped; still needs D1, D5, D6.
+- **R11 logo upload:** public disk, png, jpg or webp, 2 MB, only the owner HR user may replace it.
+- **Resume on the profile page and in the pipeline detail:** dropped (no upload endpoint, no HR download route, privacy).
+- **012 similar jobs:** keep as built (needs a shared skill, empty row hidden).
+- **Still open for a person:** R1 fonts (`npm i` changes package.json), D1 to D7 (AI model), D8 to D10 (specs 003 and 005).

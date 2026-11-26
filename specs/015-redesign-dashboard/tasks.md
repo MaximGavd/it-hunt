@@ -16,4 +16,4 @@
 
 ## Phase 4: Needs a person
 **Goal**: parts the board shows but the product has not defined.
-- [ ] T006 [needs-human] Notifications bell in the top bar: decide what it lists, how read state works and where it links before it is built.
+- [X] T006 [tier: direct] DROPPED: no notifications bell. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

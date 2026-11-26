@@ -6,6 +6,10 @@
 - [X] T002 [tier: single] Build the verification timeline from `verification_status` and `verified_at`, and the live public preview.
 - [X] T003 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
-## Phase 2: Needs a person
+## Phase 2: Logo upload
 **Goal**: the part the board shows but the product has not defined.
-- [ ] T004 [needs-human] Logo upload: `companies.logo_path` exists, but decide the disk (public or private), size and type limits, and who may replace it before the control is built.
+- [ ] T004 [tier: single] Logo upload: public disk, png, jpg or webp, at most 2 MB, only the HR user who owns the company can replace it; validate type and size on the server, with a feature test for a wrong type, an oversize file and a different user. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+
+## Phase 3: Board wording
+**Goal**: restore the board wording now that the translation budget is raised.
+- [ ] T005 [tier: single] Use the board wording: Identity, Contact for candidates, Public preview, Verification, Reviewed by an administrator, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
