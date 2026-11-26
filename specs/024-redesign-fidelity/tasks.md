@@ -66,4 +66,4 @@
 
 ## Phase 17: Checks
 **Goal**: nothing regressed.
-- [ ] T017 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and `composer test`; fix anything the slice introduced.
+- [X] T017 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and `composer test`; fix anything the slice introduced.
