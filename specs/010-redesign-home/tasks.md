@@ -2,8 +2,8 @@
 
 ## Phase 1: Static sections
 **Goal**: the parts that need no data.
-- [ ] T001 [tier: single] Rebuild the hero in `app-home-content.tsx`: `ScopeBackdrop`, headline with the serif accent, glass search bar inside a `BracketFrame`, "Try" chips, the plain-language note.
-- [ ] T002 [tier: single] Build the three-step "how matching works" section, the employer section with the labelled sample pipeline, the "Browse by role" chips, and keep the Support us block.
+- [X] T001 [tier: single] Rebuild the hero in `app-home-content.tsx`: `ScopeBackdrop`, headline with the serif accent, glass search bar inside a `BracketFrame`, "Try" chips, the plain-language note.
+- [X] T002 [tier: single] Build the three-step "how matching works" section, the employer section with the labelled sample pipeline, the "Browse by role" chips, and keep the Support us block.
 
 ## Phase 2: Ranked cards
 **Goal**: real vacancies in the "ranked for you" row.

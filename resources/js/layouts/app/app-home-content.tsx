@@ -1,43 +1,157 @@
+import BracketFrame from '@/components/bracket-frame';
 import { Icon } from '@/components/icon';
+import MatchBadge from '@/components/match-badge';
+import MatchRing from '@/components/match-ring';
+import ScopeBackdrop from '@/components/scope-backdrop';
+import { Button } from '@/components/ui/button';
+import { HOME_TRY_TERMS, homeSearchHref, matchingSteps, roleChips, samplePipeline } from '@/lib/home-content';
 import { useT } from '@/lib/i18n';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Search } from 'lucide-react';
-import { usePage , router } from '@inertiajs/react';
-import {  useState } from 'react';
+import { useState, type FormEvent } from 'react';
+
+const chipClass =
+    'text-muted-foreground hover:text-foreground hover:border-foreground/40 focus-visible:ring-ring/50 inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]';
 
 export default function AppHomeContent() {
-
-    const { services , filters } = usePage().props;
-    const [search , setSearch] = useState(filters?.search || null);
+    const { filters } = usePage<{ filters?: { search?: string | null } }>().props;
+    const [search, setSearch] = useState<string>(filters?.search ?? '');
     const { t } = useT();
-    const onSubmitForm = (e) => {
+
+    const onSubmitForm = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        router.get('/jobs' , { q: search } , {
-            replace: true,
-            preserveState: true
-        })
-    }
+        router.get(
+            '/jobs',
+            { q: search },
+            {
+                replace: true,
+                preserveState: true,
+            },
+        );
+    };
+
     return (
-        <main className="min-h-[90vh] max-w-7xl pt-24 mx-auto">
-            <div className="flex items-center justify-center">
-                <div className="rounded-4xl bg-dark-blue w-full text-center py-14">
-                    <h1 className="text-4xl leading-12 font-semibold break-words sm:text-6xl sm:leading-20">{t('finding the')} <span className="text-5xl text-light-blue font-black font-hand italic sm:text-7xl">{t('right company')}</span> <br /> {t('is easier than ever.')}</h1>
-                    <form className="relative mt-16 w-1/2 mx-auto" id="search-form" onSubmit={onSubmitForm} >
-                        <input
-                            type="text"
-                            placeholder={t('Search for any services...')}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="placeholder:text-[#C2C2C2] placeholder:text-base outline-0 bg-white rounded-xl p-4 text-dark-blue font-medium w-full"
-                        />
-                        <button type="submit" aria-label={t('Search')} className="absolute bg-dark-blue right-0 top-1/2 -translate-1/2 p-2 rounded-sm cursor-pointer transition-colors duration-200 ease-in-out hover:bg-dark-blue/80"><Icon iconNode={Search} className="size-5 opacity-80" /></button>
-                    </form>
+        <main className="mx-auto max-w-7xl px-4 py-[50px]">
+            {/* Hero */}
+            <ScopeBackdrop className="py-16 text-center sm:py-24">
+                <h1 className="font-display text-4xl leading-tight font-semibold break-words sm:text-6xl sm:leading-[1.1]">
+                    {t('finding the')} <span className="font-accent text-brand text-5xl italic sm:text-7xl">{t('right company')}</span>
+                    <br />
+                    {t('is easier than ever.')}
+                </h1>
+
+                <form className="mx-auto mt-12 w-full max-w-2xl" id="search-form" role="search" onSubmit={onSubmitForm}>
+                    <BracketFrame className="block">
+                        <div className="glass flex items-center gap-2 rounded-xl p-2">
+                            <label htmlFor="home-search" className="sr-only">
+                                {t('Search for any services...')}
+                            </label>
+                            <input
+                                id="home-search"
+                                type="text"
+                                value={search}
+                                placeholder={t('Search for any services...')}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="placeholder:text-muted-foreground text-foreground h-10 min-w-0 flex-1 bg-transparent px-3 text-base outline-none"
+                            />
+                            <Button type="submit" variant="cta" size="icon" aria-label={t('Search')}>
+                                <Icon iconNode={Search} className="size-5" />
+                            </Button>
+                        </div>
+                    </BracketFrame>
+                </form>
+
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                    <span className="text-muted-foreground text-sm">{t('Try')}</span>
+                    {HOME_TRY_TERMS.map((term) => (
+                        <Link key={term} href={homeSearchHref(term)} className={chipClass}>
+                            {term}
+                        </Link>
+                    ))}
                 </div>
-            </div>
+
+                <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-sm">
+                    {t('Type a role, a skill or a few words. There are no filters to learn first.')}
+                </p>
+            </ScopeBackdrop>
+
+            {/* How matching works */}
+            <section id="how-matching" aria-labelledby="how-matching-title" className="scroll-mt-24 py-[50px]">
+                <h2 id="how-matching-title" className="font-display text-3xl font-semibold">
+                    {t('How matching works')}
+                </h2>
+                <ol className="mt-8 grid gap-4 md:grid-cols-3">
+                    {matchingSteps(t).map((step) => (
+                        <li key={step.number} className="bg-card rounded-xl border p-6">
+                            <span className="num text-brand text-sm font-semibold">{step.number}</span>
+                            <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
+                            <p className="text-muted-foreground mt-2 text-sm">{step.body}</p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+            {/* For employers */}
+            <section aria-labelledby="employers-title" className="py-[50px]">
+                <div className="grid items-center gap-8 md:grid-cols-2">
+                    <div>
+                        <h2 id="employers-title" className="font-display text-3xl font-semibold">
+                            {t('Hire from a ranked list')}
+                        </h2>
+                        <p className="text-muted-foreground mt-3">
+                            {t(
+                                'Every applicant arrives with a match score and the reasons behind it. Move people through your pipeline without opening every CV first.',
+                            )}
+                        </p>
+                        <Button asChild variant="cta" size="lg" className="mt-6">
+                            <Link href="/register">{t('Post a vacancy')}</Link>
+                        </Button>
+                    </div>
+
+                    <div className="bg-card rounded-xl border p-4" aria-label={t('Sample pipeline preview')}>
+                        <p className="text-muted-foreground mb-3 text-xs font-medium tracking-wide uppercase">
+                            {t('Sample preview, not real candidates')}
+                        </p>
+                        <ul className="divide-y">
+                            {samplePipeline(t).map((row) => (
+                                <li key={row.name} className="flex items-center gap-3 py-3">
+                                    <MatchRing score={row.score} category={row.category} aiScored />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="truncate text-sm font-medium">{row.name}</div>
+                                        <div className="text-muted-foreground truncate text-xs">{row.role}</div>
+                                    </div>
+                                    <MatchBadge category={row.category} />
+                                    <span className="text-muted-foreground hidden text-xs sm:inline">{row.stage}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            {/* Browse by role */}
+            <section aria-labelledby="roles-title" className="py-[50px]">
+                <h2 id="roles-title" className="font-display text-3xl font-semibold">
+                    {t('Browse by role')}
+                </h2>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                    {roleChips(t).map((chip) => (
+                        <li key={chip.term}>
+                            <Link href={chip.href} className={chipClass}>
+                                {chip.label}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
             {/* Become sponsor button */}
-            <div className="text-center mt-20">
+            <div className="py-[50px] text-center">
                 <div>{t('Support us')}</div>
-                <button>{t('Become a sponsor / hero')}</button>
+                <Button variant="outline" size="lg" className="mt-3">
+                    {t('Become a sponsor / hero')}
+                </Button>
             </div>
         </main>
-    )
+    );
 }

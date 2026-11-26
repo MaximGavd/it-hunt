@@ -1,3 +1,4 @@
+import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
 import { addChips, nextSegmentIndex, removeLastChip } from '@/lib/input-logic';
 import {
@@ -356,5 +357,52 @@ describe('shell sidebar and popup helpers (spec 008 phase 2)', () => {
         it('translates the labels through t()', () => {
             expect(settingsRows('language', undefined, () => 'X').every((row) => row.label === 'X')).toBe(true);
         });
+    });
+});
+
+describe('home content (spec 010 phase 1)', () => {
+    const identity = (key: string) => key;
+
+    it('lists the five "Try" terms from the page card, in order', () => {
+        expect(HOME_TRY_TERMS).toEqual(['React', 'DevOps', 'QA', 'Data', 'Mobile']);
+    });
+
+    it('lists the ten role chips from the page card, in order', () => {
+        expect(HOME_ROLES).toEqual([
+            'Frontend',
+            'Backend',
+            'Full-stack',
+            'DevOps',
+            'QA',
+            'Data & ML',
+            'Mobile',
+            'UI/UX Design',
+            'Product & PM',
+            'Security',
+        ]);
+    });
+
+    it('builds /jobs?q= links with the term URL-encoded', () => {
+        expect(homeSearchHref('React')).toBe('/jobs?q=React');
+        expect(homeSearchHref('Data & ML')).toBe('/jobs?q=Data%20%26%20ML');
+        expect(homeSearchHref('UI/UX Design')).toBe('/jobs?q=UI%2FUX%20Design');
+    });
+
+    it('describes three numbered matching steps, each with a title and a body', () => {
+        const steps = matchingSteps(identity);
+        expect(steps).toHaveLength(3);
+        expect(steps.map((step) => step.number)).toEqual(['01', '02', '03']);
+        expect(steps.every((step) => step.title !== '' && step.body !== '')).toBe(true);
+    });
+
+    it('translates step text through t()', () => {
+        expect(matchingSteps(() => 'X').every((step) => step.title === 'X' && step.body === 'X')).toBe(true);
+    });
+
+    it('builds a sample pipeline with scores within 0–100 and no empty fields', () => {
+        const rows = samplePipeline(identity);
+        expect(rows.length).toBeGreaterThanOrEqual(3);
+        expect(rows.every((row) => row.score >= 0 && row.score <= 100)).toBe(true);
+        expect(rows.every((row) => row.name !== '' && row.stage !== '')).toBe(true);
     });
 });
