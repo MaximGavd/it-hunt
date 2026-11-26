@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Pipeline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.chip{transition:border-color 200ms ease-in-out,color 200ms ease-in-out;cursor:pointer}
+.chip:hover{border-color:#4A4A57 !important;color:#FFFFFF !important}
+.applicant{transition:border-color 200ms ease-in-out,background-color 200ms ease-in-out;cursor:pointer}
+.applicant:hover{border-color:#4A4A57 !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+textarea::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="employer" active="pipeline" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24; min-height: 69px; box-sizing: border-box">
+      <span style="font-size: 14px; color: #9A9AA6"><a href="EmployerVacancies.dc.html" style="color: #9A9AA6; text-decoration: none">Vacancies</a> <span style="color: #4A4A55">/</span> <span style="color: #E4E4E9">Senior Frontend Engineer</span></span>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; width: 100%; max-width: 1240px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.025em">Senior Frontend Engineer</h1>
+          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: rgba(45,212,164,0.12); color: #2DD4A4; font-size: 12px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: #2DD4A4"></span>Published</span>
+        </div>
+        <a href="Vacancy.dc.html" class="btn-ghost" style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; border: 1px solid #2C2C36; color: #F4F4F6; font-size: 14px; font-weight: 500; text-decoration: none; box-sizing: border-box">View public page
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7 M8 7h9v9"></path></svg></a>
+      </div>
+
+      <!-- Analytics -->
+      <section aria-label="Analytics" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 1 1 140px; padding: 18px 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #9A9AA6">Views</span><span style="font: 600 28px 'Space Grotesk', sans-serif">812</span></div>
+        <div style="flex: 1 1 140px; padding: 18px 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #9A9AA6">Applications</span><span style="font: 600 28px 'Space Grotesk', sans-serif">24</span></div>
+        <div style="flex: 4 1 520px; padding: 18px 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end">
+          <sc-for list="{{ funnel }}" as="f" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="display: flex; align-items: flex-end; height: 44px"><span style="display: block; width: 100%; height: {{ f.h }}; border-radius: 4px; background: {{ f.color }}"></span></span>
+              <span style="display: flex; justify-content: space-between; gap: 4px; font-size: 12px"><span style="color: #9A9AA6">{{ f.label }}</span><span style="font-family: 'JetBrains Mono', monospace; color: #E4E4E9">{{ f.n }}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <div role="group" aria-label="Filter by AI category" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <span style="font-size: 14px; color: #9A9AA6; margin-right: 4px">Filter:</span>
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+          <button type="button" class="chip" aria-pressed="{{ c.pressed }}" onClick="{{ c.toggle }}" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; background: {{ c.bg }}; border: 1px solid {{ c.border }}; color: {{ c.fg }}; font: 500 13px Inter, system-ui, sans-serif">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ c.dot }}"></span>{{ c.label }}<span style="font-family: 'JetBrains Mono', monospace; color: #9A9AA6">{{ c.count }}</span>
+          </button>
+        </sc-for>
+        <button type="button" class="chip" onClick="{{ clear }}" style="height: 34px; padding: 0 10px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: #9A9AA6; font: 500 13px Inter, system-ui, sans-serif">Clear</button>
+        <button type="button" class="btn-ghost" style="margin-left: auto; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; background: #131319; border: 1px solid #262630; color: #C9C9D1; font: 500 13px Inter, system-ui, sans-serif">Sort: Best match<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></button>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <!-- List -->
+        <section aria-label="Applicants" style="flex: 3 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ list }}" as="a" hint-placeholder-count="6">
+            <button type="button" class="applicant" aria-pressed="{{ a.pressed }}" onClick="{{ a.select }}" style="position: relative; width: 100%; padding: 14px 16px; display: flex; align-items: center; gap: 14px; border-radius: 14px; background: {{ a.bg }}; border: 1px solid {{ a.border }}; color: #F4F4F6; text-align: left; font-family: Inter, system-ui, sans-serif">
+              <span style="width: 40px; height: 40px; border-radius: 10px; background: {{ a.avBg }}; color: {{ a.avFg }}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0">{{ a.initials }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">{{ a.name }}
+                  <sc-if value="{{ a.guest }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 500; color: #9A9AA6; border: 1px solid #34343F; border-radius: 5px; padding: 1px 6px">guest</span></sc-if>
+                </span>
+                <span style="font-size: 13px; color: #9A9AA6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.headline }} · {{ a.when }}</span>
+              </span>
+              <span style="height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: #1F1F28; color: #C9C9D1; font-size: 12px">{{ a.stage }}</span>
+              <span style="min-width: 108px; height: 28px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 7px; background: {{ a.catBg }}; color: {{ a.catFg }}; font-size: 12px; font-weight: 600; box-sizing: border-box"><span style="font-family: 'JetBrains Mono', monospace">{{ a.scoreText }}</span>{{ a.cat }}</span>
+            </button>
+          </sc-for>
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 32px; border-radius: 14px; border: 1px dashed #2C2C36; text-align: center; font-size: 14px; color: #9A9AA6">No applicants match the current filters.</div>
+          </sc-if>
+        </section>
+
+        <!-- Detail -->
+        <section aria-labelledby="dname" style="flex: 2 1 360px; padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span style="width: 52px; height: 52px; border-radius: 13px; background: {{ sel.avBg }}; color: {{ sel.avFg }}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">{{ sel.initials }}</span>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+              <h2 id="dname" style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">{{ sel.name }}</h2>
+              <span style="font-size: 13px; color: #9A9AA6">{{ sel.email }}</span>
+            </div>
+            <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1F1F28; color: #E4E4E9; font-size: 12px; font-weight: 500">{{ sel.stage }}</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 14px; background: #0F0F14; border: 1px solid #1F1F28">
+            <div role="img" aria-label="{{ sel.ringLabel }}" style="width: 72px; height: 72px; border-radius: 50%; background: {{ sel.ring }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 60px; height: 60px; border-radius: 50%; background: #0F0F14; display: flex; align-items: center; justify-content: center; font: 600 19px 'JetBrains Mono', monospace">{{ sel.score }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font: 500 11px 'JetBrains Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #9A9AA6">{{ sel.scoreKind }}</span>
+              <span style="font: 600 18px 'Space Grotesk', sans-serif; color: {{ sel.catFg }}">{{ sel.cat }}</span>
+              <span style="font-size: 13px; line-height: 1.5; color: #B4B4BE">{{ sel.summary }}</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px">
+            <sc-for list="{{ sel.factors }}" as="f" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #C9C9D1">{{ f.name }}</span><span style="font-family: 'JetBrains Mono', monospace">{{ f.v }}</span></span>
+                <span style="display: block; height: 5px; border-radius: 3px; background: #22222B; overflow: hidden"><span style="display: block; height: 100%; width: {{ f.w }}; background: {{ f.c }}"></span></span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <a href="#" class="btn-ghost" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid #22222B; text-decoration: none; color: #F4F4F6">
+              <span style="width: 34px; height: 34px; border-radius: 8px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center; font: 600 10px 'JetBrains Mono', monospace">PDF</span>
+              <span style="flex: 1; font-size: 14px">{{ sel.cv }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9AA6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5l5-5 M12 15V3"></path></svg>
+            </a>
+            <blockquote style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #0F0F14; font-size: 14px; line-height: 1.6; color: #C9C9D1">“{{ sel.message }}”</blockquote>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" class="btn-red" style="flex: 1 1 140px; height: 44px; border: 0; border-radius: 9px; background: #FB3D46; color: #FFFFFF; font: 600 15px Inter, system-ui, sans-serif">Advance</button>
+            <button type="button" class="btn-ghost" style="flex: 1 1 140px; height: 44px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">Invite to interview</button>
+            <button type="button" class="btn-ghost" style="flex: 1 1 140px; height: 44px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">Request info</button>
+            <button type="button" class="btn-ghost" style="flex: 1 1 140px; height: 44px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #B4B4BE; font: 500 14px Inter, system-ui, sans-serif">Decline</button>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid #22222B">
+            <div style="display: flex; justify-content: space-between; align-items: baseline">
+              <h3 style="margin: 0; font: 600 15px 'Space Grotesk', sans-serif">Notes</h3>
+              <span style="font-size: 12px; color: #9A9AA6">Visible to your hiring team only.</span>
+            </div>
+            <sc-for list="{{ sel.notes }}" as="n" hint-placeholder-count="1">
+              <div style="display: flex; gap: 10px; font-size: 14px">
+                <span style="width: 26px; height: 26px; border-radius: 7px; background: #3A2420; color: #FFB199; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0">VB</span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #E4E4E9">{{ n.text }}</span><span style="font-size: 12px; color: #8B8B96">{{ n.when }}</span></span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ sel.noNotes }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #8B8B96">No notes yet.</span></sc-if>
+            <label for="note" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Add a note</label>
+            <div style="display: flex; gap: 8px; align-items: flex-end">
+              <textarea id="note" rows="2" placeholder="Add a note…" style="flex: 1; padding: 10px 14px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 14px/1.5 Inter, system-ui, sans-serif; outline: 0; resize: vertical; box-sizing: border-box"></textarea>
+              <button type="button" class="btn-ghost" style="height: 44px; padding: 0 14px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">Add note</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const selId = s.sel || 'mc';
+    const active = s.cats || [];
+    const C = {
+      excellent: ['Excellent', '#2DD4A4', 'rgba(45,212,164,0.12)'],
+      strong: ['Strong', '#7DD87F', 'rgba(125,216,127,0.12)'],
+      good: ['Good', '#C6E36B', 'rgba(198,227,107,0.12)'],
+      potential: ['Potential', '#F5B544', 'rgba(245,181,68,0.12)'],
+      weak: ['Weak', '#F08A4B', 'rgba(240,138,75,0.12)'],
+      not_suitable: ['Not suitable', '#9A9AA6', 'rgba(154,154,166,0.12)']
+    };
+    const counts = { excellent: 4, strong: 7, good: 5, potential: 4, weak: 2, not_suitable: 2 };
+    const people = [
+      { id: 'mc', initials: 'MC', avBg: '#1F2A44', avFg: '#8DB5FF', name: 'Mihai Ciobanu', email: 'mihai.c@example.com', headline: 'React · TypeScript · 6 yrs', when: '2h ago', stage: 'Screening', cat: 'excellent', score: 96, ai: true, guest: false, f: [95, 92, 100, 90], summary: 'All required skills; led a design-system team.', cv: 'mihai-ciobanu-cv.pdf', message: 'I have shipped two React design systems and mentored juniors. Remote from Chișinău works great.', notes: [{ text: 'Strong portfolio. Fast-track to interview?', when: 'Victoria · today' }] },
+      { id: 'is', initials: 'IS', avBg: '#16302B', avFg: '#6EE7C8', name: 'Ion Sârbu', email: 'ion.sarbu@example.com', headline: 'React · Next.js · 5 yrs', when: '1 day ago', stage: 'Interview', cat: 'strong', score: 87, ai: true, guest: false, f: [88, 90, 80, 85], summary: 'Strong stack; Romanian only listed for languages.', cv: 'ion-sarbu-cv.pdf', message: 'Interested in owning the component library.', notes: [] },
+      { id: 'ep', initials: 'EP', avBg: '#3A2420', avFg: '#FFB199', name: 'Elena Popescu', email: 'elena.p@example.com', headline: 'Vue · TypeScript · 5 yrs', when: '3h ago', stage: 'Applied', cat: 'strong', score: 84, ai: true, guest: false, f: [80, 70, 100, 90], summary: 'Senior-level; main framework is Vue, not React.', cv: 'elena-popescu-cv.pdf', message: 'Moving from Vue to React; did a React side project last year.', notes: [] },
+      { id: 'cl', initials: 'CL', avBg: '#2B2440', avFg: '#C4B5FD', name: 'Cristina Lungu', email: 'cristina.l@example.com', headline: 'React · JavaScript · 3 yrs', when: '5h ago', stage: 'Applied', cat: 'good', score: 72, ai: true, guest: false, f: [75, 70, 100, 50], summary: 'Good skills fit; mid-level for a senior role.', cv: 'cristina-lungu-cv.pdf', message: 'Looking to grow into a senior role in a product team.', notes: [] },
+      { id: 'ag', initials: 'AG', avBg: '#2E2A1A', avFg: '#F5D06B', name: 'Andrei Guțu', email: 'andrei.gutu@example.com', headline: 'Angular · JavaScript · 3 yrs', when: '1 day ago', stage: 'Applied', cat: 'potential', score: 58, ai: true, guest: true, f: [55, 40, 100, 50], summary: 'Transferable skills; no React on the resume.', cv: 'andrei-gutu-resume.pdf', message: 'Applied as a guest — happy to share more details.', notes: [] },
+      { id: 'vm', initials: 'VM', avBg: '#22222B', avFg: '#C9C9D1', name: 'Victor Moraru', email: 'victor.m@example.com', headline: 'Frontend · 4 yrs', when: '2 days ago', stage: 'Applied', cat: 'good', score: 63, ai: false, guest: true, f: [65, 60, 100, 50], summary: 'Keyword overlap with React and TypeScript.', cv: 'victor-moraru.docx', message: 'Please find my CV attached.', notes: [] }
+    ];
+    const ring = (c, p) => 'conic-gradient(' + c + ' 0 ' + p + '%, #262630 0)';
+    const filtered = active.length ? people.filter((p) => active.includes(p.cat)) : people;
+    const list = filtered.map((p) => {
+      const c = C[p.cat];
+      const on = p.id === selId;
+      return {
+        ...p,
+        cat: p.ai ? c[0] : 'kw',
+        catFg: p.ai ? c[1] : '#C9C9D1',
+        catBg: p.ai ? c[2] : '#22222B',
+        scoreText: p.score + '%',
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#17171F' : '#131319',
+        border: on ? '#FB3D46' : '#23232C',
+        select: () => this.setState({ sel: p.id })
+      };
+    });
+    const sp = people.find((p) => p.id === selId) || people[0];
+    const sc = C[sp.cat];
+    const fc = (v) => (v >= 85 ? '#2DD4A4' : v >= 70 ? '#7DD87F' : v >= 55 ? '#F5B544' : '#F08A4B');
+    const names = ['Skills', 'Stack', 'Languages', 'Seniority'];
+    const sel = {
+      ...sp,
+      cat: sp.ai ? sc[0] : 'Keyword match',
+      catFg: sp.ai ? sc[1] : '#C9C9D1',
+      ring: ring(sp.ai ? sc[1] : '#8B8B96', sp.score),
+      ringLabel: 'Match ' + sp.score + ' percent',
+      scoreKind: sp.ai ? 'AI match score' : 'Deterministic match score (AI unavailable)',
+      factors: sp.f.map((v, i) => ({ name: names[i], v: (v / 100).toFixed(2), w: v + '%', c: fc(v) })),
+      noNotes: sp.notes.length === 0
+    };
+    const cats = Object.keys(C).map((k) => {
+      const on = active.includes(k);
+      return {
+        label: C[k][0], count: counts[k], dot: C[k][1],
+        pressed: on ? 'true' : 'false',
+        bg: on ? C[k][2] : 'transparent',
+        border: on ? C[k][1] : '#2C2C36',
+        fg: on ? '#FFFFFF' : '#C9C9D1',
+        toggle: () => this.setState({ cats: on ? active.filter((x) => x !== k) : active.concat([k]) })
+      };
+    });
+    const fn = [['Applied', 12, '#45454F'], ['Screening', 6, '#3E82FF'], ['Interview', 3, '#2DD4A4'], ['Offer', 1, '#F5B544'], ['Hired', 0, '#7DD87F'], ['Rejected', 2, '#34343F']];
+    const funnel = fn.map((x) => ({ label: x[0], n: x[1], color: x[2], h: Math.max(4, Math.round((x[1] / 12) * 44)) + 'px' }));
+    return { list, sel, cats, funnel, empty: list.length === 0, clear: () => this.setState({ cats: [] }) };
+  }
+}
+</script>
+</body>
+</html>

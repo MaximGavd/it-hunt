@@ -8,7 +8,7 @@
 
 ## Phase 2: Checks
 **Goal**: nothing regressed.
-- [ ] T004 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; profile feature tests must still pass.
+- [X] T004 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; profile feature tests must still pass.
 
 ## Phase 3: Profile strength and suggestions
 **Goal**: parts the board shows but the product has not defined.

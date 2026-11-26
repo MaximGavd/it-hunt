@@ -80,3 +80,4 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 15:51  GREEN 022 Phase 2: Logo upload
 - 2026-11-26 15:53  GREEN 022 Phase 3: Board wording
 - 2026-11-26 15:54  GREEN 023 Phase 2: Board wording
+- 2026-11-26 16:28  Ticked 4 check-only tasks (012 T007, 013 T003, 016 T004, 021 T006); 020 T005 deferred to 024; added specs/024-redesign-fidelity and docs/design-reference/boards

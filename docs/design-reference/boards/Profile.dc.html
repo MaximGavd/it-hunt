@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — My profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.field{transition:border-color 200ms ease-in-out}
+.field:hover{border-color:#3A3A46 !important}
+.sugg{transition:background-color 200ms ease-in-out;cursor:pointer}
+.sugg:hover{background:rgba(62,130,255,0.22) !important}
+.spin{transition:color 200ms ease-in-out;cursor:pointer}
+.spin:hover{color:#FFFFFF !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+input::placeholder,textarea::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="candidate" active="profile" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24; min-height: 69px; box-sizing: border-box">
+      <span style="font-size: 14px; color: #9A9AA6">Dashboard <span style="color: #4A4A55">/</span> <span style="color: #E4E4E9">My profile</span></span>
+      <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #2DD4A4"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Saved</span>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 28px; max-width: 1180px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8B8B96">Candidate profile</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.025em">My profile</h1>
+        <p style="margin: 0; font-size: 16px; color: #9A9AA6">Your skills and preferences power job matching and your personalized feed.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <form style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <!-- Basics -->
+          <section aria-labelledby="s1" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="s1" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">About you</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="hl" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Headline</label>
+              <input id="hl" class="field" type="text" value="Frontend Developer (React/TypeScript)" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ab" style="font-size: 14px; font-weight: 500; color: #C9C9D1">About</label>
+              <textarea id="ab" class="field" rows="4" style="padding: 12px 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px/1.6 Inter, system-ui, sans-serif; outline: 0; resize: vertical; box-sizing: border-box">Six years building product UIs in React. Led the migration of a fintech dashboard to TypeScript and a shared component library. Looking for a senior role in a product team.</textarea>
+            </div>
+          </section>
+
+          <!-- Preferences -->
+          <section aria-labelledby="s2" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="s2" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Experience &amp; preferences</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <span id="sen-l" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Seniority</span>
+                <button type="button" class="field" aria-labelledby="sen-l" aria-haspopup="listbox" style="height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; cursor: pointer">
+                  Senior
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F4F6" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg>
+                </button>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="yrs" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Years of experience</label>
+                <div class="field" style="height: 48px; padding: 0 6px 0 16px; display: flex; align-items: center; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; box-sizing: border-box">
+                  <input id="yrs" type="text" inputmode="numeric" value="6" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; padding: 0">
+                  <span style="display: flex; flex-direction: column">
+                    <button type="button" class="spin" aria-label="Increase years" style="width: 28px; height: 18px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: #B4B4BE"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6l6 6"></path></svg></button>
+                    <button type="button" class="spin" aria-label="Decrease years" style="width: 28px; height: 18px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: #B4B4BE"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></button>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+              <legend style="margin-bottom: 8px; font-size: 14px; font-weight: 500; color: #C9C9D1">Work type</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button type="button" aria-pressed="true" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 9px; background: rgba(251,61,70,0.08); border: 1px solid #FB3D46; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FB3D46" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Remote</button>
+                <button type="button" aria-pressed="true" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 9px; background: rgba(251,61,70,0.08); border: 1px solid #FB3D46; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FB3D46" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Hybrid</button>
+                <button type="button" aria-pressed="false" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #B4B4BE; font: 500 14px Inter, system-ui, sans-serif">Office</button>
+              </div>
+            </fieldset>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="sf" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Salary from</label>
+                <div class="field" style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; box-sizing: border-box">
+                  <span style="color: #8B8B96">€</span>
+                  <input id="sf" type="text" inputmode="numeric" value="2,800" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; padding: 0">
+                  <span style="font-size: 13px; color: #8B8B96">/ month</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="st" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Salary to</label>
+                <div class="field" style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; box-sizing: border-box">
+                  <span style="color: #8B8B96">€</span>
+                  <input id="st" type="text" inputmode="numeric" value="3,800" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; padding: 0">
+                  <span style="font-size: 13px; color: #8B8B96">/ month</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Skills -->
+          <section aria-labelledby="s3" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
+              <h2 id="s3" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Skills, stack &amp; languages</h2>
+              <span style="font-size: 13px; color: #8B8B96">These weigh most in your match</span>
+            </div>
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="{{ g.id }}" style="font-size: 14px; font-weight: 500; color: #C9C9D1">{{ g.label }}</label>
+                <div class="field" style="min-height: 52px; padding: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; box-sizing: border-box">
+                  <sc-for list="{{ g.chips }}" as="c" hint-placeholder-count="4">
+                    <span style="height: 32px; padding: 0 6px 0 12px; display: inline-flex; align-items: center; gap: 4px; border-radius: 7px; background: #1F1F28; border: 1px solid #2C2C36; font-size: 14px; color: #E4E4E9">{{ c }}
+                      <button type="button" class="spin" aria-label="Remove {{ c }}" style="width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: #8B8B96"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18 M6 6l12 12"></path></svg></button>
+                    </span>
+                  </sc-for>
+                  <input id="{{ g.id }}" type="text" placeholder="{{ g.placeholder }}" style="flex: 1 1 120px; min-width: 120px; height: 32px; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 14px Inter, system-ui, sans-serif; padding: 0 8px">
+                </div>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 12px; background: rgba(62,130,255,0.07); border: 1px solid rgba(62,130,255,0.22)">
+              <svg width="14" height="17" viewBox="0 0 37 45" fill="#3E82FF" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+              <span style="font-size: 14px; color: #C9C9D1; margin-right: 6px">Often required in jobs you match:</span>
+              <button type="button" class="sugg" style="height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; background: rgba(62,130,255,0.14); border: 0; color: #B9D1FF; font: 500 13px Inter, system-ui, sans-serif">+ GraphQL</button>
+              <button type="button" class="sugg" style="height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; background: rgba(62,130,255,0.14); border: 0; color: #B9D1FF; font: 500 13px Inter, system-ui, sans-serif">+ AWS</button>
+              <button type="button" class="sugg" style="height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; background: rgba(62,130,255,0.14); border: 0; color: #B9D1FF; font: 500 13px Inter, system-ui, sans-serif">+ Next.js</button>
+            </div>
+          </section>
+
+          <!-- Portfolio -->
+          <section aria-labelledby="s4" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="s4" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Portfolio &amp; resume</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="pf" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Portfolio</label>
+              <input id="pf" class="field" type="url" placeholder="https://" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px dashed #34343F; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; background: #0F0F14; border: 1px solid #22222B">
+              <span style="width: 40px; height: 40px; border-radius: 9px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center; font: 600 11px 'JetBrains Mono', monospace">PDF</span>
+              <span style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">ana-rusu-cv.pdf</span><span style="font-size: 13px; color: #8B8B96">Sent with one-click applications</span></span>
+              <button type="button" class="btn-ghost" style="height: 40px; padding: 0 14px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">Replace</button>
+            </div>
+          </section>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+            <button type="submit" class="btn-red" style="height: 56px; padding: 0 32px; border: 0; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif">Save profile</button>
+            <span style="font-size: 14px; color: #8B8B96">Your feed re-ranks right after saving.</span>
+          </div>
+        </form>
+
+        <aside style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+          <section aria-labelledby="ps" style="padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; align-items: center; gap: 16px">
+              <div role="img" aria-label="Profile strength 80 percent" style="width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(#3E82FF 0 80%, #262630 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 60px; height: 60px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 18px 'JetBrains Mono', monospace">80</span></div>
+              <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="ps" style="margin: 0; font: 600 17px 'Space Grotesk', sans-serif">Profile strength</h2><span style="font-size: 13px; color: #9A9AA6">One step from complete</span></div>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+              <li style="display: flex; align-items: center; gap: 10px; color: #C9C9D1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4A4" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Headline and about</li>
+              <li style="display: flex; align-items: center; gap: 10px; color: #C9C9D1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4A4" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Skills and stack</li>
+              <li style="display: flex; align-items: center; gap: 10px; color: #C9C9D1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4A4" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Salary and work type</li>
+              <li style="display: flex; align-items: center; gap: 10px; color: #F4F4F6"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid #45454F; box-sizing: border-box"></span>Portfolio link</li>
+            </ul>
+          </section>
+          <section aria-labelledby="hw" style="padding: 24px; border-radius: 18px; background: #0F0F14; border: 1px solid #1F1F28; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="hw" style="margin: 0; font: 600 16px 'Space Grotesk', sans-serif">How your match is scored</h2>
+            <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5">
+              <div><dt style="font-weight: 600; color: #E4E4E9">Skills</dt><dd style="margin: 0; color: #9A9AA6">Compared with the vacancy’s required skills.</dd></div>
+              <div><dt style="font-weight: 600; color: #E4E4E9">Stack</dt><dd style="margin: 0; color: #9A9AA6">Technologies you use against the team’s stack.</dd></div>
+              <div><dt style="font-weight: 600; color: #E4E4E9">Languages</dt><dd style="margin: 0; color: #9A9AA6">Languages the employer asks for.</dd></div>
+              <div><dt style="font-weight: 600; color: #E4E4E9">Seniority</dt><dd style="margin: 0; color: #9A9AA6">Your level and years against the role.</dd></div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      groups: [
+        { id: 'sk', label: 'Skills', placeholder: 'Add a skill', chips: ['React', 'TypeScript', 'Redux', 'Jest', 'CSS architecture'] },
+        { id: 'tech', label: 'Technologies', placeholder: 'Add a technology', chips: ['Node.js', 'PostgreSQL', 'Vite', 'Storybook'] },
+        { id: 'lang', label: 'Languages', placeholder: 'Add a language', chips: ['English', 'Romanian', 'Russian'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

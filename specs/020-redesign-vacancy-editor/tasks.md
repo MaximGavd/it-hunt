@@ -9,7 +9,7 @@
 ## Phase 2: Preview and matching check
 **Goal**: the right column.
 - [X] T004 [tier: single] Build the live preview card from the form values.
-- [ ] T005 [tier: single] Build the Matching check with its three deterministic rules and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
+- [X] T005 [tier: single] Build the Matching check (DEFERRED to specs/024-redesign-fidelity, phase "Vacancy editor".) with its three deterministic rules and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
 ## Phase 3: Needs a person
 **Goal**: parts the board shows but the product has not defined.

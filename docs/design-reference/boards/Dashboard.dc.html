@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.card{transition:border-color 200ms ease-in-out;cursor:pointer}
+.card:hover{border-color:#4A4A57 !important}
+.row{transition:background-color 200ms ease-in-out;cursor:pointer}
+.row:hover{background:#1A1A22 !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+input::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="candidate" active="dashboard" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24">
+      <span style="font-size: 14px; color: #9A9AA6">Dashboard</span>
+      <label for="top-q" style="margin-left: auto; flex: 0 1 360px; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 9px; background: #131319; border: 1px solid #23232C; box-sizing: border-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B8B96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search IT vacancies</span>
+        <input id="top-q" type="text" placeholder="Search IT vacancies across Moldova" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 14px Inter, system-ui, sans-serif; padding: 0">
+      </label>
+      <button type="button" class="btn-ghost" aria-label="Notifications, 2 unread" style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: transparent; border: 1px solid #23232C; color: #C9C9D1">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #FB3D46"></span>
+      </button>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 28px; max-width: 1180px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.025em">Good morning, Ana</h1>
+          <p style="margin: 0; font-size: 16px; color: #9A9AA6">4 new jobs match you above 80% since yesterday.</p>
+        </div>
+        <a href="Jobs.dc.html" class="btn-red" style="height: 48px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; border-radius: 10px; background: #FB3D46; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">Browse jobs</a>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <section aria-labelledby="tm" style="flex: 2 1 520px; padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="tm" style="margin: 0; display: flex; align-items: center; gap: 10px; font: 600 18px 'Space Grotesk', sans-serif">
+              <svg width="16" height="19" viewBox="0 0 37 45" fill="#FB3D46" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+              Top matches today
+            </h2>
+            <a class="link" href="Jobs.dc.html" style="font-size: 14px">See all</a>
+          </div>
+          <sc-for list="{{ matches }}" as="m" hint-placeholder-count="3">
+            <a href="Vacancy.dc.html" class="row" style="display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; background: #0F0F14; text-decoration: none; color: #F4F4F6">
+              <span style="width: 40px; height: 40px; border-radius: 10px; background: {{ m.logoBg }}; color: {{ m.logoFg }}; display: flex; align-items: center; justify-content: center; font: 600 14px 'Space Grotesk', sans-serif; flex-shrink: 0">{{ m.initials }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; font-weight: 500">{{ m.title }}</span>
+                <span style="font-size: 13px; color: #9A9AA6">{{ m.meta }}</span>
+              </span>
+              <span style="font: 600 14px 'Space Grotesk', sans-serif; color: #C9C9D1">{{ m.salary }}</span>
+              <span role="img" aria-label="{{ m.label }}" style="width: 44px; height: 44px; border-radius: 50%; background: {{ m.ring }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 36px; height: 36px; border-radius: 50%; background: #0F0F14; display: flex; align-items: center; justify-content: center; font: 600 13px 'JetBrains Mono', monospace">{{ m.score }}</span></span>
+            </a>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="ap" style="flex: 1 1 300px; padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="ap" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">My applications</h2>
+            <a class="link" href="Applications.dc.html" style="font-size: 14px">Open</a>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 10px"><span style="font: 600 44px 'Space Grotesk', sans-serif; letter-spacing: -0.03em">5</span><span style="font-size: 14px; color: #9A9AA6">active</span></div>
+          <div aria-hidden="true" style="display: flex; gap: 4px; height: 8px">
+            <span style="flex: 3; border-radius: 4px; background: #45454F"></span>
+            <span style="flex: 1; border-radius: 4px; background: #3E82FF"></span>
+            <span style="flex: 1; border-radius: 4px; background: #2DD4A4"></span>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+            <li style="display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #45454F"></span><span style="flex: 1; color: #C9C9D1">Applied</span><span style="font-family: 'JetBrains Mono', monospace">3</span></li>
+            <li style="display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #3E82FF"></span><span style="flex: 1; color: #C9C9D1">Screening</span><span style="font-family: 'JetBrains Mono', monospace">1</span></li>
+            <li style="display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2DD4A4"></span><span style="flex: 1; color: #C9C9D1">Interview</span><span style="font-family: 'JetBrains Mono', monospace">1</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section aria-labelledby="upd" style="padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 id="upd" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Updates</h2>
+          <span style="font-size: 13px; color: #8B8B96">Messages from employers</span>
+        </div>
+        <a href="Applications.dc.html" class="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0F0F14; text-decoration: none; color: #F4F4F6">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #FB3D46"></span>
+          <span style="height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(45,212,164,0.12); color: #2DD4A4; font-size: 12px; font-weight: 600">Invite to interview</span>
+          <span style="flex: 1 1 260px; font-size: 14px; color: #C9C9D1"><strong style="color: #F4F4F6; font-weight: 500">Nordlane Software</strong> would like to meet you for Senior Frontend Engineer.</span>
+          <span style="font-size: 13px; color: #8B8B96">2h ago</span>
+        </a>
+        <a href="Applications.dc.html" class="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0F0F14; text-decoration: none; color: #F4F4F6">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #FB3D46"></span>
+          <span style="height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF; font-size: 12px; font-weight: 600">Request info</span>
+          <span style="flex: 1 1 260px; font-size: 14px; color: #C9C9D1"><strong style="color: #F4F4F6; font-weight: 500">Codru Labs</strong> asked for your notice period and portfolio.</span>
+          <span style="font-size: 13px; color: #8B8B96">Yesterday</span>
+        </a>
+      </section>
+
+      <section aria-labelledby="go" style="display: flex; flex-direction: column; gap: 14px">
+        <h2 id="go" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Where do you want to go?</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+          <a href="Jobs.dc.html" class="card" style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6; display: flex; flex-direction: column; gap: 14px">
+            <span style="width: 40px; height: 40px; border-radius: 10px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 17px 'Space Grotesk', sans-serif">Browse jobs</span><span style="font-size: 14px; color: #9A9AA6">Search IT vacancies across Moldova</span></span>
+          </a>
+          <a href="Applications.dc.html" class="card" style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6; display: flex; flex-direction: column; gap: 14px">
+            <span style="width: 40px; height: 40px; border-radius: 10px; background: rgba(62,130,255,0.14); color: #8DB5FF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9 15l2 2l4-4"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 17px 'Space Grotesk', sans-serif">My applications</span><span style="font-size: 14px; color: #9A9AA6">Track statuses and employer updates</span></span>
+          </a>
+          <a href="Profile.dc.html" class="card" style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6; display: flex; flex-direction: column; gap: 14px">
+            <span style="width: 40px; height: 40px; border-radius: 10px; background: rgba(45,212,164,0.12); color: #2DD4A4; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8z"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 17px 'Space Grotesk', sans-serif">My profile</span><span style="font-size: 14px; color: #9A9AA6">Skills and preferences that power your matching</span></span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ring = (c, p) => 'conic-gradient(' + c + ' 0 ' + p + '%, #262630 0)';
+    const matches = [
+      { initials: 'NS', logoBg: '#1F2A44', logoFg: '#8DB5FF', title: 'Senior Frontend Engineer', meta: 'Nordlane Software · Remote · Senior', salary: '€2,800 – €3,600', score: 94, ring: ring('#2DD4A4', 94), label: 'Match 94 percent, Excellent' },
+      { initials: 'BD', logoBg: '#16302B', logoFg: '#6EE7C8', title: 'Full-stack Developer (React / Node.js)', meta: 'Bîc Data Works · Remote · Contract', salary: '€3,000 – €4,000', score: 91, ring: ring('#2DD4A4', 91), label: 'Match 91 percent, Excellent' },
+      { initials: 'CL', logoBg: '#3A2420', logoFg: '#FFB199', title: 'Backend Developer (Node.js)', meta: 'Codru Labs · Remote · Mid', salary: '€1,900 – €2,600', score: 82, ring: ring('#7DD87F', 82), label: 'Match 82 percent, Strong' }
+    ];
+    return { matches };
+  }
+}
+</script>
+</body>
+</html>

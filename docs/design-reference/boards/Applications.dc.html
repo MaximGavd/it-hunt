@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — My applications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.card{transition:border-color 200ms ease-in-out;cursor:pointer}
+.card:hover{border-color:#4A4A57 !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="candidate" active="applications" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24; min-height: 69px; box-sizing: border-box">
+      <span style="font-size: 14px; color: #9A9AA6">Dashboard <span style="color: #4A4A55">/</span> <span style="color: #E4E4E9">My applications</span></span>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 28px; max-width: 1180px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.025em">My applications</h1>
+          <p style="margin: 0; font-size: 16px; color: #9A9AA6">Track the status of every job you applied to.</p>
+        </div>
+        <div role="group" aria-label="Filter" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #131319; border: 1px solid #23232C">
+          <button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: #262630; color: #F4F4F6; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer">Active · 5</button>
+          <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #9A9AA6; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer">Closed · 2</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-label="Applications" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ apps }}" as="a" hint-placeholder-count="4">
+            <a href="Vacancy.dc.html" class="card" style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6; display: flex; flex-direction: column; gap: 18px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+                <span style="width: 44px; height: 44px; border-radius: 10px; background: {{ a.logoBg }}; color: {{ a.logoFg }}; display: flex; align-items: center; justify-content: center; font: 600 15px 'Space Grotesk', sans-serif; flex-shrink: 0">{{ a.initials }}</span>
+                <span style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font: 600 17px 'Space Grotesk', sans-serif">{{ a.title }}</span>
+                  <span style="font-size: 13px; color: #9A9AA6">{{ a.company }} · Applied {{ a.date }}</span>
+                </span>
+                <span style="font: 600 13px 'JetBrains Mono', monospace; color: {{ a.scoreColor }}">{{ a.score }}</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: {{ a.stageBg }}; color: {{ a.stageFg }}; font-size: 12px; font-weight: 600">{{ a.stage }}</span>
+              </div>
+              <ol aria-label="Progress" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{ a.steps }}" as="s" hint-placeholder-count="5">
+                  <li aria-current="{{ s.current }}" style="display: flex; flex-direction: column; gap: 8px">
+                    <span style="display: block; height: 4px; border-radius: 2px; background: {{ s.bar }}"></span>
+                    <span style="font-size: 12px; color: {{ s.fg }}">{{ s.label }}</span>
+                  </li>
+                </sc-for>
+              </ol>
+            </a>
+          </sc-for>
+        </section>
+
+        <aside aria-labelledby="msg" style="flex: 1 1 320px; padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="msg" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Messages from employers</h2>
+            <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: #FB3D46; font: 600 12px 'JetBrains Mono', monospace">2</span>
+          </div>
+          <article style="padding: 18px; border-radius: 14px; background: #0F0F14; border: 1px solid #2A2A34; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 32px; height: 32px; border-radius: 8px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 12px 'Space Grotesk', sans-serif">NS</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 500">Nordlane Software</span><span style="font-size: 12px; color: #8B8B96">2h ago</span></span>
+              <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(45,212,164,0.12); color: #2DD4A4; font-size: 11px; font-weight: 600">Interview</span>
+            </div>
+            <h3 style="margin: 0; font-size: 15px; font-weight: 600">Invite to interview — Senior Frontend Engineer</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #C9C9D1">Hi Ana, thank you for applying. We would like to invite you to a 45-minute video interview with our frontend lead. Please reply with two time slots that work for you this week.</p>
+            <a href="#" class="btn-ghost" style="align-self: flex-start; height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 9px; border: 1px solid #2C2C36; color: #F4F4F6; font-size: 14px; font-weight: 500; text-decoration: none; box-sizing: border-box">Reply by email</a>
+          </article>
+          <article style="padding: 16px 18px; border-radius: 14px; background: #0F0F14; border: 1px solid #1F1F28; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 32px; height: 32px; border-radius: 8px; background: #3A2420; color: #FFB199; display: flex; align-items: center; justify-content: center; font: 600 12px 'Space Grotesk', sans-serif">CL</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 500">Codru Labs</span><span style="font-size: 12px; color: #8B8B96">Yesterday</span></span>
+            </div>
+            <h3 style="margin: 0; font-size: 15px; font-weight: 600">Request additional information</h3>
+            <p style="margin: 0; font-size: 14px; color: #9A9AA6">Could you share your notice period and a link to recent work?</p>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const order = ['Applied', 'Screening', 'Interview', 'Offer', 'Hired'];
+    const stageStyle = {
+      Applied: ['#2A2A34', '#C9C9D1'],
+      Screening: ['rgba(62,130,255,0.14)', '#8DB5FF'],
+      Interview: ['rgba(45,212,164,0.12)', '#2DD4A4'],
+      Offer: ['rgba(245,181,68,0.14)', '#F5B544'],
+      Rejected: ['#1C1C25', '#9A9AA6']
+    };
+    const raw = [
+      { initials: 'NS', logoBg: '#1F2A44', logoFg: '#8DB5FF', title: 'Senior Frontend Engineer', company: 'Nordlane Software', date: '18 Nov', score: '94% match', scoreColor: '#2DD4A4', stage: 'Interview' },
+      { initials: 'CL', logoBg: '#3A2420', logoFg: '#FFB199', title: 'Backend Developer (Node.js)', company: 'Codru Labs', date: '15 Nov', score: '82% match', scoreColor: '#7DD87F', stage: 'Screening' },
+      { initials: 'BD', logoBg: '#16302B', logoFg: '#6EE7C8', title: 'Full-stack Developer (React / Node.js)', company: 'Bîc Data Works', date: '21 Nov', score: '91% match', scoreColor: '#2DD4A4', stage: 'Applied' },
+      { initials: 'OS', logoBg: '#2E2A1A', logoFg: '#F5D06B', title: 'Frontend Developer (Vue)', company: 'Orhei Systems', date: '2 Nov', score: '64% match', scoreColor: '#F5B544', stage: 'Rejected' }
+    ];
+    const apps = raw.map((a) => {
+      const idx = order.indexOf(a.stage);
+      const rejected = a.stage === 'Rejected';
+      const steps = order.map((label, i) => {
+        const done = !rejected && i <= idx;
+        const cur = !rejected && i === idx;
+        return {
+          label: rejected && i === 1 ? 'Rejected' : label,
+          bar: rejected ? (i <= 1 ? '#45454F' : '#22222B') : (done ? (cur ? '#FB3D46' : '#F4F4F6') : '#22222B'),
+          fg: cur ? '#F4F4F6' : (done ? '#C9C9D1' : '#8B8B96'),
+          current: cur ? 'step' : 'false'
+        };
+      });
+      const st = stageStyle[a.stage];
+      return { ...a, steps, stageBg: st[0], stageFg: st[1] };
+    });
+    return { apps };
+  }
+}
+</script>
+</body>
+</html>

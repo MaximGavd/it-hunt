@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+a{color:#F4F4F6}a:hover{color:#FFFFFF}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.card{transition:border-color 200ms ease-in-out;cursor:pointer}
+.card:hover{border-color:#4A4A57 !important}
+.card .card-title{transition:color 200ms ease-in-out}
+.card:hover .card-title{color:#FFFFFF !important}
+.chip{transition:border-color 200ms ease-in-out,color 200ms ease-in-out;cursor:pointer}
+.chip:hover{border-color:#4A4A57 !important;color:#FFFFFF !important}
+input::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh">
+  <dc-import name="SiteHeader" variant="guest" hint-size="100%,72px"></dc-import>
+
+  <main>
+    <!-- HERO -->
+    <section aria-labelledby="hero-title" style="position: relative; overflow: hidden; padding: 104px 24px 96px; border-bottom: 1px solid #17171E; background-color: #0B0B0F; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.055) 1px, transparent 0); background-size: 28px 28px">
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 62%; width: 1180px; height: 1180px; margin: -590px 0 0 -590px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.045); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 62%; width: 820px; height: 820px; margin: -410px 0 0 -410px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.06); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 62%; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; border: 1px dashed rgba(62,130,255,0.18); pointer-events: none"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 62%; height: 1px; background: rgba(255,255,255,0.04); pointer-events: none"></div>
+
+      <div style="position: relative; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px">
+        <span style="display: inline-flex; align-items: center; gap: 10px; height: 32px; padding: 0 14px; border: 1px solid #262630; border-radius: 999px; background: rgba(19,19,25,0.8); font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #B4B4BE">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: #3E82FF"></span>
+          AI matching · Free for candidates
+        </span>
+        <h1 id="hero-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(42px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.035em">
+          Finding the <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #3E82FF; letter-spacing: -0.01em">right company</span><br>is easier than ever.
+        </h1>
+        <p style="margin: 0; max-width: 620px; font-size: 19px; line-height: 1.6; color: #B4B4BE">IT-Hunt reads your skills, stack and languages, then ranks every IT vacancy in Moldova by how well it fits you.</p>
+
+        <form role="search" action="Jobs.dc.html" style="position: relative; width: 100%; max-width: 820px; margin-top: 20px">
+          <span aria-hidden="true" style="position: absolute; left: -14px; top: -14px; width: 20px; height: 20px; border-top: 2px solid #FB3D46; border-left: 2px solid #FB3D46"></span>
+          <span aria-hidden="true" style="position: absolute; right: -14px; top: -14px; width: 20px; height: 20px; border-top: 2px solid #FB3D46; border-right: 2px solid #FB3D46"></span>
+          <span aria-hidden="true" style="position: absolute; left: -14px; bottom: -14px; width: 20px; height: 20px; border-bottom: 2px solid #FB3D46; border-left: 2px solid #FB3D46"></span>
+          <span aria-hidden="true" style="position: absolute; right: -14px; bottom: -14px; width: 20px; height: 20px; border-bottom: 2px solid #FB3D46; border-right: 2px solid #FB3D46"></span>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 20px; background: rgba(26,26,34,0.72); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0,0,0,0.45)">
+            <label for="hero-q" style="flex: 1 1 300px; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; border-radius: 12px; background: #0F0F14; border: 1px solid #22222B; box-sizing: border-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B8B96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35"></path></svg>
+              <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search jobs</span>
+              <input id="hero-q" type="text" placeholder="Try “senior React, remote”" style="flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 500 16px Inter, system-ui, sans-serif; padding: 0">
+            </label>
+            <button type="button" class="btn-ghost" style="flex: 0 1 220px; height: 56px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; background: #0F0F14; border: 1px solid #22222B; color: #C9C9D1; font: 500 15px Inter, system-ui, sans-serif">
+              <span style="display: flex; align-items: center; gap: 10px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B8B96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z M12 7a3 3 0 1 1 0 6a3 3 0 0 1 0-6z"></path></svg>
+                All Moldova
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg>
+            </button>
+            <a href="Jobs.dc.html" class="btn-red" style="flex: 0 0 auto; height: 56px; padding: 0 28px; display: flex; align-items: center; gap: 10px; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box">
+              Search jobs
+            </a>
+          </div>
+        </form>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; color: #8B8B96">
+          <span>Try:</span>
+          <a class="chip" href="Jobs.dc.html" style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 8px; color: #C9C9D1; text-decoration: none">React</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 8px; color: #C9C9D1; text-decoration: none">DevOps</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 8px; color: #C9C9D1; text-decoration: none">QA</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 8px; color: #C9C9D1; text-decoration: none">Data</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 8px; color: #C9C9D1; text-decoration: none">Mobile</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: rgba(62,130,255,0.08); border: 1px solid rgba(62,130,255,0.22); font-size: 14px; color: #C9C9D1">
+          <svg width="16" height="16" viewBox="0 0 37 45" fill="#3E82FF" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+          <span style="color: #8DB5FF; font-weight: 500">Plain language works.</span>
+          <span>“senior react remote” becomes</span>
+          <span style="padding: 2px 8px; border-radius: 6px; background: #1A1A22; border: 1px solid #2C2C36; font-size: 13px">Senior</span>
+          <span style="padding: 2px 8px; border-radius: 6px; background: #1A1A22; border: 1px solid #2C2C36; font-size: 13px">React</span>
+          <span style="padding: 2px 8px; border-radius: 6px; background: #1A1A22; border: 1px solid #2C2C36; font-size: 13px">Remote</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKED FOR YOU -->
+    <section aria-labelledby="ranked-title" style="padding: 96px 24px">
+      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+            <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #FB3D46">01 — Your feed</span>
+            <h2 id="ranked-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -0.025em">Every vacancy, ranked for you.</h2>
+            <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #B4B4BE">A match score on every job, with the reason behind it. No more guessing which listing is worth your time.</p>
+          </div>
+          <a href="Jobs.dc.html" class="btn-ghost" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2C2C36; border-radius: 9px; color: #F4F4F6; font-size: 15px; font-weight: 500; text-decoration: none; box-sizing: border-box">
+            See all jobs
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14 M13 6l6 6l-6 6"></path></svg>
+          </a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px">
+          <a href="Vacancy.dc.html" class="card" style="display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 44px; height: 44px; border-radius: 10px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 15px 'Space Grotesk', sans-serif">NS</span>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 500">Nordlane Software</span>
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #2DD4A4">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>
+                    Verified company
+                  </span>
+                </div>
+              </div>
+              <div role="img" aria-label="Match 94 percent, Excellent" style="width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(#2DD4A4 0 94%, #262630 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <span style="width: 46px; height: 46px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 15px 'JetBrains Mono', monospace">94</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <h3 class="card-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; color: #ECECF0">Senior Frontend Engineer</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Senior</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Remote</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Full-time</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span style="font: 600 18px 'Space Grotesk', sans-serif">€2,800 – €3,600</span>
+              <span style="font-size: 13px; color: #8B8B96">/ month</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #22222B; font-size: 13px; color: #B4B4BE">
+              <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(45,212,164,0.12); color: #2DD4A4; font-weight: 600; font-size: 12px">Excellent</span>
+              Matches your React, TypeScript and English
+            </div>
+          </a>
+
+          <a href="Vacancy.dc.html" class="card" style="display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 44px; height: 44px; border-radius: 10px; background: #3A2420; color: #FFB199; display: flex; align-items: center; justify-content: center; font: 600 15px 'Space Grotesk', sans-serif">CL</span>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 500">Codru Labs</span>
+                  <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #2DD4A4">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>
+                    Verified company
+                  </span>
+                </div>
+              </div>
+              <div role="img" aria-label="Match 86 percent, Strong" style="width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(#7DD87F 0 86%, #262630 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <span style="width: 46px; height: 46px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 15px 'JetBrains Mono', monospace">86</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <h3 class="card-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; color: #ECECF0">Backend Developer (Node.js)</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Mid</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Hybrid</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Full-time</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span style="font: 600 18px 'Space Grotesk', sans-serif">€1,900 – €2,600</span>
+              <span style="font-size: 13px; color: #8B8B96">/ month</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #22222B; font-size: 13px; color: #B4B4BE">
+              <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(125,216,127,0.12); color: #7DD87F; font-weight: 600; font-size: 12px">Strong</span>
+              Node.js and PostgreSQL are in your stack
+            </div>
+          </a>
+
+          <a href="Vacancy.dc.html" class="card" style="display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 44px; height: 44px; border-radius: 10px; background: #2B2440; color: #C4B5FD; display: flex; align-items: center; justify-content: center; font: 600 15px 'Space Grotesk', sans-serif">PF</span>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 500">Pixel Forge Studio</span>
+                  <span style="font-size: 12px; color: #8B8B96">Chișinău</span>
+                </div>
+              </div>
+              <div role="img" aria-label="Match 71 percent, Good" style="width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(#C6E36B 0 71%, #262630 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <span style="width: 46px; height: 46px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 15px 'JetBrains Mono', monospace">71</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <h3 class="card-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; color: #ECECF0">DevOps Engineer</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Mid</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Office</span>
+                <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">Full-time</span>
+              </div>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px">
+              <span style="font: 600 18px 'Space Grotesk', sans-serif">€2,200 – €3,000</span>
+              <span style="font-size: 13px; color: #8B8B96">/ month</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #22222B; font-size: 13px; color: #B4B4BE">
+              <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(198,227,107,0.12); color: #C6E36B; font-weight: 600; font-size: 12px">Good</span>
+              Docker matches · Kubernetes would be new
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" aria-labelledby="how-title" style="padding: 96px 24px; background: #0E0E13; border-top: 1px solid #17171E; border-bottom: 1px solid #17171E">
+      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+          <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #FB3D46">02 — How matching works</span>
+          <h2 id="how-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -0.025em">Three steps. One of them is optional.</h2>
+        </div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+          <li style="display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+            <span style="font: 500 13px 'JetBrains Mono', monospace; color: #8B8B96">01</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 16px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28; min-height: 96px; align-content: flex-start">
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF; font-size: 13px">React</span>
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF; font-size: 13px">TypeScript</span>
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF; font-size: 13px">Node.js</span>
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; color: #C9C9D1; font-size: 13px">English</span>
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; color: #C9C9D1; font-size: 13px">Romanian</span>
+              <span style="height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; border: 1px dashed #34343F; color: #8B8B96; font-size: 13px">+ add skill</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600">Tell us what you do</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B4B4BE">Skills, stack, languages and seniority. Two minutes, and every search gets smarter.</p>
+            </div>
+          </li>
+          <li style="display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+            <span style="font: 500 13px 'JetBrains Mono', monospace; color: #8B8B96">02</span>
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28; min-height: 96px; font-size: 13px; color: #B4B4BE">
+              <div style="display: flex; align-items: center; gap: 10px"><span style="width: 76px">Skills</span><span style="flex: 1; height: 6px; border-radius: 3px; background: #22222B; overflow: hidden"><span style="display: block; width: 90%; height: 100%; background: #2DD4A4"></span></span><span style="width: 32px; text-align: right; font-family: 'JetBrains Mono', monospace">90</span></div>
+              <div style="display: flex; align-items: center; gap: 10px"><span style="width: 76px">Stack</span><span style="flex: 1; height: 6px; border-radius: 3px; background: #22222B; overflow: hidden"><span style="display: block; width: 85%; height: 100%; background: #2DD4A4"></span></span><span style="width: 32px; text-align: right; font-family: 'JetBrains Mono', monospace">85</span></div>
+              <div style="display: flex; align-items: center; gap: 10px"><span style="width: 76px">Languages</span><span style="flex: 1; height: 6px; border-radius: 3px; background: #22222B; overflow: hidden"><span style="display: block; width: 100%; height: 100%; background: #2DD4A4"></span></span><span style="width: 32px; text-align: right; font-family: 'JetBrains Mono', monospace">100</span></div>
+              <div style="display: flex; align-items: center; gap: 10px"><span style="width: 76px">Seniority</span><span style="flex: 1; height: 6px; border-radius: 3px; background: #22222B; overflow: hidden"><span style="display: block; width: 70%; height: 100%; background: #F5B544"></span></span><span style="width: 32px; text-align: right; font-family: 'JetBrains Mono', monospace">70</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600">See why a job fits</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B4B4BE">Each score breaks down into skills, stack, languages and seniority, so you know what to brush up on.</p>
+            </div>
+          </li>
+          <li style="display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+            <span style="font: 500 13px 'JetBrains Mono', monospace; color: #8B8B96">03</span>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28; min-height: 96px">
+              <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; border-radius: 7px; background: #16161D; border: 1px solid #262630; font-size: 13px; color: #8B8B96">you@example.com</div>
+              <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 7px; background: #16161D; border: 1px dashed #34343F; font-size: 13px; color: #B4B4BE">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"></path></svg>
+                resume.pdf
+              </div>
+              <div style="height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #FB3D46; font-size: 13px; font-weight: 600; color: #FFFFFF">Apply</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600">Apply in one step</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B4B4BE">No account needed — just your email and resume. Create a profile later if you want the match.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- EMPLOYERS -->
+    <section aria-labelledby="emp-title" style="padding: 96px 24px">
+      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+        <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 24px">
+          <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #FB3D46">03 — For employers</span>
+          <h2 id="emp-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; letter-spacing: -0.025em">Hire with the shortlist already sorted.</h2>
+          <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #B4B4BE">Every applicant arrives with a match score against your vacancy. Filter by category, move people forward, and reply with your own templates in one click.</p>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 15px; color: #C9C9D1">
+            <li style="display: flex; gap: 12px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 6px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>AI-ranked pipeline with notes for your team</li>
+            <li style="display: flex; gap: 12px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 6px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>One-click invites, requests and declines</li>
+            <li style="display: flex; gap: 12px; align-items: center"><span style="width: 24px; height: 24px; border-radius: 6px; background: rgba(251,61,70,0.12); color: #FB3D46; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>Verified company badge candidates can trust</li>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+            <a href="VacancyEditor.dc.html" class="btn-red" style="height: 56px; padding: 0 28px; display: inline-flex; align-items: center; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box">Post a vacancy</a>
+            <a href="Pipeline.dc.html" class="btn-ghost" style="height: 56px; padding: 0 24px; display: inline-flex; align-items: center; border: 1px solid #2C2C36; border-radius: 12px; color: #F4F4F6; font-size: 16px; font-weight: 500; text-decoration: none; box-sizing: border-box">See the pipeline</a>
+          </div>
+        </div>
+
+        <div aria-label="Pipeline preview" style="flex: 1 1 460px; padding: 20px; border-radius: 20px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 8px">
+            <span style="font: 600 15px 'Space Grotesk', sans-serif">Senior Frontend Engineer</span>
+            <span style="font: 500 12px 'JetBrains Mono', monospace; color: #8B8B96">24 applicants · sorted by match</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28">
+            <span style="width: 36px; height: 36px; border-radius: 9px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">MC</span>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Mihai Ciobanu</span><span style="font-size: 12px; color: #8B8B96">React · TypeScript · 6 yrs</span></div>
+            <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: rgba(45,212,164,0.12); color: #2DD4A4; font-size: 12px; font-weight: 600"><span style="font-family: 'JetBrains Mono', monospace">96%</span> Excellent</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28">
+            <span style="width: 36px; height: 36px; border-radius: 9px; background: #3A2420; color: #FFB199; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">EP</span>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Elena Popescu</span><span style="font-size: 12px; color: #8B8B96">Vue · TypeScript · 5 yrs</span></div>
+            <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: rgba(125,216,127,0.12); color: #7DD87F; font-size: 12px; font-weight: 600"><span style="font-family: 'JetBrains Mono', monospace">84%</span> Strong</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #0F0F14; border: 1px solid #1F1F28">
+            <span style="width: 36px; height: 36px; border-radius: 9px; background: #2B2440; color: #C4B5FD; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AG</span>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Andrei Guțu <span style="margin-left: 6px; font-size: 11px; color: #8B8B96; border: 1px solid #2C2C36; border-radius: 5px; padding: 1px 6px">Guest</span></span><span style="font-size: 12px; color: #8B8B96">Angular · JavaScript · 3 yrs</span></div>
+            <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: rgba(245,181,68,0.12); color: #F5B544; font-size: 12px; font-weight: 600"><span style="font-family: 'JetBrains Mono', monospace">58%</span> Potential</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BROWSE -->
+    <section aria-labelledby="browse-title" style="padding: 0 24px 96px">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 40px; border-radius: 20px; border: 1px solid #23232C; background: #0F0F14; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+          <h2 id="browse-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.02em">Browse by role</h2>
+          <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #8B8B96">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 8l6 6 M4 14l6-6l2-3 M2 5h12 M7 2h1 M22 22l-5-10l-5 10 M14 18h6"></path></svg>
+            Job titles translated automatically · EN · RO · RU
+          </span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Frontend</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Backend</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Full-stack</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">DevOps</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">QA</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Data &amp; ML</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Mobile</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">UI/UX Design</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Product &amp; PM</a>
+          <a class="chip" href="Jobs.dc.html" style="height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 10px; color: #C9C9D1; font-size: 15px; text-decoration: none">Security</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section aria-labelledby="support-title" style="padding: 0 24px 96px">
+      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 32px 40px; border-radius: 20px; border: 1px solid #2A1C20; background: #140F12">
+        <div style="display: flex; align-items: center; gap: 20px">
+          <svg width="32" height="39" viewBox="0 0 37 45" fill="#FB3D46" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="support-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600">Support us</h2>
+            <p style="margin: 0; font-size: 15px; color: #B4B4BE">IT-Hunt stays free for candidates. Sponsors keep it that way.</p>
+          </div>
+        </div>
+        <a href="#" class="btn-ghost" style="height: 48px; padding: 0 22px; display: inline-flex; align-items: center; border: 1px solid #3A2A2F; border-radius: 10px; color: #F4F4F6; font-size: 15px; font-weight: 600; text-decoration: none; box-sizing: border-box">Become a sponsor / hero</a>
+      </div>
+    </section>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

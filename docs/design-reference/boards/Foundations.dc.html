@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Foundations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1640px; box-sizing: border-box; padding: 72px 80px; font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; display: flex; flex-direction: column; gap: 56px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #FB3D46">IT-Hunt · Dark theme</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 600; letter-spacing: -0.035em">Foundations</h1>
+    </div>
+    <p style="margin: 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #9A9AA6">Calm neutrals, one solid red for action, one blue for AI. Hovers change colour only — nothing moves. 200 ms ease-in-out everywhere.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <!-- Colour -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="12">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="height: 64px; border-radius: 12px; background: {{ s.hex }}; border: 1px solid #2C2C36"></span>
+            <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">{{ s.name }}</span><span style="font: 12px 'JetBrains Mono', monospace; color: #9A9AA6">{{ s.hex }}</span></span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- Type -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">Type</h2>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><span style="font: 600 44px/1 'Space Grotesk', sans-serif; letter-spacing: -0.03em">Space Grotesk</span><span style="font: 12px 'JetBrains Mono', monospace; color: #9A9AA6">Headings · 600</span></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><span style="font: italic 400 40px/1 'Instrument Serif', serif; color: #3E82FF">right company</span><span style="font: 12px 'JetBrains Mono', monospace; color: #9A9AA6">One accent per hero</span></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><span style="font: 400 17px/1.6 Inter, sans-serif; color: #C9C9D1">Inter for every UI label, field and paragraph.</span><span style="font: 12px 'JetBrains Mono', monospace; color: #9A9AA6">Body · 400/500/600</span></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><span style="font: 500 16px 'JetBrains Mono', monospace">94% · 0.92 · €2,800</span><span style="font: 12px 'JetBrains Mono', monospace; color: #9A9AA6">Scores &amp; data</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <!-- Buttons -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">Buttons · radius = height × 0.214</h2>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <button type="button" class="btn-red" style="height: 56px; padding: 0 28px; border: 0; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font: 600 17px Inter, sans-serif">Search jobs</button>
+          <button type="button" class="btn-red" style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: #FB3D46; color: #FFFFFF; font: 600 15px Inter, sans-serif">Join us</button>
+          <button type="button" class="btn-red" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #FB3D46; color: #FFFFFF; font: 600 13px Inter, sans-serif">Publish</button>
+          <button type="button" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #FC646B; color: #FFFFFF; font: 600 13px Inter, sans-serif">Hover #FC646B</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <button type="button" class="btn-ghost" style="height: 56px; padding: 0 24px; border-radius: 12px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 16px Inter, sans-serif">Secondary</button>
+          <button type="button" class="btn-ghost" style="height: 40px; padding: 0 16px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, sans-serif">Edit</button>
+          <button type="button" disabled style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #2A2A32; color: #8B8B96; font: 600 13px Inter, sans-serif">Disabled</button>
+          <button type="button" style="height: 40px; padding: 0 16px; border-radius: 9px; background: transparent; border: 1px solid #7F2A33; color: #F87171; font: 600 14px Inter, sans-serif">Destructive</button>
+        </div>
+        <span style="font-size: 13px; color: #9A9AA6">Brand red is for the main action only. Destructive actions use outlined rose, never brand red.</span>
+      </div>
+    </section>
+
+    <!-- Inputs -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">Inputs · no native controls</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+        <div style="height: 48px; padding: 0 16px; display: flex; align-items: center; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; font-size: 15px; color: #8B8B96">Text field</div>
+        <div style="height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; font-size: 15px">Senior<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F4F6" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></div>
+        <div style="height: 48px; padding: 0 6px 0 16px; display: flex; align-items: center; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; font-size: 15px"><span style="flex: 1">6</span><span style="display: flex; flex-direction: column; gap: 2px; padding-right: 8px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C9C9D1" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6l6 6"></path></svg><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C9C9D1" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></span></div>
+        <div style="height: 48px; padding: 0 16px; display: flex; align-items: center; border-radius: 10px; background: #0F0F14; border: 1px solid #3E82FF; font-size: 15px">Focused</div>
+        <div style="grid-column: span 2; padding: 6px; border-radius: 12px; background: #17171F; border: 1px solid #2C2C36; display: flex; flex-direction: column; gap: 2px">
+          <span style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; background: #22222C; font-size: 14px">Any seniority<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3E82FF" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>
+          <span style="height: 38px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; font-size: 14px; color: #C9C9D1">Junior</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <!-- Match -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">AI match scale</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; padding: 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 84px">
+            <span style="width: 60px; height: 60px; border-radius: 50%; background: {{ c.ring }}; display: flex; align-items: center; justify-content: center"><span style="width: 50px; height: 50px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 15px 'JetBrains Mono', monospace">{{ c.score }}</span></span>
+            <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12px; font-weight: 600; white-space: nowrap">{{ c.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- Motif -->
+    <section style="display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font: 600 20px 'Space Grotesk', sans-serif">Motif · the crosshair</h2>
+      <div style="position: relative; overflow: hidden; height: 176px; border-radius: 16px; background-color: #101016; border: 1px solid #23232C; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0); background-size: 28px 28px; display: flex; align-items: center; justify-content: center; gap: 56px">
+        <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.06)"></div>
+        <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; border: 1px dashed rgba(62,130,255,0.25)"></div>
+        <div style="position: relative; width: 150px; height: 56px; border-radius: 12px; background: rgba(26,26,34,0.8); border: 1px solid rgba(255,255,255,0.09); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #C9C9D1">
+          <span style="position: absolute; left: -10px; top: -10px; width: 14px; height: 14px; border-top: 2px solid #FB3D46; border-left: 2px solid #FB3D46"></span>
+          <span style="position: absolute; right: -10px; top: -10px; width: 14px; height: 14px; border-top: 2px solid #FB3D46; border-right: 2px solid #FB3D46"></span>
+          <span style="position: absolute; left: -10px; bottom: -10px; width: 14px; height: 14px; border-bottom: 2px solid #FB3D46; border-left: 2px solid #FB3D46"></span>
+          <span style="position: absolute; right: -10px; bottom: -10px; width: 14px; height: 14px; border-bottom: 2px solid #FB3D46; border-right: 2px solid #FB3D46"></span>
+          Lock-on frame
+        </div>
+        <svg width="40" height="49" viewBox="0 0 37 45" fill="#3E82FF" role="img" aria-label="Crosshair mark as AI icon" style="position: relative"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+      </div>
+      <span style="font-size: 13px; line-height: 1.6; color: #9A9AA6">Taken from the logo. Scope rings and the dot grid sit behind heroes at ≤ 6% white; red corner brackets frame the one thing to act on; the blue mark labels anything the AI produced.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const swatches = [
+      { name: 'Background', hex: '#0B0B0F' }, { name: 'Surface', hex: '#131319' }, { name: 'Field', hex: '#0F0F14' }, { name: 'Border', hex: '#23232C' },
+      { name: 'Text', hex: '#F4F4F6' }, { name: 'Text secondary', hex: '#B4B4BE' }, { name: 'Text muted', hex: '#8B8B96' }, { name: 'Brand red', hex: '#FB3D46' },
+      { name: 'Red hover', hex: '#FC646B' }, { name: 'AI blue', hex: '#3E82FF' }, { name: 'AI blue text', hex: '#8DB5FF' }, { name: 'Success', hex: '#2DD4A4' }
+    ];
+    const defs = [
+      ['Excellent', 94, '#2DD4A4', 'rgba(45,212,164,0.12)'],
+      ['Strong', 84, '#7DD87F', 'rgba(125,216,127,0.12)'],
+      ['Good', 72, '#C6E36B', 'rgba(198,227,107,0.12)'],
+      ['Potential', 58, '#F5B544', 'rgba(245,181,68,0.12)'],
+      ['Weak', 41, '#F08A4B', 'rgba(240,138,75,0.12)'],
+      ['Not suitable', 18, '#9A9AA6', 'rgba(154,154,166,0.12)']
+    ];
+    const cats = defs.map((d) => ({ label: d[0], score: d[1], fg: d[2], bg: d[3], ring: 'conic-gradient(' + d[2] + ' 0 ' + d[1] + '%, #262630 0)' }));
+    return { swatches, cats };
+  }
+}
+</script>
+</body>
+</html>

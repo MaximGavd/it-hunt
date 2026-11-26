@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Vacancies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.tr{transition:background-color 200ms ease-in-out}
+.tr:hover{background:#16161D !important}
+.tlink{color:#F4F4F6;text-decoration:none;transition:color 200ms ease-in-out}
+.tlink:hover{color:#FFFFFF}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="employer" active="vacancies" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24; min-height: 69px; box-sizing: border-box">
+      <span style="font-size: 14px; color: #9A9AA6">Hiring <span style="color: #4A4A55">/</span> <span style="color: #E4E4E9">Vacancies</span></span>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 28px; max-width: 1180px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.025em">Vacancies</h1>
+          <p style="margin: 0; font-size: 16px; color: #9A9AA6">Post, publish and manage your openings.</p>
+        </div>
+        <a href="VacancyEditor.dc.html" class="btn-red" style="height: 48px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; border-radius: 10px; background: #FB3D46; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"></path></svg>
+          Post a vacancy
+        </a>
+      </div>
+
+      <sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; background: rgba(245,181,68,0.08); border: 1px solid rgba(245,181,68,0.3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B544" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          <span style="flex: 1 1 300px; font-size: 15px; color: #E4E4E9">Publishing is locked until your company is verified by an administrator.</span>
+          <a class="link" href="Company.dc.html" style="font-size: 14px; font-weight: 500">Check company profile</a>
+        </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+        <div style="padding: 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #9A9AA6">Published</span><span style="font: 600 32px 'Space Grotesk', sans-serif">2</span></div>
+        <div style="padding: 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #9A9AA6">Applications</span><span style="font: 600 32px 'Space Grotesk', sans-serif">37 <span style="font: 500 13px Inter, sans-serif; color: #2DD4A4">+12 new</span></span></div>
+        <div style="padding: 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #9A9AA6">Excellent matches</span><span style="font: 600 32px 'Space Grotesk', sans-serif">6</span></div>
+        <div style="padding: 20px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #9A9AA6">Views</span><span style="font: 600 32px 'Space Grotesk', sans-serif">1,284</span></div>
+      </div>
+
+      <div style="border-radius: 18px; background: #131319; border: 1px solid #23232C; overflow-x: auto">
+        <div role="table" aria-label="Vacancies" style="min-width: 880px; font-size: 14px">
+          <div role="row" style="display: grid; grid-template-columns: minmax(240px, 2.2fr) 120px 120px 100px 80px minmax(220px, 1.5fr); align-items: center; padding: 0 20px; border-bottom: 1px solid #23232C; color: #9A9AA6; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em">
+            <span role="columnheader" style="padding: 16px 0">Vacancy</span>
+            <span role="columnheader" style="padding: 16px 0">Status</span>
+            <span role="columnheader" style="padding: 16px 0">Applicants</span>
+            <span role="columnheader" style="padding: 16px 0">Top match</span>
+            <span role="columnheader" style="padding: 16px 0">Views</span>
+            <span role="columnheader" style="padding: 16px 0; text-align: right">Actions</span>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <div role="row" class="tr" style="display: grid; grid-template-columns: minmax(240px, 2.2fr) 120px 120px 100px 80px minmax(220px, 1.5fr); align-items: center; padding: 0 20px; border-bottom: 1px solid #1C1C24">
+              <span role="cell" style="padding: 18px 12px 18px 0">
+                <a class="tlink" href="Pipeline.dc.html" style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 15px 'Space Grotesk', sans-serif">{{ r.title }}</span><span style="font-size: 13px; color: #9A9AA6">{{ r.meta }}</span></a>
+              </span>
+              <span role="cell"><span style="height: 24px; padding: 0 9px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: {{ r.stBg }}; color: {{ r.stFg }}; font-size: 12px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{ r.stFg }}"></span>{{ r.status }}</span></span>
+              <span role="cell"><span style="font-family: 'JetBrains Mono', monospace">{{ r.applicants }}</span> <span style="font-size: 12px; color: #2DD4A4">{{ r.newCount }}</span></span>
+              <span role="cell" style="font-family: 'JetBrains Mono', monospace; color: {{ r.topColor }}">{{ r.top }}</span>
+              <span role="cell" style="font-family: 'JetBrains Mono', monospace; color: #C9C9D1">{{ r.views }}</span>
+              <span role="cell" style="display: flex; justify-content: flex-end; gap: 6px">
+                <sc-if value="{{ r.canPipeline }}" hint-placeholder-val="{{ true }}">
+                  <a href="Pipeline.dc.html" class="btn-ghost" style="height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid #2C2C36; color: #F4F4F6; font-size: 13px; font-weight: 500; text-decoration: none; box-sizing: border-box">Pipeline</a>
+                </sc-if>
+                <a href="VacancyEditor.dc.html" class="btn-ghost" style="height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid #2C2C36; color: #F4F4F6; font-size: 13px; font-weight: 500; text-decoration: none; box-sizing: border-box">Edit</a>
+                <sc-if value="{{ r.canPublish }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" class="btn-red" disabled="{{ locked }}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: {{ publishBg }}; color: {{ publishFg }}; font: 600 13px Inter, system-ui, sans-serif">Publish</button>
+                </sc-if>
+                <sc-if value="{{ r.canClose }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" class="btn-ghost" style="height: 36px; padding: 0 12px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: #B4B4BE; font: 500 13px Inter, system-ui, sans-serif">Close</button>
+                </sc-if>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"verified":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const verified = this.props.verified ?? true;
+    const st = {
+      Published: ['rgba(45,212,164,0.12)', '#2DD4A4'],
+      Draft: ['#22222B', '#C9C9D1'],
+      Closed: ['#1A1A20', '#9A9AA6']
+    };
+    const raw = [
+      { title: 'Senior Frontend Engineer', meta: 'Remote · Senior · €2,800 – €3,600', status: 'Published', applicants: '24', newCount: '+8 new', top: '96%', topColor: '#2DD4A4', views: '812' },
+      { title: 'QA Automation Engineer', meta: 'Hybrid · Mid · €1,600 – €2,200', status: 'Published', applicants: '13', newCount: '+4 new', top: '88%', topColor: '#7DD87F', views: '472' },
+      { title: 'DevOps Engineer', meta: 'Office · Mid · €2,200 – €3,000', status: 'Draft', applicants: '—', newCount: '', top: '—', topColor: '#8B8B96', views: '—' },
+      { title: 'Junior PHP Developer', meta: 'Office · Junior · €900 – €1,200', status: 'Closed', applicants: '41', newCount: '', top: '91%', topColor: '#9A9AA6', views: '1,930' }
+    ];
+    const rows = raw.map((r) => ({
+      ...r,
+      stBg: st[r.status][0], stFg: st[r.status][1],
+      canPipeline: r.status !== 'Draft',
+      canPublish: r.status === 'Draft',
+      canClose: r.status === 'Published'
+    }));
+    return {
+      rows,
+      locked: !verified,
+      publishBg: verified ? '#FB3D46' : '#2A2A32',
+      publishFg: verified ? '#FFFFFF' : '#8B8B96'
+    };
+  }
+}
+</script>
+</body>
+</html>

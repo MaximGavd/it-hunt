@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.field{transition:border-color 200ms ease-in-out}
+.field:hover{border-color:#3A3A46 !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+input::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <!-- FORM SIDE -->
+  <main style="flex: 1 1 480px; display: flex; flex-direction: column; padding: 40px 24px; box-sizing: border-box">
+    <a href="Main.dc.html" aria-label="IT-Hunt home" style="display: flex; align-self: flex-start; margin-left: max(0px, calc(50% - 240px))">
+      <svg width="152" height="36" viewBox="0 0 190 45" fill="none" aria-hidden="true">
+        <path d="M15.8722 4.17526H20.5405V17.165L18.2064 19.4845L15.8722 17.165V4.17526Z" fill="#FB3D46"></path>
+        <path d="M20.5405 40.3608H15.8722V27.3711L18.2064 25.0515L20.5405 27.3711V40.3608Z" fill="#FB3D46"></path>
+        <path d="M2.04058e-07 24.5876L0 19.9485H13.0713L15.4054 22.268L13.0713 24.5876H2.04058e-07Z" fill="#FB3D46"></path>
+        <path d="M36.8796 19.9485V24.5876H23.8083L21.4742 22.268L23.8083 19.9485H36.8796Z" fill="#FB3D46"></path>
+        <path d="M54.7863 9.194V36.1856H49.0438V9.194H54.7863ZM58.4766 13.8991V9.194H80.7836V13.8991H72.468V36.1856H66.7918V13.8991H58.4766ZM84.4571 36.1856V9.194H90.1996V20.3307H101.857V9.194H107.587V36.1856H101.857V25.0357H90.1996V36.1856H84.4571ZM129.098 9.194H134.84V26.7227C134.84 28.6908 134.367 30.4129 133.422 31.889C132.484 33.3652 131.171 34.5161 129.482 35.3421C127.794 36.1592 125.827 36.5678 123.581 36.5678C121.326 36.5678 119.355 36.1592 117.666 35.3421C115.977 34.5161 114.664 33.3652 113.727 31.889C112.79 30.4129 112.321 28.6908 112.321 26.7227V9.194H118.064V26.235C118.064 27.263 118.289 28.1768 118.74 28.9764C119.2 29.7759 119.845 30.4042 120.676 30.861C121.508 31.3179 122.476 31.5464 123.581 31.5464C124.695 31.5464 125.663 31.3179 126.485 30.861C127.316 30.4042 127.957 29.7759 128.408 28.9764C128.868 28.1768 129.098 27.263 129.098 26.235V9.194ZM162.283 9.194V36.1856H157.323L145.506 19.1972H145.308V36.1856H139.565V9.194H144.605L156.328 26.1692H156.567V9.194H162.283ZM165.993 13.8991V9.194H188.3V13.8991H179.985V36.1856H174.309V13.8991H165.993Z" fill="#FFFFFF"></path>
+      </svg>
+    </a>
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 0">
+      <form style="width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 40px; line-height: 1.05; letter-spacing: -0.03em">Log in to your account</h1>
+          <p style="margin: 0; font-size: 16px; color: #9A9AA6">Enter your email and password below to log in</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="email" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Email address</label>
+            <input id="email" class="field" type="email" autocomplete="email" placeholder="email@example.com" style="height: 52px; padding: 0 16px; border-radius: 11px; background: #131319; border: 1px solid #262630; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline">
+              <label for="pw" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Password</label>
+              <a class="link" href="#" style="font-size: 14px">Forgot password?</a>
+            </div>
+            <div class="field" style="height: 52px; padding: 0 6px 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 11px; background: #131319; border: 1px solid #262630; box-sizing: border-box">
+              <input id="pw" type="password" autocomplete="current-password" placeholder="Password" style="flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; padding: 0">
+              <button type="button" class="btn-ghost" aria-label="Show password" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: transparent; border: 1px solid transparent; color: #9A9AA6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7s-10-7-10-7z M12 9a3 3 0 1 1 0 6a3 3 0 0 1 0-6z"></path></svg></button>
+            </div>
+          </div>
+          <label style="display: flex; align-items: center; gap: 12px; font-size: 15px; color: #C9C9D1; cursor: pointer">
+            <span style="width: 20px; height: 20px; border-radius: 6px; background: #FB3D46; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>
+            <input type="checkbox" checked style="position: absolute; width: 1px; height: 1px; opacity: 0">
+            Remember me
+          </label>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <a href="Dashboard.dc.html" class="btn-red" style="height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Log in</a>
+          <p style="margin: 0; text-align: center; font-size: 15px; color: #9A9AA6">Don’t have an account? <a class="link" href="Register.dc.html" style="font-weight: 600">Sign up</a></p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- BRAND SIDE -->
+  <aside aria-hidden="true" style="flex: 1 1 480px; position: relative; overflow: hidden; min-height: 560px; margin: 16px; border-radius: 28px; background-color: #101016; border: 1px solid #1F1F28; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0); background-size: 28px 28px; display: flex; align-items: center; justify-content: center">
+    <div style="position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05)"></div>
+    <div style="position: absolute; left: 50%; top: 50%; width: 500px; height: 500px; margin: -250px 0 0 -250px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.07)"></div>
+    <div style="position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; border: 1px dashed rgba(62,130,255,0.25)"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,0.05)"></div>
+    <div style="position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,0.05)"></div>
+
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px">
+      <div style="width: 340px; padding: 20px; border-radius: 18px; background: rgba(26,26,34,0.82); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,0.5)">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <span style="width: 44px; height: 44px; border-radius: 10px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 15px 'Space Grotesk', sans-serif">NS</span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font: 600 16px 'Space Grotesk', sans-serif">Senior Frontend Engineer</span><span style="font-size: 13px; color: #9A9AA6">Nordlane Software · Remote</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: conic-gradient(#2DD4A4 0 94%, #262630 0); display: flex; align-items: center; justify-content: center"><span style="width: 42px; height: 42px; border-radius: 50%; background: #1A1A22; display: flex; align-items: center; justify-content: center; font: 600 15px 'JetBrains Mono', monospace">94</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: #2DD4A4">Excellent match</span><span style="font-size: 13px; color: #B4B4BE">React, TypeScript, English</span></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 420px">
+        <p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em">Your next role is <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #3E82FF">already ranked.</span></p>
+        <p style="margin: 0; font-size: 15px; color: #9A9AA6">Log in to see today’s matches.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
