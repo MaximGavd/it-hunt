@@ -149,6 +149,22 @@ export function matchFactorLabel(value: string, t: TranslateFn): string {
     }
 }
 
+/** One-line explanation of how a factor counts towards the match score. */
+export function matchFactorDescription(value: string, t: TranslateFn): string {
+    switch (value) {
+        case 'skills':
+            return t('Skills you list that a vacancy requires.');
+        case 'stack':
+            return t('Technologies you work with that the vacancy uses.');
+        case 'languages':
+            return t('Languages you speak that the vacancy asks for.');
+        case 'seniority':
+            return t('How close your level is to the one the vacancy wants.');
+        default:
+            return '';
+    }
+}
+
 export type MatchCategory = 'excellent' | 'strong' | 'good' | 'potential' | 'weak' | 'not_suitable';
 
 /**

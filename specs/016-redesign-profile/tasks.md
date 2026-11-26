@@ -17,4 +17,4 @@
 
 ## Phase 4: Board wording
 **Goal**: restore the board wording now that the translation budget is raised.
-- [ ] T007 [tier: single] Use the board section titles (About you, Experience and preferences, Skills stack and languages) and the 'How your match is scored' text with the four factor descriptions, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T007 [tier: single] Use the board section titles (About you, Experience and preferences, Skills stack and languages) and the 'How your match is scored' text with the four factor descriptions, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

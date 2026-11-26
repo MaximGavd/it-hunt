@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { addChips } from '@/lib/input-logic';
-import { matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
+import { matchFactorDescription, matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
 import { profileStrengthPercent } from '@/lib/shell-nav';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
@@ -160,7 +160,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                             </Field>
                         </Section>
 
-                        <Section id="profile-experience" title={t('Preferences')}>
+                        <Section id="profile-experience" title={t('Experience and preferences')}>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field htmlFor="seniority" label={t('Seniority')} error={errorFor('seniority')}>
                                     <SimpleSelect
@@ -237,7 +237,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                             </div>
                         </Section>
 
-                        <Section id="profile-skills" title={t('Skills')}>
+                        <Section id="profile-skills" title={t('Skills, stack and languages')}>
                             <Field htmlFor="skills" label={t('Skills')} error={errorFor('skills')}>
                                 <ChipInput
                                     id="skills"
@@ -358,13 +358,13 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
 
                         <aside aria-labelledby="match-scored-heading" className="bg-card text-card-foreground rounded-xl border p-5">
                             <h2 id="match-scored-heading" className="font-display text-lg font-semibold">
-                                {t('How matching works')}
+                                {t('How your match is scored')}
                             </h2>
-                            <ul className="mt-4 grid gap-2">
+                            <ul className="mt-4 grid gap-3">
                                 {MATCH_FACTORS.map((factor) => (
-                                    <li key={factor} className="flex items-center gap-2 text-sm">
-                                        <span aria-hidden className="bg-primary size-1.5 rounded-full" />
-                                        {matchFactorLabel(factor, t)}
+                                    <li key={factor} className="grid gap-0.5 text-sm">
+                                        <span className="font-medium">{matchFactorLabel(factor, t)}</span>
+                                        <span className="text-text-secondary">{matchFactorDescription(factor, t)}</span>
                                     </li>
                                 ))}
                             </ul>

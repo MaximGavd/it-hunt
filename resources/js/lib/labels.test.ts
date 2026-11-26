@@ -9,6 +9,7 @@ import {
     categoryForScore,
     factorColor,
     matchCategoryLabel,
+    matchFactorDescription,
     matchFactorLabel,
     messageTypeLabel,
     stageLabel,
@@ -74,6 +75,24 @@ describe('signed-in enum labels (spec 005, FR-441)', () => {
         expect(stageLabel('not_a_stage', t)).toBe('Not a stage');
         expect(matchFactorLabel('experience_fit', t)).toBe('Experience fit');
         expect(stageLabel(null, t)).toBe('');
+    });
+});
+
+describe('matchFactorDescription', () => {
+    const echo = (key: string) => key;
+    const factors = ['skills', 'stack', 'languages', 'seniority'];
+
+    it('gives each of the four match factors its own one-line description', () => {
+        const texts = factors.map((factor) => matchFactorDescription(factor, echo));
+        for (const text of texts) {
+            expect(text.length).toBeGreaterThan(10);
+            expect(text.endsWith('.')).toBe(true);
+        }
+        expect(new Set(texts).size).toBe(4);
+    });
+
+    it('returns an empty string for an unknown factor', () => {
+        expect(matchFactorDescription('unknown', echo)).toBe('');
     });
 });
 
