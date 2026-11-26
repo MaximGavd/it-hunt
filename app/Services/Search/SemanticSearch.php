@@ -18,11 +18,28 @@ class SemanticSearch
 {
     private const MAX_CANDIDATES = 500; // bound in-PHP relevance scoring
 
+    public const SORT_RELEVANCE = 'relevance';
+
+    public const SORT_NEWEST = 'newest';
+
+    public const SORT_SALARY = 'salary';
+
+    /** Spec 011: accepted `sort` values; anything else means relevance. */
+    public const SORTS = [self::SORT_RELEVANCE, self::SORT_NEWEST, self::SORT_SALARY];
+
+    public static function normalizeSort(mixed $sort): string
+    {
+        return is_string($sort) && in_array($sort, self::SORTS, true) ? $sort : self::SORT_RELEVANCE;
+    }
+
     /**
+     * @param  string  $sort  relevance (default), newest or salary; unknown values mean relevance
      * @return array{results: Collection<int, array<string, mixed>>, total: int, page: int, per_page: int, ai: bool, suggestions: list<string>}
      */
-    public function search(?string $query, array $filters = [], int $page = 1, int $perPage = 20): array
+    public function search(?string $query, array $filters = [], int $page = 1, int $perPage = 20, string $sort = self::SORT_RELEVANCE): array
     {
+        $sort = self::normalizeSort($sort);
+
         // TODO(001-US1/AI): when config('ai.enabled') and pgvector are available,
         // embed the query and rank by cosine similarity instead.
         $builder = Vacancy::query()
@@ -49,14 +66,20 @@ class SemanticSearch
 
         $matches = $builder->latest('published_at')->limit(self::MAX_CANDIDATES)->get();
 
-        if ($terms !== []) {
-            $matches = $matches
-                ->map(fn (Vacancy $v) => ['vacancy' => $v, 'relevance' => $this->relevance($v, $terms)])
-                ->sortByDesc('relevance')
-                ->values();
-        } else {
-            $matches = $matches->map(fn (Vacancy $v) => ['vacancy' => $v, 'relevance' => null])->values();
-        }
+        // `$matches` arrives newest first, and the sorts below are stable, so that order is the tie-break.
+        $matches = $matches
+            ->map(fn (Vacancy $v) => ['vacancy' => $v, 'relevance' => $terms !== [] ? $this->relevance($v, $terms) : null])
+            ->values();
+
+        $matches = match ($sort) {
+            self::SORT_NEWEST => $matches,
+            // Highest listed pay first (top of the range, else its bottom); unlisted pay last.
+            // Ranges are compared as stored, without converting currencies.
+            self::SORT_SALARY => $matches
+                ->sortByDesc(fn (array $row) => (float) ($row['vacancy']->salary_max ?? $row['vacancy']->salary_min ?? -1))
+                ->values(),
+            default => $terms !== [] ? $matches->sortByDesc('relevance')->values() : $matches,
+        };
 
         $total = $matches->count();
         $pageItems = $matches->forPage($page, $perPage)->values()

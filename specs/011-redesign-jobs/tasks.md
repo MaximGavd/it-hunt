@@ -2,7 +2,7 @@
 
 ## Phase 1: Backend sort
 **Goal**: the sort control has something to call.
-- [ ] T001 [tier: single] Add `sort=relevance|newest|salary` to `SemanticSearch` and `SearchController`; unknown values mean relevance; add a feature test for each value.
+- [X] T001 [tier: single] Add `sort=relevance|newest|salary` to `SemanticSearch` and `SearchController`; unknown values mean relevance; add a feature test for each value.
 
 ## Phase 2: Search and filters
 **Goal**: the top of the page.

@@ -75,6 +75,110 @@ class SearchTest extends TestCase
         );
     }
 
+    /** @return list<string> titles in result order */
+    private function sortedTitles(string $url): array
+    {
+        $response = $this->get($url)->assertOk();
+
+        return collect($response->inertiaPage()['props']['results'])->pluck('title')->all();
+    }
+
+    private function makeSortScenario(): void
+    {
+        $company = $this->makeCompany();
+        // "Strong" matches the term in title+skills+stack; "Weak" only in the description.
+        $this->makeVacancy($company, [
+            'title' => 'Weak React Match',
+            'required_skills' => ['Go'],
+            'technologies' => ['Go'],
+            'description' => 'Some React exposure.',
+            'published_at' => now()->subDays(1),
+            'salary_min' => 1000,
+            'salary_max' => 2000,
+        ]);
+        $this->makeVacancy($company, [
+            'title' => 'Strong React Match',
+            'required_skills' => ['React'],
+            'technologies' => ['React'],
+            'published_at' => now()->subDays(10),
+            'salary_min' => 3000,
+            'salary_max' => 4000,
+        ]);
+        $this->makeVacancy($company, [
+            'title' => 'Mid React Match',
+            'required_skills' => ['Go'],
+            'technologies' => ['React'],
+            'description' => 'Server work.',
+            'published_at' => now()->subDays(5),
+            'salary_min' => null,
+            'salary_max' => null,
+        ]);
+    }
+
+    public function test_sort_relevance_ranks_by_relevance(): void
+    {
+        $this->makeSortScenario();
+
+        $this->assertSame(
+            ['Strong React Match', 'Mid React Match', 'Weak React Match'],
+            $this->sortedTitles('/jobs?q=React&sort=relevance'),
+        );
+    }
+
+    public function test_sort_newest_orders_by_published_date(): void
+    {
+        $this->makeSortScenario();
+
+        $this->assertSame(
+            ['Weak React Match', 'Mid React Match', 'Strong React Match'],
+            $this->sortedTitles('/jobs?q=React&sort=newest'),
+        );
+    }
+
+    public function test_sort_salary_orders_highest_first_with_unlisted_last(): void
+    {
+        $this->makeSortScenario();
+
+        $this->assertSame(
+            ['Strong React Match', 'Weak React Match', 'Mid React Match'],
+            $this->sortedTitles('/jobs?q=React&sort=salary'),
+        );
+    }
+
+    public function test_unknown_or_missing_sort_means_relevance(): void
+    {
+        $this->makeSortScenario();
+        $relevance = $this->sortedTitles('/jobs?q=React&sort=relevance');
+
+        $this->assertSame($relevance, $this->sortedTitles('/jobs?q=React&sort=bogus'));
+        $this->assertSame($relevance, $this->sortedTitles('/jobs?q=React'));
+        $this->assertSame($relevance, $this->sortedTitles('/jobs?q=React&sort[]=newest'));
+    }
+
+    public function test_sort_applies_without_a_query(): void
+    {
+        $this->makeSortScenario();
+
+        $this->assertSame(
+            ['Strong React Match', 'Weak React Match', 'Mid React Match'],
+            $this->sortedTitles('/jobs?sort=salary'),
+        );
+        $this->assertSame(
+            ['Weak React Match', 'Mid React Match', 'Strong React Match'],
+            $this->sortedTitles('/jobs?sort=newest'),
+        );
+    }
+
+    public function test_applied_filters_echo_the_sort(): void
+    {
+        $this->makeSortScenario();
+
+        $this->get('/jobs?sort=newest')->assertInertia(fn (Assert $page) => $page
+            ->where('applied_filters.sort', 'newest'));
+        $this->get('/jobs?sort=bogus')->assertInertia(fn (Assert $page) => $page
+            ->where('applied_filters.sort', 'relevance'));
+    }
+
     public function test_no_results_returns_suggestions_not_dead_end(): void
     {
         $company = $this->makeCompany();

@@ -55,7 +55,9 @@ class SearchController extends Controller
         $page = max(1, (int) $request->input('page', 1));
         $perPage = min(50, max(5, (int) $request->input('per_page', 20)));
 
-        $result = $search->search($query, array_filter($filters, fn ($v) => $v !== null && $v !== '' && $v !== []), $page, $perPage);
+        $sort = SemanticSearch::normalizeSort($request->input('sort'));
+
+        $result = $search->search($query, array_filter($filters, fn ($v) => $v !== null && $v !== '' && $v !== []), $page, $perPage, $sort);
 
         $locale = app()->getLocale();
         $fields = $result['results']
@@ -79,7 +81,7 @@ class SearchController extends Controller
                 'ai' => $result['ai'],
             ],
             'suggestions' => $result['suggestions'],
-            'applied_filters' => array_merge(['q' => $query], $filters),
+            'applied_filters' => array_merge(['q' => $query], $filters, ['sort' => $sort]),
         ]);
     }
 
