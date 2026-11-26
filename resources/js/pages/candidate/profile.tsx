@@ -1,17 +1,18 @@
-import HeadingSmall from '@/components/heading-small';
+import ChipInput from '@/components/chip-input';
 import InputError from '@/components/input-error';
 import NumberInput from '@/components/number-input';
+import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
-import { vacancyTagLabel } from '@/lib/labels';
+import { matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
-import { Head, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { FormEventHandler, type ReactNode } from 'react';
 
 interface ProfileData {
     headline: string | null;
@@ -29,23 +30,50 @@ interface ProfileData {
     work_type: string | null;
 }
 
-const toCsv = (arr: string[] | undefined) => (arr ?? []).join(', ');
-const fromCsv = (value: string) =>
-    value
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
+const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
+const MATCH_FACTORS = ['skills', 'stack', 'languages', 'seniority'] as const;
+
+const textareaClass =
+    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 ease-in-out outline-none focus-visible:ring-[3px] aria-invalid:border-destructive';
+
+/** First message for `field` or any of its array items (`skills.0`). */
+function fieldError(errors: Partial<Record<string, string>>, field: string): string | undefined {
+    const key = Object.keys(errors).find((name) => name === field || name.startsWith(`${field}.`));
+    return key ? errors[key] : undefined;
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+    return (
+        <section aria-labelledby={id} className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
+            <h2 id={id} className="font-display text-lg font-semibold">
+                {title}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+function Field({ htmlFor, label, error, children }: { htmlFor: string; label: string; error?: string; children: ReactNode }) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={htmlFor}>{label}</Label>
+            {children}
+            <InputError message={error} />
+        </div>
+    );
+}
 
 export default function CandidateProfile({ profile }: { profile: ProfileData | null }) {
     const { t } = useT();
+    const currency = (usePage<{ settings?: { currency?: string } }>().props.settings?.currency ?? 'EUR').toUpperCase();
     const { data, setData, put, processing, errors, recentlySuccessful, transform, clearErrors } = useForm({
         headline: profile?.headline ?? '',
         bio: profile?.bio ?? '',
         seniority: profile?.seniority ?? '',
         years_experience: profile?.years_experience ?? ('' as number | ''),
-        skills_csv: toCsv(profile?.skills),
-        technologies_csv: toCsv(profile?.technologies),
-        languages_csv: toCsv(profile?.languages),
+        skills: profile?.skills ?? ([] as string[]),
+        technologies: profile?.technologies ?? ([] as string[]),
+        languages: profile?.languages ?? ([] as string[]),
         github_url: profile?.github_url ?? '',
         linkedin_url: profile?.linkedin_url ?? '',
         portfolio_url: profile?.portfolio_url ?? '',
@@ -57,18 +85,19 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
     useResetErrorsOnLocaleChange({ clearErrors });
 
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('My profile'), href: '/profile' }];
+    const errorFor = (field: string) => fieldError(errors, field);
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        // Transform CSV fields to arrays; empty strings to null.
+        // Same payload as before the redesign: arrays for the chip fields, empty values as null.
         transform((formData) => ({
             headline: formData.headline || null,
             bio: formData.bio || null,
             seniority: formData.seniority || null,
             years_experience: formData.years_experience === '' ? null : Number(formData.years_experience),
-            skills: fromCsv(formData.skills_csv),
-            technologies: fromCsv(formData.technologies_csv),
-            languages: fromCsv(formData.languages_csv),
+            skills: formData.skills,
+            technologies: formData.technologies,
+            languages: formData.languages,
             github_url: formData.github_url || null,
             linkedin_url: formData.linkedin_url || null,
             portfolio_url: formData.portfolio_url || null,
@@ -80,173 +109,198 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
         put('/profile', { preserveScroll: true });
     };
 
-    const textareaClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
-
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('My profile')} />
-            <div className="max-w-2xl space-y-6 px-4 py-6">
-                <HeadingSmall
-                    title={t('Candidate profile')}
-                    description={t('Your skills and preferences power job matching and your personalized feed')}
-                />
+            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
+                <header className="space-y-1">
+                    <h1 className="font-display text-2xl font-semibold">{t('My profile')}</h1>
+                    <p className="text-text-secondary text-sm">{t('Your skills and preferences power job matching and your personalized feed')}</p>
+                </header>
 
-                <form onSubmit={submit} className="grid gap-4">
-                    <div className="grid gap-2">
-                        <Label htmlFor="headline">{t('Headline')}</Label>
-                        <Input
-                            id="headline"
-                            value={data.headline}
-                            onChange={(e) => setData('headline', e.target.value)}
-                            placeholder={t('e.g. Frontend Developer (React/TypeScript)')}
-                        />
-                        <InputError message={errors.headline} />
-                    </div>
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                    <form onSubmit={submit} className="grid gap-6" aria-busy={processing}>
+                        <Section id="profile-about" title={t('About you')}>
+                            <Field htmlFor="headline" label={t('Headline')} error={errorFor('headline')}>
+                                <Input
+                                    id="headline"
+                                    value={data.headline}
+                                    onChange={(e) => setData('headline', e.target.value)}
+                                    placeholder={t('e.g. Frontend Developer (React/TypeScript)')}
+                                    aria-invalid={errorFor('headline') ? true : undefined}
+                                />
+                            </Field>
+                            <Field htmlFor="bio" label={t('About')} error={errorFor('bio')}>
+                                <textarea
+                                    id="bio"
+                                    rows={4}
+                                    className={textareaClass}
+                                    value={data.bio}
+                                    onChange={(e) => setData('bio', e.target.value)}
+                                    aria-invalid={errorFor('bio') ? true : undefined}
+                                />
+                            </Field>
+                        </Section>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="bio">{t('About')}</Label>
-                        <textarea id="bio" rows={4} className={textareaClass} value={data.bio} onChange={(e) => setData('bio', e.target.value)} />
-                        <InputError message={errors.bio} />
-                    </div>
+                        <Section id="profile-experience" title={t('Preferences')}>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Field htmlFor="seniority" label={t('Seniority')} error={errorFor('seniority')}>
+                                    <SimpleSelect
+                                        id="seniority"
+                                        className="w-full"
+                                        value={data.seniority}
+                                        onChange={(v) => setData('seniority', v)}
+                                        placeholder="—"
+                                        options={[
+                                            { value: '', label: '—' },
+                                            { value: 'junior', label: vacancyTagLabel('junior', t) },
+                                            { value: 'mid', label: vacancyTagLabel('mid', t) },
+                                            { value: 'senior', label: vacancyTagLabel('senior', t) },
+                                            { value: 'lead', label: vacancyTagLabel('lead', t) },
+                                        ]}
+                                    />
+                                </Field>
+                                <Field htmlFor="years" label={t('Years of experience')} error={errorFor('years_experience')}>
+                                    <NumberInput
+                                        id="years"
+                                        min={0}
+                                        max={60}
+                                        value={data.years_experience}
+                                        onChange={(v) => setData('years_experience', v)}
+                                    />
+                                </Field>
+                            </div>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="grid gap-2">
-                            <Label htmlFor="seniority">{t('Seniority')}</Label>
-                            <SimpleSelect
-                                id="seniority"
-                                className="w-full"
-                                value={data.seniority}
-                                onChange={(v) => setData('seniority', v)}
-                                placeholder="—"
-                                options={[
-                                    { value: '', label: '—' },
-                                    { value: 'junior', label: vacancyTagLabel('junior', t) },
-                                    { value: 'mid', label: vacancyTagLabel('mid', t) },
-                                    { value: 'senior', label: vacancyTagLabel('senior', t) },
-                                    { value: 'lead', label: vacancyTagLabel('lead', t) },
-                                ]}
-                            />
-                            <InputError message={errors.seniority} />
+                            <div className="grid gap-2">
+                                <span id="work-type-label" className="text-sm leading-none font-medium">
+                                    {t('Work type')}
+                                </span>
+                                <SegmentedControl
+                                    aria-labelledby="work-type-label"
+                                    value={data.work_type}
+                                    onChange={(v) => setData('work_type', v)}
+                                    options={WORK_TYPES.map((value) => ({ value, label: vacancyTagLabel(value, t) }))}
+                                />
+                                <InputError message={errorFor('work_type')} />
+                            </div>
+
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Field htmlFor="salary_min" label={t('Salary from')} error={errorFor('salary_min')}>
+                                    <NumberInput
+                                        id="salary_min"
+                                        min={0}
+                                        step={100}
+                                        prefix={currency}
+                                        value={data.salary_min}
+                                        onChange={(v) => setData('salary_min', v)}
+                                    />
+                                    <p className="text-text-secondary text-xs">/ {t('per month')}</p>
+                                </Field>
+                                <Field htmlFor="salary_max" label={t('Salary to')} error={errorFor('salary_max')}>
+                                    <NumberInput
+                                        id="salary_max"
+                                        min={0}
+                                        step={100}
+                                        prefix={currency}
+                                        value={data.salary_max}
+                                        onChange={(v) => setData('salary_max', v)}
+                                    />
+                                    <p className="text-text-secondary text-xs">/ {t('per month')}</p>
+                                </Field>
+                            </div>
+                        </Section>
+
+                        <Section id="profile-skills" title={t('Skills')}>
+                            <Field htmlFor="skills" label={t('Skills')} error={errorFor('skills')}>
+                                <ChipInput
+                                    id="skills"
+                                    value={data.skills}
+                                    onChange={(v) => setData('skills', v)}
+                                    placeholder="React, TypeScript, CSS"
+                                />
+                            </Field>
+                            <Field htmlFor="technologies" label={t('Stack')} error={errorFor('technologies')}>
+                                <ChipInput
+                                    id="technologies"
+                                    value={data.technologies}
+                                    onChange={(v) => setData('technologies', v)}
+                                    placeholder="Next.js, Vite, Docker"
+                                />
+                            </Field>
+                            <Field htmlFor="languages" label={t('Languages')} error={errorFor('languages')}>
+                                <ChipInput
+                                    id="languages"
+                                    value={data.languages}
+                                    onChange={(v) => setData('languages', v)}
+                                    placeholder={t('Romanian, English')}
+                                />
+                            </Field>
+                        </Section>
+
+                        <Section id="profile-portfolio" title={t('Portfolio')}>
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <Field htmlFor="github" label="GitHub" error={errorFor('github_url')}>
+                                    <Input
+                                        id="github"
+                                        value={data.github_url}
+                                        onChange={(e) => setData('github_url', e.target.value)}
+                                        placeholder="https://github.com/…"
+                                        aria-invalid={errorFor('github_url') ? true : undefined}
+                                    />
+                                </Field>
+                                <Field htmlFor="linkedin" label="LinkedIn" error={errorFor('linkedin_url')}>
+                                    <Input
+                                        id="linkedin"
+                                        value={data.linkedin_url}
+                                        onChange={(e) => setData('linkedin_url', e.target.value)}
+                                        placeholder="https://linkedin.com/in/…"
+                                        aria-invalid={errorFor('linkedin_url') ? true : undefined}
+                                    />
+                                </Field>
+                                <Field htmlFor="portfolio" label={t('Portfolio')} error={errorFor('portfolio_url')}>
+                                    <Input
+                                        id="portfolio"
+                                        value={data.portfolio_url}
+                                        onChange={(e) => setData('portfolio_url', e.target.value)}
+                                        placeholder="https://…"
+                                        aria-invalid={errorFor('portfolio_url') ? true : undefined}
+                                    />
+                                </Field>
+                            </div>
+                        </Section>
+
+                        <div className="flex items-center gap-4">
+                            <Button type="submit" variant="cta" disabled={processing}>
+                                {t('Save profile')}
+                            </Button>
+                            <div role="status" aria-live="polite">
+                                <Transition
+                                    show={recentlySuccessful}
+                                    enter="transition ease-in-out"
+                                    enterFrom="opacity-0"
+                                    leave="transition ease-in-out"
+                                    leaveTo="opacity-0"
+                                >
+                                    <p className="text-text-secondary text-sm">{t('Saved')}</p>
+                                </Transition>
+                            </div>
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="years">{t('Years of experience')}</Label>
-                            <NumberInput id="years" min={0} max={60} value={data.years_experience} onChange={(v) => setData('years_experience', v)} />
-                            <InputError message={errors.years_experience} />
-                        </div>
-                    </div>
+                    </form>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="skills">{t('Skills (comma-separated)')}</Label>
-                        <Input
-                            id="skills"
-                            value={data.skills_csv}
-                            onChange={(e) => setData('skills_csv', e.target.value)}
-                            placeholder="React, TypeScript, CSS"
-                        />
-                        <InputError message={errors.skills_csv} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="technologies">{t('Technologies (comma-separated)')}</Label>
-                        <Input
-                            id="technologies"
-                            value={data.technologies_csv}
-                            onChange={(e) => setData('technologies_csv', e.target.value)}
-                            placeholder="Next.js, Vite, Docker"
-                        />
-                        <InputError message={errors.technologies_csv} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="languages">{t('Languages (comma-separated)')}</Label>
-                        <Input
-                            id="languages"
-                            value={data.languages_csv}
-                            onChange={(e) => setData('languages_csv', e.target.value)}
-                            placeholder={t('Romanian, English')}
-                        />
-                        <InputError message={errors.languages_csv} />
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="grid gap-2">
-                            <Label htmlFor="github">GitHub</Label>
-                            <Input
-                                id="github"
-                                value={data.github_url}
-                                onChange={(e) => setData('github_url', e.target.value)}
-                                placeholder="https://github.com/…"
-                            />
-                            <InputError message={errors.github_url} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="linkedin">LinkedIn</Label>
-                            <Input
-                                id="linkedin"
-                                value={data.linkedin_url}
-                                onChange={(e) => setData('linkedin_url', e.target.value)}
-                                placeholder="https://linkedin.com/in/…"
-                            />
-                            <InputError message={errors.linkedin_url} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="portfolio">{t('Portfolio')}</Label>
-                            <Input
-                                id="portfolio"
-                                value={data.portfolio_url}
-                                onChange={(e) => setData('portfolio_url', e.target.value)}
-                                placeholder="https://…"
-                            />
-                            <InputError message={errors.portfolio_url} />
-                        </div>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="grid gap-2">
-                            <Label htmlFor="salary_min">{t('Salary from')}</Label>
-                            <NumberInput id="salary_min" min={0} step={100} value={data.salary_min} onChange={(v) => setData('salary_min', v)} />
-                            <InputError message={errors.salary_min} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="salary_max">{t('Salary to')}</Label>
-                            <NumberInput id="salary_max" min={0} step={100} value={data.salary_max} onChange={(v) => setData('salary_max', v)} />
-                            <InputError message={errors.salary_max} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="work_type">{t('Work type')}</Label>
-                            <SimpleSelect
-                                id="work_type"
-                                className="w-full"
-                                value={data.work_type}
-                                onChange={(v) => setData('work_type', v)}
-                                placeholder="—"
-                                options={[
-                                    { value: '', label: '—' },
-                                    { value: 'remote', label: vacancyTagLabel('remote', t) },
-                                    { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
-                                    { value: 'office', label: vacancyTagLabel('office', t) },
-                                ]}
-                            />
-                            <InputError message={errors.work_type} />
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <Button type="submit" variant="cta" disabled={processing}>
-                            {t('Save profile')}
-                        </Button>
-                        <Transition
-                            show={recentlySuccessful}
-                            enter="transition ease-in-out"
-                            enterFrom="opacity-0"
-                            leave="transition ease-in-out"
-                            leaveTo="opacity-0"
-                        >
-                            <p className="text-sm text-neutral-600">{t('Saved')}</p>
-                        </Transition>
-                    </div>
-                </form>
+                    <aside aria-labelledby="match-scored-heading" className="bg-card text-card-foreground rounded-xl border p-5 lg:sticky lg:top-24">
+                        <h2 id="match-scored-heading" className="font-display text-lg font-semibold">
+                            {t('How matching works')}
+                        </h2>
+                        <ul className="mt-4 grid gap-2">
+                            {MATCH_FACTORS.map((factor) => (
+                                <li key={factor} className="flex items-center gap-2 text-sm">
+                                    <span aria-hidden className="bg-primary size-1.5 rounded-full" />
+                                    {matchFactorLabel(factor, t)}
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
+                </div>
             </div>
         </AppLayout>
     );

@@ -14,15 +14,25 @@ interface NumberInputProps {
     max?: number;
     step?: number;
     placeholder?: string;
+    /** Short fixed text inside the field's left edge, e.g. the currency code. */
+    prefix?: string;
 }
 
-export default function NumberInput({ id, value, onChange, min, max, step = 1, placeholder }: NumberInputProps) {
+export default function NumberInput({ id, value, onChange, min, max, step = 1, placeholder, prefix }: NumberInputProps) {
     const { t } = useT();
     const clamp = (n: number) => Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min ?? 0, n));
     const bump = (delta: number) => onChange(clamp((value === '' ? (min ?? 0) : Number(value)) + delta));
 
     return (
         <div className="relative">
+            {prefix ? (
+                <span
+                    className="text-text-secondary pointer-events-none absolute top-0 left-3 flex h-full items-center text-sm"
+                    data-slot="number-input-prefix"
+                >
+                    {prefix}
+                </span>
+            ) : null}
             <Input
                 id={id}
                 type="number"
@@ -33,7 +43,7 @@ export default function NumberInput({ id, value, onChange, min, max, step = 1, p
                 value={value}
                 placeholder={placeholder}
                 onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-                className="pr-8"
+                className={prefix ? 'pr-8 pl-12' : 'pr-8'}
             />
             <div className="absolute top-0 right-1 flex h-full flex-col justify-center">
                 <button
