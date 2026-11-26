@@ -65,3 +65,71 @@ export function headerTags(
 
     return tags;
 }
+
+/** The part of the `match` prop the factor notes read. */
+export interface FactorMatch extends SkillMatch {
+    factors?: Record<string, number> | null;
+}
+
+/**
+ * One short note per match factor, built from the vacancy and `match.matched` and
+ * `match.missing` (spec 012 T003). Skills, stack and languages name what is not on the
+ * profile, or say all of it is. A list the vacancy leaves empty, or one the matcher did not
+ * classify, gets no note. Seniority names the level the role asks for.
+ */
+export function factorNotes(
+    vacancy: { required_skills?: string[] | null; technologies?: string[] | null; languages?: string[] | null; seniority?: string | null },
+    match: FactorMatch | null | undefined,
+    t: TranslateFn,
+): Record<string, string> {
+    const notes: Record<string, string> = {};
+    const factors = match?.factors;
+    if (!match || !factors) return notes;
+
+    const have = new Set((match.matched ?? []).map(key));
+    const lack = new Set((match.missing ?? []).map(key));
+
+    const listNote = (factor: string, items: string[] | null | undefined) => {
+        if (!(factor in factors)) return;
+        const seen = new Set<string>();
+        const unique = (items ?? []).filter((raw) => {
+            const id = key(raw);
+            if (id === '' || seen.has(id)) return false;
+            seen.add(id);
+            return true;
+        });
+        const lacking = unique.filter((raw) => lack.has(key(raw)) && !have.has(key(raw)));
+        if (lacking.length > 0) {
+            notes[factor] = t('Not on your profile: :items', { items: lacking.map(formatTag).join(', ') });
+        } else if (unique.some((raw) => have.has(key(raw)))) {
+            notes[factor] = t('All on your profile');
+        }
+    };
+
+    listNote('skills', vacancy.required_skills);
+    listNote('stack', vacancy.technologies);
+    listNote('languages', vacancy.languages);
+
+    if ('seniority' in factors && vacancy.seniority) {
+        notes.seniority = t('The role asks for the :level level', { level: vacancyTagLabel(vacancy.seniority, t) });
+    }
+
+    return notes;
+}
+
+export type ApplyPanelState = 'closed' | 'applied' | 'employer' | 'guest' | 'candidate' | 'none';
+
+/** Which side-column state the vacancy page shows: one of the five, closed first (spec 012 T003 to T005). */
+export function applyPanelState(input: {
+    status: string;
+    alreadyApplied: boolean;
+    canApply: boolean;
+    isCandidate: boolean;
+    isGuest: boolean;
+}): ApplyPanelState {
+    if (input.status === 'closed') return 'closed';
+    if (input.alreadyApplied) return 'applied';
+    if (!input.canApply) return 'none';
+    if (!input.isCandidate) return 'employer';
+    return input.isGuest ? 'guest' : 'candidate';
+}

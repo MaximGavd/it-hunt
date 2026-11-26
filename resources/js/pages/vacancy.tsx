@@ -1,5 +1,9 @@
 import { AppFooter } from '@/components/app-footer';
+import FactorBars from '@/components/factor-bars';
+import FileDrop from '@/components/file-drop';
 import InputError from '@/components/input-error';
+import MatchBadge from '@/components/match-badge';
+import MatchRing from '@/components/match-ring';
 import { TranslatedText } from '@/components/translated-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,11 +15,18 @@ import { type TranslatedField } from '@/lib/content-translation';
 import { useFormat, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { companyInitials } from '@/lib/search-filters';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
-import { headerTags, skillMarks, type SkillMatch } from '@/lib/vacancy-detail';
+import { applyPanelState, factorNotes, headerTags, skillMarks, type FactorMatch } from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { BadgeCheck, Check, LoaderCircle, Minus } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { BadgeCheck, Check, CircleCheck, LoaderCircle, Minus } from 'lucide-react';
 import { FormEventHandler } from 'react';
+
+interface VacancyMatch extends FactorMatch {
+    score: number;
+    category: string;
+    reason: string;
+    is_ai: boolean;
+}
 
 interface VacancyProps {
     vacancy: {
@@ -41,7 +52,7 @@ interface VacancyProps {
     /** Cached machine translations that came with the page; `null` = none yet (spec 005). */
     translated: { title: TranslatedField | null; description: TranslatedField | null };
     /** The signed-in candidate's match (spec 009); `null` for a guest, an employer and a candidate without a profile. */
-    match?: SkillMatch | null;
+    match?: VacancyMatch | null;
     alreadyApplied: boolean;
     canApply: boolean;
     isCandidate: boolean;
@@ -55,6 +66,8 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
     const tags = headerTags(vacancy, t);
     const primaryTagCount = [vacancy.seniority, vacancy.work_type, vacancy.employment_type].filter(Boolean).length;
     const skills = skillMarks(vacancy.required_skills, match);
+    const panel = applyPanelState({ status: vacancy.status, alreadyApplied, canApply, isCandidate, isGuest });
+    const notes = factorNotes(vacancy, match, t);
     const posted = vacancy.published_at ? format.date(vacancy.published_at, { day: 'numeric', month: 'short' }) : '';
 
     const { data, setData, post, processing, errors, clearErrors } = useForm<{
@@ -218,69 +231,93 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
                         )}
                     </div>
 
-                    <div className="grid gap-6 lg:sticky lg:top-24">
-                        {/* ── Apply section ─────────────────────────────────────────────── */}
-                        <section className="rounded-xl border p-6" aria-label={t('Apply')}>
-                            {flash?.success && (
-                                <p className="mb-4 rounded-md bg-green-50 p-3 text-sm font-medium text-green-700 dark:bg-green-950 dark:text-green-300">
-                                    {flash.success}
-                                </p>
-                            )}
+                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={t('Apply')}>
+                        {flash?.success && (
+                            <p
+                                role="status"
+                                className="bg-success/10 text-success rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] p-4 text-sm font-medium"
+                            >
+                                {flash.success}
+                            </p>
+                        )}
 
-                            {vacancy.status === 'closed' && (
+                        {/* ── Match panel (signed-in candidate) ─────────────────── */}
+                        {panel === 'candidate' && match && (
+                            <section className="bg-card grid gap-4 rounded-xl border p-6" aria-labelledby="vacancy-match-title">
+                                <h2 id="vacancy-match-title" className="font-display text-lg font-semibold">
+                                    {t('Your match')}
+                                </h2>
+                                <div className="flex items-center gap-4">
+                                    <MatchRing score={match.score} category={match.category} aiScored={match.is_ai} size={72} />
+                                    <div className="flex min-w-0 flex-col items-start gap-1.5">
+                                        <MatchBadge category={match.category} />
+                                        {match.reason ? <p className="text-muted-foreground text-sm">{t(match.reason)}</p> : null}
+                                    </div>
+                                </div>
+                                <FactorBars factors={match.factors ?? {}} notes={notes} />
+                            </section>
+                        )}
+
+                        {/* ── Apply card ────────────────────────────────────────── */}
+                        <section className="bg-card rounded-xl border p-6" aria-label={t('Apply now')}>
+                            {panel === 'closed' && (
                                 <p className="text-muted-foreground">{t('This position is closed and no longer accepts applications.')}</p>
                             )}
 
-                            {alreadyApplied && vacancy.status !== 'closed' && (
-                                <p className="font-medium">{t('You have already applied to this vacancy.')} 🎉</p>
+                            {panel === 'applied' && (
+                                <p className="flex items-center gap-2 font-medium">
+                                    <CircleCheck className="text-success size-5 shrink-0" aria-hidden />
+                                    {t('You have already applied to this vacancy.')}
+                                </p>
                             )}
 
-                            {canApply && !isCandidate && <p className="text-muted-foreground">{t('Employer accounts cannot apply to vacancies.')}</p>}
+                            {panel === 'employer' && <p className="text-muted-foreground">{t('Employer accounts cannot apply to vacancies.')}</p>}
 
-                            {canApply && isCandidate && (
+                            {(panel === 'candidate' || panel === 'guest') && (
                                 <form onSubmit={submit} className="grid gap-4">
-                                    <h2 className="text-lg font-semibold">{isGuest ? t('Apply as a guest') : t('Apply now')}</h2>
+                                    <h2 className="font-display text-lg font-semibold">{isGuest ? t('Apply as a guest') : t('Apply now')}</h2>
 
-                                    {isGuest && (
+                                    {isGuest ? (
                                         <>
                                             <p className="text-muted-foreground text-sm">{t('No account needed — just your email and resume.')}</p>
-                                            <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
-                                                <div className="grid gap-2">
-                                                    <Label htmlFor="guest_name">{t('Your name')}</Label>
-                                                    <Input
-                                                        id="guest_name"
-                                                        required
-                                                        value={data.guest_name}
-                                                        onChange={(e) => setData('guest_name', e.target.value)}
-                                                        placeholder={t('Full name')}
-                                                    />
-                                                    <InputError message={errors.guest_name} />
-                                                </div>
-                                                <div className="grid gap-2">
-                                                    <Label htmlFor="guest_email">{t('Email')}</Label>
-                                                    <Input
-                                                        id="guest_email"
-                                                        type="email"
-                                                        required
-                                                        value={data.guest_email}
-                                                        onChange={(e) => setData('guest_email', e.target.value)}
-                                                        placeholder="you@example.com"
-                                                    />
-                                                    <InputError message={errors.guest_email} />
-                                                </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="guest_name">{t('Your name')}</Label>
+                                                <Input
+                                                    id="guest_name"
+                                                    required
+                                                    value={data.guest_name}
+                                                    onChange={(e) => setData('guest_name', e.target.value)}
+                                                    placeholder={t('Full name')}
+                                                />
+                                                <InputError message={errors.guest_name} />
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="guest_email">{t('Email')}</Label>
+                                                <Input
+                                                    id="guest_email"
+                                                    type="email"
+                                                    required
+                                                    value={data.guest_email}
+                                                    onChange={(e) => setData('guest_email', e.target.value)}
+                                                    placeholder="you@example.com"
+                                                />
+                                                <InputError message={errors.guest_email} />
                                             </div>
                                             <div className="grid gap-2">
                                                 <Label htmlFor="resume">{t('Resume (PDF, DOC, DOCX or TXT)')}</Label>
-                                                <Input
+                                                <FileDrop
                                                     id="resume"
-                                                    type="file"
-                                                    required
+                                                    file={data.resume}
+                                                    onChange={(file) => setData('resume', file)}
                                                     accept=".pdf,.doc,.docx,.txt"
-                                                    onChange={(e) => setData('resume', e.target.files?.[0] ?? null)}
+                                                    required
+                                                    invalid={!!errors.resume}
                                                 />
                                                 <InputError message={errors.resume} />
                                             </div>
                                         </>
+                                    ) : (
+                                        <p className="text-muted-foreground text-sm">{t('Your profile and resume go with your application.')}</p>
                                     )}
 
                                     <div className="grid gap-2">
@@ -290,7 +327,7 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
                                             value={data.cover_note}
                                             onChange={(e) => setData('cover_note', e.target.value)}
                                             rows={3}
-                                            className="border-input bg-background focus-visible:ring-ring/50 rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                                            className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 resize-none rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
                                             placeholder={t('A short note to the employer…')}
                                         />
                                         <InputError message={errors.cover_note} />
@@ -298,23 +335,36 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
 
                                     <InputError message={(errors as Record<string, string>).apply} />
 
-                                    <div>
-                                        {/* Longer ro/ru labels wrap inside the card instead of widening the form (FR-401). */}
-                                        <Button
-                                            type="submit"
-                                            variant="cta"
-                                            size="lg"
-                                            disabled={processing}
-                                            className="h-auto min-h-10 py-2 whitespace-normal"
-                                        >
-                                            {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-                                            {isGuest ? t('Apply — no account needed') : t('Apply now')}
-                                        </Button>
-                                    </div>
+                                    {/* Longer ro/ru labels wrap inside the card instead of widening the form (FR-401). */}
+                                    <Button
+                                        type="submit"
+                                        variant="cta"
+                                        size="lg"
+                                        disabled={processing}
+                                        className="h-auto min-h-10 w-full py-2 whitespace-normal"
+                                    >
+                                        {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
+                                        {isGuest ? t('Apply — no account needed') : t('Apply now')}
+                                    </Button>
                                 </form>
                             )}
                         </section>
-                    </div>
+
+                        {/* ── "How well do you match?" (guest) ──────────────────── */}
+                        {panel === 'guest' && (
+                            <section className="bg-card grid gap-3 rounded-xl border p-6" aria-labelledby="vacancy-match-prompt-title">
+                                <h2 id="vacancy-match-prompt-title" className="font-display text-lg font-semibold">
+                                    {t('How well do you match?')}
+                                </h2>
+                                <p className="text-muted-foreground text-sm">{t('Create a free profile to see your match score.')}</p>
+                                <div>
+                                    <Button asChild variant="outline" size="lg">
+                                        <Link href="/register">{t('Sign up to see your match')}</Link>
+                                    </Button>
+                                </div>
+                            </section>
+                        )}
+                    </aside>
                 </div>
             </main>
             <AppFooter />

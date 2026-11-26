@@ -7,9 +7,9 @@
 
 ## Phase 2: Side column
 **Goal**: the match panel and both apply states.
-- [ ] T003 [tier: single] Candidate panel: `MatchRing`, category, `FactorBars` with the reason notes, Apply now; keep the existing apply behaviour.
-- [ ] T004 [tier: single] Guest panel: restyle the apply form (labels, custom file drop, no native controls) and add the "How well do you match?" prompt linking to sign-up.
-- [ ] T005 [tier: single] Keep the already-applied, closed and employer states, restyled.
+- [X] T003 [tier: single] Candidate panel: `MatchRing`, category, `FactorBars` with the reason notes, Apply now; keep the existing apply behaviour.
+- [X] T004 [tier: single] Guest panel: restyle the apply form (labels, custom file drop, no native controls) and add the "How well do you match?" prompt linking to sign-up.
+- [X] T005 [tier: single] Keep the already-applied, closed and employer states, restyled.
 
 ## Phase 3: Similar jobs
 **Goal**: the row at the bottom.

@@ -33,7 +33,7 @@ import {
     settingsRows,
     sidebarGroups,
 } from '@/lib/shell-nav';
-import { headerTags, skillMarks } from '@/lib/vacancy-detail';
+import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -576,5 +576,77 @@ describe('headerTags (spec 012, T001)', () => {
         const tags = headerTags({ seniority: null, work_type: '', employment_type: undefined, technologies: ['PHP', 'php', ' '] }, identity);
         expect(tags).toEqual(['PHP']);
         expect(headerTags({}, identity)).toEqual([]);
+    });
+});
+
+describe('factorNotes (spec 012, T003)', () => {
+    const vacancy = { required_skills: ['react', 'graphql'], technologies: ['laravel'], languages: ['English', 'Romanian'], seniority: 'senior' };
+    const identity = (key: string, r?: Record<string, string | number>) => key.replace(/:(\w+)/g, (_, k) => String(r?.[k] ?? `:${k}`));
+
+    it('names the lacking skills, stack items and languages from match.missing', () => {
+        const notes = factorNotes(
+            vacancy,
+            {
+                factors: { skills: 0.5, stack: 0, languages: 0.5, seniority: 1 },
+                matched: ['react', 'English'],
+                missing: ['GraphQL', 'Laravel', 'Romanian'],
+            },
+            identity,
+        );
+        expect(notes.skills).toBe('Not on your profile: Graphql');
+        expect(notes.stack).toBe('Not on your profile: Laravel');
+        expect(notes.languages).toBe('Not on your profile: Romanian');
+    });
+
+    it('says everything is covered when nothing is missing and something matched', () => {
+        const notes = factorNotes(
+            vacancy,
+            {
+                factors: { skills: 1, stack: 1, languages: 1, seniority: 1 },
+                matched: ['React', 'GraphQL', 'laravel', 'english', 'romanian'],
+                missing: [],
+            },
+            identity,
+        );
+        expect(notes.skills).toBe('All on your profile');
+        expect(notes.stack).toBe('All on your profile');
+        expect(notes.languages).toBe('All on your profile');
+    });
+
+    it('gives no note for a list the vacancy leaves empty or the matcher did not classify', () => {
+        const notes = factorNotes(
+            { required_skills: [], technologies: ['go'], languages: [], seniority: null },
+            { factors: { skills: 1, stack: 0.5, languages: 1, seniority: 0.5 }, matched: [], missing: [] },
+            identity,
+        );
+        expect(notes).toEqual({});
+    });
+
+    it('describes the level the role asks for, and only for factors that are present', () => {
+        const fits = factorNotes(vacancy, { factors: { seniority: 1 }, matched: [], missing: [] }, identity);
+        expect(fits).toEqual({ seniority: 'The role asks for the Senior level' });
+        const off = factorNotes(vacancy, { factors: { seniority: 0.4 }, matched: [], missing: [] }, identity);
+        expect(off).toEqual({ seniority: 'The role asks for the Senior level' });
+        expect(factorNotes(vacancy, null, identity)).toEqual({});
+    });
+});
+
+describe('applyPanelState (spec 012, T003-T005)', () => {
+    const base = { status: 'published', alreadyApplied: false, canApply: true, isCandidate: true, isGuest: false };
+
+    it('picks one state, closed first, then applied', () => {
+        expect(applyPanelState({ ...base, status: 'closed', canApply: false })).toBe('closed');
+        expect(applyPanelState({ ...base, status: 'closed', alreadyApplied: true, canApply: false })).toBe('closed');
+        expect(applyPanelState({ ...base, alreadyApplied: true, canApply: false })).toBe('applied');
+    });
+
+    it('separates employer, guest and candidate', () => {
+        expect(applyPanelState({ ...base, isCandidate: false })).toBe('employer');
+        expect(applyPanelState({ ...base, isGuest: true })).toBe('guest');
+        expect(applyPanelState(base)).toBe('candidate');
+    });
+
+    it('shows nothing when applying is not possible for another reason', () => {
+        expect(applyPanelState({ ...base, canApply: false })).toBe('none');
     });
 });
