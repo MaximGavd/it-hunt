@@ -32,6 +32,8 @@ import {
 import { activeSettingsTab, settingsTabs } from '@/lib/settings-tabs';
 import {
     footerGroups,
+    footerLegal,
+    footerTagline,
     headerAction,
     headerNav,
     isNavActive,
@@ -39,6 +41,7 @@ import {
     settingsChipText,
     settingsRows,
     sidebarGroups,
+    userInitials,
 } from '@/lib/shell-nav';
 import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
 import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
@@ -255,7 +258,7 @@ describe('shell header and footer (spec 008 phase 1)', () => {
     const identity = (key: string) => key;
 
     it('shows Join us to a guest and Profile to a signed-in user, never both', () => {
-        expect(headerAction(null, identity)).toEqual({ kind: 'join', label: 'Join us', href: '/login' });
+        expect(headerAction(null, identity)).toEqual({ kind: 'join', label: 'Join us', href: '/register' });
         expect(headerAction(undefined, identity)).toMatchObject({ kind: 'join' });
         expect(headerAction({ id: 1 }, identity)).toEqual({ kind: 'profile', label: 'Profile', href: '/dashboard' });
     });
@@ -286,8 +289,31 @@ describe('shell header and footer (spec 008 phase 1)', () => {
     });
 
     it('shows language and currency on the settings chip, defaulting to English and EUR', () => {
-        expect(settingsChipText({ language: 'ro', currency: 'USD' }, identity)).toBe('Romanian · $ USD');
-        expect(settingsChipText(undefined, identity)).toBe('English · € EUR');
+        expect(settingsChipText({ language: 'ro', currency: 'USD' })).toBe('RO · $ USD');
+        expect(settingsChipText(undefined)).toBe('EN · € EUR');
+    });
+
+    it('keeps the footer link labels and groups of the board (SiteFooter)', () => {
+        const groups = footerGroups(identity);
+        expect(groups.map((group) => group.links.map((link) => link.label))).toEqual([
+            ['Find IT jobs', 'Your profile', 'My applications'],
+            ['Post a vacancy', 'AI pipeline', 'Response templates'],
+            ['About', 'Privacy', 'Become a sponsor'],
+        ]);
+    });
+
+    it('words the footer tagline and legal line as on the board', () => {
+        expect(footerTagline(identity)).toBe('The IT job platform built for Moldova. AI-matched, fast, and free for candidates.');
+        const t = (key: string, replacements?: Record<string, string | number>) => key.replace(':year', String(replacements?.year));
+        expect(footerLegal('2026', t)).toBe('© 2026 IT-Hunt. Made in Chișinău.');
+    });
+
+    it('builds the avatar initials from the user name', () => {
+        expect(userInitials('Ana Rusu')).toBe('AR');
+        expect(userInitials('  ana  ')).toBe('A');
+        expect(userInitials('Ana Maria Rusu')).toBe('AR');
+        expect(userInitials('')).toBe('');
+        expect(userInitials(undefined)).toBe('');
     });
 });
 

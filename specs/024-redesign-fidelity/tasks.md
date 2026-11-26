@@ -2,7 +2,7 @@
 
 ## Phase 1: Shell: header and footer
 **Goal**: the code matches the board source.
-- [ ] T001 [tier: single] Compare resources/js/components/app-header.tsx and app-footer.tsx with the board source `docs/design-reference/boards/SiteHeader.dc.html` and `docs/design-reference/boards/SiteFooter.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Footer: brand column with the tagline 'The IT job platform built for Moldova. AI-matched, fast, and free for candidates.'; group headings in mono uppercase 12 px; the bottom line '(c) 2026 IT-Hunt. Made in Chisinau.' (year from the format helper); transparent language and currency chips. Header: copy, spacing and heights as in the board. Run the tier checks for the files you touched.
+- [X] T001 [tier: single] Compare resources/js/components/app-header.tsx and app-footer.tsx with the board source `docs/design-reference/boards/SiteHeader.dc.html` and `docs/design-reference/boards/SiteFooter.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Footer: brand column with the tagline 'The IT job platform built for Moldova. AI-matched, fast, and free for candidates.'; group headings in mono uppercase 12 px; the bottom line '(c) 2026 IT-Hunt. Made in Chisinau.' (year from the format helper); transparent language and currency chips. Header: copy, spacing and heights as in the board. Run the tier checks for the files you touched.
 
 ## Phase 2: Shell: sidebar and settings popup
 **Goal**: the code matches the board source.

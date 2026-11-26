@@ -37,30 +37,53 @@ export function headerNav(t: TranslateFn): ShellLink[] {
 }
 
 export function footerGroups(t: TranslateFn): FooterGroup[] {
+    // Labels follow the SiteFooter board. About, Privacy and Become a sponsor have no page yet,
+    // so they point home (hunt/redesign/conflicts.md C9).
     return [
         {
             title: t('Candidates'),
             links: [
-                { label: t('Find jobs'), href: '/jobs' },
-                { label: t('Create a profile'), href: '/register' },
-                { label: t('Log in'), href: '/login' },
+                { label: t('Find IT jobs'), href: '/jobs' },
+                { label: t('Your profile'), href: '/profile' },
+                { label: t('My applications'), href: '/applications' },
             ],
         },
         {
             title: t('Employers'),
             links: [
-                { label: t('For employers'), href: '/register' },
-                { label: t('Log in'), href: '/login' },
+                { label: t('Post a vacancy'), href: '/employer/vacancies/create' },
+                { label: t('AI pipeline'), href: '/employer/vacancies' },
+                { label: t('Response templates'), href: '/employer/templates' },
             ],
         },
         {
             title: 'IT-Hunt', // brand name, never translated (glossary)
             links: [
-                { label: t('How matching works'), href: '/#how-matching' },
-                { label: t('Home'), href: '/' },
+                { label: t('About'), href: '/' },
+                { label: t('Privacy'), href: '/' },
+                { label: t('Become a sponsor'), href: '/' },
             ],
         },
     ];
+}
+
+export function footerTagline(t: TranslateFn): string {
+    return t('The IT job platform built for Moldova. AI-matched, fast, and free for candidates.');
+}
+
+/** Bottom line of the footer; the year comes from the format helper. */
+export function footerLegal(year: string, t: TranslateFn): string {
+    return t('© :year IT-Hunt. Made in Chișinău.', { year });
+}
+
+/** Up to two initials for the header avatar: first letters of the first and last name. */
+export function userInitials(name: string | undefined): string {
+    const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+        return '';
+    }
+    const letters = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]];
+    return letters.map((word) => Array.from(word)[0].toUpperCase()).join('');
 }
 
 export interface HeaderAction {
@@ -71,12 +94,17 @@ export interface HeaderAction {
 
 /** Join us for a guest, Profile for a signed-in user — exactly one, never both. */
 export function headerAction(user: unknown, t: TranslateFn): HeaderAction {
-    return user ? { kind: 'profile', label: t('Profile'), href: '/dashboard' } : { kind: 'join', label: t('Join us'), href: '/login' };
+    return user ? { kind: 'profile', label: t('Profile'), href: '/dashboard' } : { kind: 'join', label: t('Join us'), href: '/register' };
 }
 
-/** Text on the header Settings chip, e.g. "English · € EUR". Defaults to English and EUR. */
-export function settingsChipText(settings: SettingsState | undefined, t: TranslateFn): string {
-    return `${languageLabel(settings?.language, t)} · ${currencyDisplay(settings?.currency)}`;
+/** Header Settings chip as board pieces: language code and currency, e.g. ["EN", "€ EUR"]. */
+export function settingsChipParts(settings: SettingsState | undefined): [string, string] {
+    return [(settings?.language ?? DEFAULT_LANGUAGE).toUpperCase(), currencyDisplay(settings?.currency)];
+}
+
+/** Text on the header Settings chip, e.g. "EN · € EUR". Defaults to English and EUR. */
+export function settingsChipText(settings: SettingsState | undefined): string {
+    return settingsChipParts(settings).join(' · ');
 }
 
 export type SidebarIcon = 'dashboard' | 'search' | 'profile' | 'applications' | 'vacancies' | 'company' | 'templates';
