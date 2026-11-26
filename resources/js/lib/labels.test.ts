@@ -29,7 +29,19 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
-import { canAct, categoryChips, funnelTiles, pipelineParams, reasonText, selectedApplicant, toggleCategory } from '@/lib/pipeline';
+import {
+    applicantTone,
+    canAct,
+    categoryChips,
+    funnelBarHeight,
+    funnelColor,
+    funnelTiles,
+    PIPELINE_SORTS,
+    pipelineParams,
+    reasonText,
+    selectedApplicant,
+    toggleCategory,
+} from '@/lib/pipeline';
 import { strengthChecklist, strengthSummary } from '@/lib/profile-board';
 import {
     buildSearchParams,
@@ -1624,5 +1636,41 @@ describe('employer vacancies board helpers (spec 024 phase 12)', () => {
         expect(metaLine(['Remote', 'Senior', '2 800 – 3 600 EUR'])).toBe('Remote · Senior · 2 800 – 3 600 EUR');
         expect(metaLine([null, 'Mid', undefined, ''])).toBe('Mid');
         expect(metaLine([])).toBe('');
+    });
+});
+
+describe('pipeline board (spec 024 phase 14)', () => {
+    it('funnelBarHeight scales a count against the largest stage over the 44 px track, never under 4 px', () => {
+        expect(funnelBarHeight(12, 12)).toBe(44);
+        expect(funnelBarHeight(6, 12)).toBe(22);
+        expect(funnelBarHeight(1, 12)).toBe(4);
+        expect(funnelBarHeight(0, 12)).toBe(4);
+        expect(funnelBarHeight(0, 0)).toBe(4);
+    });
+
+    it('funnelColor gives each stage its own bar colour', () => {
+        expect(funnelColor('applied')).toBe('#45454f');
+        expect(funnelColor('screening')).toBe('#3e82ff');
+        expect(funnelColor('interview')).toBe('#2dd4a4');
+        expect(funnelColor('offer')).toBe('#f5b544');
+        expect(funnelColor('hired')).toBe('#7dd87f');
+        expect(funnelColor('rejected')).toBe('#34343f');
+        expect(funnelColor('mystery')).toBe('#45454f');
+    });
+
+    it('applicantTone is stable for a name and always one of the board tones', () => {
+        const tone = applicantTone('Mihai Ciobanu');
+
+        expect(applicantTone('Mihai Ciobanu')).toEqual(tone);
+        expect(tone.background).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(tone.color).toMatch(/^#[0-9a-f]{6}$/i);
+
+        const names = ['Ion Sârbu', 'Elena Popescu', 'Cristina Lungu', 'Andrei Guțu', 'Victor Moraru', 'Ana Rusu', 'Dan'];
+        expect(new Set(names.map((name) => applicantTone(name).background)).size).toBeGreaterThan(1);
+        expect(applicantTone(null)).toBeDefined();
+    });
+
+    it('PIPELINE_SORTS lists the sorts the server understands, best match first', () => {
+        expect([...PIPELINE_SORTS]).toEqual(['score_desc', 'date', 'stage']);
     });
 });

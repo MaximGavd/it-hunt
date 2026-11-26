@@ -54,7 +54,7 @@
 
 ## Phase 14: Pipeline
 **Goal**: the code matches the board source.
-- [ ] T014 [tier: single] Compare resources/js/pages/hr/ with the board source `docs/design-reference/boards/Pipeline.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The resume link was dropped by decision. Run the tier checks for the files you touched.
+- [X] T014 [tier: single] Compare resources/js/pages/hr/ with the board source `docs/design-reference/boards/Pipeline.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The resume link was dropped by decision. Run the tier checks for the files you touched.
 
 ## Phase 15: Company
 **Goal**: the code matches the board source.
