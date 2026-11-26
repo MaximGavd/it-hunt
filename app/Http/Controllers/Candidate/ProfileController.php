@@ -34,7 +34,7 @@ class ProfileController extends Controller
                 'portfolio_url' => $profile->portfolio_url,
                 'salary_min' => $profile->salary_min,
                 'salary_max' => $profile->salary_max,
-                'work_type' => $profile->work_type,
+                'work_types' => $profile->work_types ?? [],
                 'preferred_locations' => $profile->preferred_locations ?? [],
             ] : null,
             // Spec 016 T005 and T006: counted from stored data only, no model, no personal data.
@@ -61,10 +61,17 @@ class ProfileController extends Controller
             'portfolio_url' => ['nullable', 'url', 'max:255'],
             'salary_min' => ['nullable', 'integer', 'min:0'],
             'salary_max' => ['nullable', 'integer', 'min:0', 'gte:salary_min'],
-            'work_type' => ['nullable', 'in:remote,hybrid,office'],
+            'work_types' => ['nullable', 'array', 'max:3'],
+            'work_types.*' => ['distinct', 'in:remote,hybrid,office'],
             'preferred_locations' => ['nullable', 'array'],
             'preferred_locations.*' => ['string', 'max:60'],
         ]);
+
+        // Stored in a fixed order, and an empty set is stored as no preference (spec 025 FR-902).
+        if (array_key_exists('work_types', $validated)) {
+            $chosen = array_values(array_intersect(['remote', 'hybrid', 'office'], $validated['work_types'] ?? []));
+            $validated['work_types'] = $chosen ?: null;
+        }
 
         CandidateProfile::updateOrCreate(
             ['user_id' => $request->user()->id],

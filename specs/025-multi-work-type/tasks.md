@@ -4,9 +4,9 @@
 **Goal**: the profile stores a set of work types, tested first.
 **Independent Test**: `php artisan test --filter=CandidateProfileContract` and `--filter=CandidateWorkTypesMigration` pass.
 **Checkpoint**: `PUT /profile` and the profile prop use `work_types`; the migration backfills.
-- [ ] T001 [tier: full] Write the failing tests: `CandidateProfileContractTest` (SC-901, SC-902) and the new `CandidateWorkTypesMigrationTest` (SC-903).
-- [ ] T002 [tier: full] Add the migration (JSON `work_types`, backfill from `work_type`, reversible), the model cast, the `ProfileController` validation and the profile prop (FR-901 to FR-903). Keep the old column.
-- [ ] T003 [tier: full] Update `DemoDataSeeder` and any factory so a seeded profile has two work types.
+- [X] T001 [tier: full] Write the failing tests: `CandidateProfileContractTest` (SC-901, SC-902) and the new `CandidateWorkTypesMigrationTest` (SC-903).
+- [X] T002 [tier: full] Add the migration (JSON `work_types`, backfill from `work_type`, reversible), the model cast, the `ProfileController` validation and the profile prop (FR-901 to FR-903). Keep the old column.
+- [X] T003 [tier: full] Update `DemoDataSeeder` and any factory so a seeded profile has two work types.
 
 ## Phase 2: Readers
 **Goal**: everything that read the single value reads the set.

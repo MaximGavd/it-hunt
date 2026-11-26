@@ -62,7 +62,7 @@ class DemoDataSeeder extends Seeder
             'skills' => ['React', 'TypeScript', 'Next.js', 'CSS'],
             'technologies' => ['React', 'Next.js', 'Vite'],
             'languages' => ['Romanian', 'English'],
-            'work_type' => 'remote',
+            'work_types' => ['remote', 'hybrid'],
             'salary_min' => 1800, 'salary_max' => 2600,
         ]);
 
@@ -74,7 +74,7 @@ class DemoDataSeeder extends Seeder
             'skills' => ['PHP', 'Laravel', 'MySQL', 'Docker'],
             'technologies' => ['Laravel', 'PostgreSQL', 'Redis'],
             'languages' => ['Romanian', 'Russian', 'English'],
-            'work_type' => 'hybrid',
+            'work_types' => ['hybrid', 'office'],
             'salary_min' => 2500, 'salary_max' => 3500,
         ]);
 

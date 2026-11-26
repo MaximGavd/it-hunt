@@ -15,7 +15,7 @@ class CandidateProfile extends Model
         'user_id', 'headline', 'bio', 'seniority', 'years_experience',
         'skills', 'technologies', 'languages',
         'github_url', 'linkedin_url', 'portfolio_url',
-        'salary_min', 'salary_max', 'work_type', 'preferred_locations',
+        'salary_min', 'salary_max', 'work_type', 'work_types', 'preferred_locations',
         'preferred_company_size', 'resume_path', 'resume_parsed_at',
     ];
 
@@ -25,6 +25,7 @@ class CandidateProfile extends Model
             'skills' => 'array',
             'technologies' => 'array',
             'languages' => 'array',
+            'work_types' => 'array',
             'preferred_locations' => 'array',
             'resume_parsed_at' => 'datetime',
         ];
