@@ -1,0 +1,17 @@
+# Tasks: redesign Post a vacancy
+
+## Phase 1: Form
+**Goal**: restyled, same contract.
+- [ ] T001 [tier: single] Rebuild The role and Salary sections with the shared inputs and the two `SegmentedControl`s.
+- [ ] T002 [tier: single] Replace the comma-separated fields with `ChipInput` for skills, technologies and languages, submitting the same arrays.
+- [ ] T003 [tier: single] Keep the description as a textarea in the new card, and keep showing the original text for translated vacancies.
+
+## Phase 2: Preview and matching check
+**Goal**: the right column.
+- [ ] T004 [tier: single] Build the live preview card from the form values.
+- [ ] T005 [tier: single] Build the Matching check with its three deterministic rules and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
+
+## Phase 3: Needs a person
+**Goal**: parts the board shows but the product has not defined.
+- [ ] T006 [needs-human] Description toolbar (bold, italic, list): decide the storage format (plain, markdown or sanitised HTML) before it is built.
+- [ ] T007 [needs-human] "Draft from title and skills": needs the AI provider (D1), the data rules (D5) and a budget (D6) from `hunt/decisions.md`.

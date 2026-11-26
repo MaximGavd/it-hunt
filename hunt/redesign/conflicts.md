@@ -1,0 +1,15 @@
+# Redesign conflicts
+
+Places where a board and the data, the code or the rules disagree. The run records them and follows the
+existing rule or schema; it never silently presents the old design as the new one. For you to resolve.
+
+| # | Board | Disagrees with | What the plan does |
+|---|---|---|---|
+| C1 | My profile: work type is multi-select | `candidate_profiles.work_type` stores one value | keeps one value (016) |
+| C2 | Vacancy: Benefits cards | no benefits field exists | not built, queued (012 T008) |
+| C3 | My applications: "Reply by email" | notification data has no reply address | not built (017) |
+| C4 | Response templates: "Used N times" | no usage data | not built (023) |
+| C5 | Company profile: dated "reviewed" step | only `verified_at` is stored | no date on that step (022) |
+| C6 | Account settings: tabs as page anchors | separate routes for profile and password | tabs link to the routes (018) |
+| C7 | Buttons: white on `#FB3D46` is about 3.7:1 | WCAG 2.2 AA for text under 18.66 px bold; design-rules fixes the red | 56 px label enlarged; smaller buttons queued (006 T008) |
+| C8 | Boards use Space Grotesk and JetBrains Mono | `tokens.md` lists Inter and Playfair | fonts added; `tokens.md` is not edited by a run |

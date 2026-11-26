@@ -11,3 +11,25 @@ Pilot, as the plan says: the two small, well-defined specs first.
 
 - specs/005-automatic-language-translation tier=full
 - specs/003-php-deprecation-cleanup tier=full
+
+The redesign, in build order: foundations, shared components, shell, the backend slice, then one slice
+per page. Written by hunt-add on 2026-11-26. Tier is per slice; a task can override it.
+
+- specs/006-redesign-foundations tier=direct
+- specs/007-redesign-components tier=single
+- specs/008-redesign-shell tier=single
+- specs/009-redesign-match-backend tier=full
+- specs/010-redesign-home tier=single
+- specs/011-redesign-jobs tier=single
+- specs/012-redesign-vacancy tier=single
+- specs/013-redesign-login tier=single
+- specs/014-redesign-register tier=single
+- specs/015-redesign-dashboard tier=single
+- specs/016-redesign-profile tier=single
+- specs/017-redesign-applications tier=single
+- specs/018-redesign-account tier=single
+- specs/019-redesign-employer-vacancies tier=single
+- specs/020-redesign-vacancy-editor tier=single
+- specs/021-redesign-pipeline tier=single
+- specs/022-redesign-company tier=single
+- specs/023-redesign-templates tier=single

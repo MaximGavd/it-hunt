@@ -238,3 +238,25 @@ I didn't make up translations by hand or use a pseudo catalogue to get a pass. T
 **Next:** once D8 is answered and T021, T038 and T043 are done, re-run `/spec-implement 005` for T044, T045 and T048.
 
 HUNT_RESULT: OPEN_DECISION
+
+## Redesign backlog, 2026-11-26 (hunt-add)
+
+Open items the redesign slices wait on. Each is a `[needs-human]` task in its own phase, so only that
+phase is parked and the rest of its slice still runs.
+
+- **R1 fonts** (006 T007): `package.json` is protected during a run. Run
+  `npm i @fontsource-variable/space-grotesk @fontsource/jetbrains-mono @fontsource/instrument-serif`, then the run wires them.
+- **R2 contrast on small buttons** (006 T008): white on `#FB3D46` fails under 18.66 px bold. Options: accept it for the
+  36 and 40 px buttons, darken the red for those fills only, or use near-black labels there.
+- **R3 benefits cards** (012 T008): add a field (migration and editor input) or drop the section.
+- **R4 save and share** (012 T009): decide what they do before they are built.
+- **R5 role choice at sign-up** (014 T003): how an employer account gets its role, company and verification.
+- **R6 notifications bell** (015 T006): what it lists, read state, where it links.
+- **R7 profile strength** (016 T005): formula, fields, weights, where shown; feeds the sidebar card in 008.
+- **R8 skill suggestions** (016 T006): source (vacancy statistics or a model) and privacy rules.
+- **R9 description format** (020 T006): plain, markdown or sanitised HTML.
+- **R10 AI-drafted description** (020 T007): needs D1 (provider), D5 (what the model sees), D6 (budget).
+- **R11 logo upload** (022 T004): disk, limits, who may replace it.
+
+See `hunt/redesign/decision-log.md` for the choices the plan made itself and `hunt/redesign/conflicts.md`
+for where a board and the data disagree.
