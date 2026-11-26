@@ -260,3 +260,480 @@ phase is parked and the rest of its slice still runs.
 
 See `hunt/redesign/decision-log.md` for the choices the plan made itself and `hunt/redesign/conflicts.md`
 for where a board and the data disagree.
+
+## 2026-11-26 09:30, 008 Phase 3: Checks (blocker)
+
+Status: types, eslint, vitest, build and composer test are done. The design lint is blocked, because the sandbox won't run it without approval and nobody can approve in an unattended run.
+
+- `npm run types`: 11 errors, the same as the `hunt/checks.json` ceiling of 11.
+- `npx eslint .`: 1 error (`'services' is assigned a value but never used`), the same as the ceiling of 1.
+- `npm run format:check`: 12 warnings, under the ceiling of 13.
+- `npm test`: 149 of 149 passed.
+- `npm run build`: succeeded.
+- `composer test`: 74 passed and no failures. 216 tests are flagged as deprecated because `PDO::MYSQL_ATTR_SSL_CA` is deprecated in this PHP version, which this phase didn't touch.
+- `python3 scripts/hunt/baseline/design_lint.py check`: not run. I tried it three ways (plain, `report`, `python3 -I`) and each one was refused for needing approval.
+
+I made no code changes, since nothing regressed against the ratchets, and I left T006 unticked because the design-lint step is part of it and wasn't run. The driver's own check pass can run the lint (it's wired in at `scripts/hunt/run.py:47`), or a human can run it and tick T006.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 09:46, 010 Phase 3: Checks (blocker)
+
+T005 is not done, so I left it unticked. The design lint (`python3 scripts/hunt/baseline/design_lint.py check`) was refused as needing approval, and nobody can approve in an unattended run.
+
+I made no code changes, since nothing regressed.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, under the ratchet of 11 |
+| `npx eslint .` | 0 errors |
+| `npm run format:check` | 11 warnings, under the ratchet of 13 |
+| `npm test` | 155 of 155 pass |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed, 236 deprecation notices (`PDO::MYSQL_ATTR_S…` constant) |
+| `t()` strings in `app-home-content.tsx` | all new strings go through `t()` |
+
+The catalogue fill still waits on D8, as the task says.
+
+The same lint block parked T006 in the 009 run. The driver's own check pass wires the lint in at `scripts/hunt/run.py:47`, or someone can run it by hand and tick T005.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 10:27, 011 Phase 4: Checks (blocker)
+
+T007 is not ticked: I couldn't run the design lint. Both attempts (`python3 scripts/hunt/baseline/design_lint.py` and the same command with `check`) were stopped for approval, which nobody can give in this unattended run. I made no code changes in this phase.
+
+Results for the other checks:
+- **`npm run types`:** 9 `error TS`, under the ratchet of 11 in `hunt/checks.json`.
+- **`npx eslint .`:** clean, no errors.
+- **`npm test` (vitest):** 166 tests pass in 6 files.
+- **`npm run build`:** completes.
+- **`composer test`:** 84 pass and 246 are flagged deprecated, with no failures.
+
+The driver runs `design_lint.py check` itself, so it will cover the remaining check. I didn't run `npm run format:check`; `hunt/checks.json` also tracks it, but it isn't in T007.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 10:37, 012 Phase 3: Similar jobs (blocker)
+
+T006 is done and ticked. T007 stays unticked because the design lint step needs approval to run in this session.
+
+**T006**
+- `VacancyController@show` now sends `similar`: up to three other published vacancies. Ranking is by required skills in common (case-insensitive), then same seniority, then newest. `app/Http/Controllers/Candidate/VacancyController.php`
+- Choice the spec didn't settle: a vacancy must share at least one skill to count as similar. A vacancy with no required skills gets an empty row, and the row is hidden when empty. Say if you'd rather fill the row with the newest jobs instead.
+- I wrote `tests/Feature/SimilarVacanciesTest.php` first and saw it fail. It covers ranking, tie-breaks, exclusions (the vacancy itself, drafts, closed, no shared skill), the cap of three, closed pages, and the card fields. All six tests pass.
+- `resources/js/pages/vacancy.tsx` renders the three cards under the two columns. Each card is a single link to `/jobs/{slug}` and shows the company initials, a verified mark, location, work type, tags and salary. Card titles show the stored original, not the translated title, because the deferred translation feed is not wired for these cards.
+
+**T007**
+- Breadcrumb added: Home › Find jobs › the vacancy title.
+- Checks on the final code:
+  - `npx eslint .`: clean.
+  - `npm run build`: passes.
+  - `npm test`: 180 passed.
+  - `npx prettier --check` on `vacancy.tsx`: clean after I ran `--write`.
+  - `npm run types`: 9 errors, all in `app-search-content.tsx`, none in files I changed.
+  - `composer test`: 84 passed, 0 failed, 252 marked deprecated. The deprecations come from PHP 8.5 constants in `vendor` and `phpunit`, not from this change.
+- The design lint (`python3 scripts/hunt/baseline/design_lint.py check`) was refused here for approval, so I did not run it. The same step blocked T006/T005 in earlier phases. The driver runs it in its own check pass, or someone can run it by hand and tick T007.
+- New strings ("Home", "Similar jobs") aren't in `lang/*.json`, the same as earlier phases, so they show in English until someone adds the ro and ru entries.
+
+HUNT_RESULT: BLOCKED
+
+## 013-redesign-login, Phase 1: Layout and form
+
+**OPEN_DECISION: translation budget blocks "Show password" / "Hide password"**
+- `TranslationsPayloadSizeTest::test_a_full_ru_catalogue_of_every_key_in_use_stays_within_the_budget` (NFR-400, 30720 bytes) has about 20 bytes of headroom. Two new keys, "Show password" and "Hide password", put it at 30772 bytes and fail the test. Four new keys (with a sample-card title and caption) gave 30983.
+- I did not raise the budget or edit the test. I reused existing keys for the brand panel ("Frontend", "Sample preview, not real candidates", "Every vacancy, ranked for you"). The password toggle has an interim `aria-label={t('Password')}` plus `aria-pressed`, so it is keyboard-operable but does not announce "show" or "hide" in words.
+- Options:
+  1. Raise `BUDGET` in `TranslationsPayloadSizeTest` (a limit decision for the owner of NFR-400), then switch the label to `t('Show password')` / `t('Hide password')`.
+  2. Scope the shared catalogue per page, as the test message suggests. This is the proper fix but a bigger contract change.
+  3. Keep the interim label. ACCEPT 2 ("labelled show/hide button") is then only partly met.
+- T002 is left unticked until this is settled.
+
+**Other notes**
+- `login.tsx` now imports `AuthSplitLayout` directly. `auth-layout.tsx` still maps every other auth page to the simple layout, so register, forgot-password and the rest are unchanged.
+- No component test was added: the vitest config is protected and lists test files explicitly (node environment, no DOM), so a new `.test.tsx` would not run.
+- Checks: `composer test` 84 passed, 0 failed. `npm test` 180 passed. `npx eslint .` clean. `npm run build` passes. `npm run types` has 9 errors, all outside the files I changed (ratchet is 11).
+- The design lint was refused here for approval, so I did not run it. T003 stays unticked for that reason; the driver's own check pass runs it.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 10:41, 013 Phase 1: Layout and form (decision)
+
+Phase 1 is only partly done: T001 is ticked, but T002 and T003 are not. The password show/hide button does not yet announce "show" or "hide" in words, because new translation keys break an existing test. I didn't add a test of my own: `vitest.config.ts` is protected, lists test files explicitly and has no DOM, so a new component test would never run.
+
+**What I built**
+- **Layout (T001):** I rebuilt `auth-split-layout.tsx`. The form column is on the left. The brand panel on the right is hidden below `lg`. It has the scope backdrop, an `aria-hidden` sample match card (ring and badge) and the tagline. The logo is the same size as before.
+- **Login page (T002, built but not ticked):** I restyled `login.tsx`. It now uses `AuthSplitLayout` directly, so the other auth pages keep the simple layout. It has a show/hide password toggle, a Radix "Remember me" checkbox, the cta button and a status message above the form.
+
+**Why T002 is open**
+- **The problem:** `TranslationsPayloadSizeTest` caps the shared translation catalogue at 30720 bytes (NFR-400) and had about 20 bytes spare. Adding "Show password" and "Hide password" made it 30772 and the test failed. My first draft, which also added a sample-card title and caption, reached 30983.
+- **Workaround in the code now:** I did not touch the budget or the test. The brand panel reuses existing keys. The toggle uses `aria-label={t('Password')}` plus `aria-pressed`, so it works by keyboard but does not say "show" or "hide".
+- **Options, recorded in `hunt/decisions.md`:** raise the budget, scope the catalogue per page, or accept the interim label.
+
+**Why T003 is open**
+- **Design lint:** the sandbox refused `design_lint.py check` because it needs approval, so I didn't run it. The driver's own check pass will.
+- **Everything else passes:**
+  - `composer test`: 84 passed, 0 failed, so the `Auth/` tests still pass.
+  - `npm test`: 180 passed.
+  - `npx eslint .`: clean.
+  - `npm run build`: passes.
+  - `npm run types`: 9 errors in files I didn't change, against a ratchet of 11.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26, 014 Phase 1: Checks (blocker)
+
+T002 is not ticked: the design lint (`design_lint.py check` under `scripts/hunt/baseline/`) was refused for needing approval, which nobody can give in an unattended run. I made no code changes.
+
+- `npm run types`: 9 errors, ratchet is 11.
+- `npx eslint .`: clean.
+- `npm test`: 180 passed.
+- `npm run build`: passes.
+- `composer test`: 84 passed, 0 failed, 252 marked deprecated (PHP 8.5 constants in vendor and phpunit). The `Auth/` tests are among the passes.
+- `npm run format:check`: 9 warnings, ratchet is 13.
+
+The driver's own check pass runs the lint, or a person can run it and tick T002.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 10:43, 014 Phase 1: Form and panel (blocker)
+
+T002 is not ticked: the design lint was refused for needing approval, and nobody can approve in an unattended run. I made no code changes in this phase.
+
+Every other check in T002 is within its ratchet:
+- **`npm run types`:** 9 errors, against a ceiling of 11.
+- **`npx eslint .`:** clean.
+- **`npm test`:** 180 passed.
+- **`npm run build`:** passes.
+- **`composer test`:** 84 passed, 0 failed, 252 marked deprecated. The `Auth/` feature tests are among the passes.
+- **`npm run format:check`:** 9 warnings, against a ceiling of 13.
+
+The driver's own check pass can run the lint, or a person can run it and tick T002. I added a note to `hunt/decisions.md`.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 10:50, 015 Phase 3: Checks (blocker)
+
+T005 is not done, so I left it unticked. The design lint was refused for approval and nobody can approve in an unattended run. I made no code or file changes.
+
+| Check | Result |
+|---|---|
+| `composer test` | No failures: 84 passed, 255 deprecated. The deprecation notices are `PDO::MYSQL_ATTR_*` constants. |
+| `DashboardTest` | Passes: 5 tests, all deprecated notices only. |
+| `npm test` | 185 passed. |
+| `npm run build` | Succeeds. |
+| `npx eslint .` | Clean. |
+| `npm run types` | 9 errors, under the ratchet in `hunt/checks.json` (max 11). |
+| `npm run format:check` | 9 warnings, under the ratchet (max 13). |
+| `python3 scripts/hunt/baseline/design_lint.py check` | Not run: refused for approval. |
+
+The driver's own check pass should run the design lint, or someone can run it by hand and tick T005.
+
+HUNT_RESULT: BLOCKED
+
+## 016 Phase 1: Form (decision)
+
+**OPEN_DECISION A: the translation budget blocks the board's section titles and the "How your match is scored" copy**
+- `TranslationsPayloadSizeTest` (NFR-400, 30720 bytes) had about 26 bytes of headroom before this phase. The board's wording
+  needs eight new keys ("About you", "Experience and preferences", "Skills, stack and languages", "How your match is
+  scored" and four one-line factor descriptions). They cost about 880 bytes and the test failed at 31482. I did not raise the
+  budget or edit the test.
+- Interim copy that fits: two short new keys ("About you", "Preferences") plus existing ones. Section titles are "About you",
+  "Preferences", "Skills" and "Portfolio". The right column is titled "How matching works" and lists Skills, Stack, Languages
+  and Seniority with no descriptions. ACCEPT 1 and 5 are only partly met.
+- Options: (1) raise the budget (the owner of NFR-400 decides), then use the board's wording; (2) scope the catalogue per
+  page (the proper fix, a bigger contract change); (3) keep the interim copy.
+- T001 and T003 stay unticked until this is settled.
+
+**OPEN_DECISION B: resume on My profile**
+- The board and the page card list a resume section, but `PUT /profile` has no resume field and `ProfileController` stores
+  none. `candidate_profiles.resume_path` and `ParseResume` exist, but nothing uploads to the profile. An upload is new
+  behaviour (disk, size and type limits, privacy of the file, parse trigger), so I did not build it.
+- Options: (a) add an upload endpoint and a `FileDrop` section (needs limits and a privacy rule); (b) drop the resume from
+  this page and amend ACCEPT 1 to "Portfolio".
+- The Portfolio section holds the GitHub, LinkedIn and Portfolio URLs only.
+
+**Notes**
+- No component test was added: the vitest config is protected, lists test files explicitly and has no DOM. A PHP contract
+  test, `tests/Feature/CandidateProfileContractTest.php`, pins the `PUT /profile` arrays, empty arrays, the props shape and
+  the per-field errors.
+- The design lint was refused for approval, so it was not run.
+- Checks: `npm run types` 9 errors (ratchet 11), `npx eslint .` clean, `npm test` 185 passed, `npm run build` passes,
+  `composer test` 84 passed, 0 failed.
+
+## 2026-11-26 10:56, 016 Phase 1: Form (decision)
+
+Phase 1 is only partly done. T002 is ticked. T001 and T003 are not, because two things need a person's decision.
+
+**What I built**
+- `resources/js/pages/candidate/profile.tsx` is rebuilt as four section cards plus a right-hand column, still sending the same `PUT /profile` payload.
+- Skills, stack and languages use `ChipInput` and submit the same arrays as before. The old code looked up errors under the wrong names, so array errors never showed. They show now.
+- Work type uses `SegmentedControl`. Years uses the two-arrow `NumberInput`. Salary from and to carry the display-currency prefix and "per month" underneath. "Saved" and the save row are kept.
+- `NumberInput` gained an optional `prefix` prop for the currency.
+- I wrote `tests/Feature/CandidateProfileContractTest.php` first. It passes against the unchanged backend and pins the arrays, empty arrays, props shape and per-field errors. I added no frontend test because the vitest config is protected and lists test files explicitly with no DOM.
+
+**Why T001 and T003 stay unticked**
+- **Translation budget:** `TranslationsPayloadSizeTest` (30720 bytes) had about 26 bytes of headroom. The board's section titles and the "How your match is scored" text would add about 880 bytes, and the test failed at 31482. I didn't raise the budget or edit the test. The page uses interim copy that fits: "About you", "Preferences", "Skills", "Portfolio", and "How matching works" listing the four match factors without descriptions. The options are to raise the budget, scope the catalogue per page, or keep the interim copy.
+- **Resume:** `PUT /profile` and `ProfileController` have no resume field, so nothing on this page can upload one. I built the portfolio section with the GitHub, LinkedIn and portfolio URLs only. An upload is new behaviour (disk, limits, privacy), so I didn't guess.
+
+Both are recorded in `hunt/decisions.md`.
+
+**Checks**
+- `npm run types`: 9 errors, all in `app-search-content.tsx` and not touched here (ratchet is 11).
+- `npx eslint .`: clean.
+- `npm test`: 185 passed.
+- `npm run build`: passes.
+- `composer test`: 84 passed, 0 failed.
+- The design lint was refused for approval, so I didn't run it.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26, 016 Phase 2: Checks (blocker)
+
+T004 is not ticked: the design lint (`python3 scripts/hunt/baseline/design_lint.py check`) was refused for approval, which nobody can give in an unattended run. I made no code changes.
+
+- `npm run types`: 9 errors, all in `app-search-content.tsx`; ratchet is 11.
+- `npx eslint .`: clean.
+- `npm test`: 185 passed.
+- `npm run build`: passes.
+- `composer test`: 84 passed, 0 failed (260 flagged deprecated from PHP 8.5 PDO constants in `vendor`). Profile feature tests are included.
+
+The driver's own check pass runs the design lint, or a person can run it and tick T004.
+
+## 2026-11-26 10:56, 016 Phase 2: Checks (blocker)
+
+T004 is not ticked. Every check ran except the design lint. `python3 scripts/hunt/baseline/design_lint.py check` was refused for needing approval, and nobody can approve in an unattended run. I made no code changes.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all in `app-search-content.tsx`, under the ratchet of 11 in `hunt/checks.json` |
+| `npx eslint .` | clean |
+| `npm test` | 185 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed |
+
+`composer test` also flags 260 tests as deprecated, because `PDO::MYSQL_ATTR_SSL_CA` is deprecated on PHP 8.5. That comes from `vendor`, not from this change. The profile feature tests are in the 84 passes.
+
+The driver's own check pass should cover the design lint, or someone can run it by hand and tick T004. I added a note to `hunt/decisions.md`.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 017 Phase 2: Checks (blocker)
+
+T004 is not ticked: the design lint (`design_lint.py check` in `scripts/hunt/baseline/`) was stopped for approval, which nobody can give in an unattended run. I made no code changes in this phase.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all in `app-search-content.tsx`, under the ratchet of 11 |
+| `npx eslint .` | clean |
+| `npm test` | 193 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed (262 deprecated, from `vendor`) |
+
+A grep of `resources/js/pages/candidate` for the design-lint patterns found no matches, but that is not the lint run. Someone can run the lint by hand and tick T004.
+
+## 2026-11-26 11:04, 017 Phase 2: Messages and empty state (blocker)
+
+T004 is not ticked. The design lint was refused for needing approval, and nobody can approve in an unattended run. The other five checks passed. I made no code changes, since T004 is only a verification task and nothing regressed.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all in `resources/js/layouts/app/app-search-content.tsx`, under the ratchet of 11 |
+| `npx eslint .` | clean |
+| `npm test` | 193 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed. 262 tests are marked deprecated; the earlier phases' notes attribute these to `vendor` (`PDO::MYSQL_ATTR_SSL_CA`, PHP 8.5), not this change. |
+| Design lint (`scripts/hunt/baseline/design_lint.py check`) | not run |
+
+I grepped `resources/js/pages/candidate` for the lint's patterns instead, and found no matches. That is not the lint itself, so I didn't tick T004 on it.
+
+I logged the blocker in `hunt/decisions.md`. The driver's own check pass should cover the lint, or someone can run it by hand and tick T004.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26, 018 Phase 2: Checks (blocker)
+
+T005 is not ticked: the design lint (`design_lint.py check` under `scripts/hunt/baseline/`) was refused for needing approval, which nobody can give in an unattended run. I made no code changes.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, under the ratchet of 11 |
+| `npx eslint .` | clean |
+| `npm test` | 199 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed (262 deprecated, from `vendor`); the `Settings/` feature tests are included |
+| Design lint | not run |
+
+The driver's own check pass runs the lint, or a person can run it by hand and tick T005.
+
+## 2026-11-26 11:09, 018 Phase 2: Checks (blocker)
+
+T005 is not ticked. I couldn't run the design lint because the sandbox refused it for needing approval, and nobody can approve in an unattended run. I made no code changes, and I logged the blocker in `hunt/decisions.md`.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, under the ratchet of 11 |
+| `npx eslint .` | clean |
+| `npm test` | 199 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed; 262 tests flagged deprecated, which earlier phases' notes attribute to `vendor` (PHP 8.5 PDO constants). The `Settings/` feature tests are in the passes. |
+| Design lint | not run |
+
+The driver's own check pass runs the design lint, or someone can run it by hand and tick T005.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 11:20, 020 Phase 2: Matching check UI vs the translation budget (open decision)
+
+T004 (live preview card) is done and ticked. T005 is not ticked: the Matching check UI does not fit the
+shared translation budget (`TranslationsPayloadSizeTest`, NFR-400, 30 720 bytes). The catalogue had about
+210 bytes of room; the Matching check needs the heading plus three rule labels, about 290 bytes at the
+test's 1.3x ratio (the full set with a status word per row and a one-line note was 31 197 bytes, 477 over).
+I did not weaken the test. The three rules are built and unit-tested in `resources/js/lib/vacancy-preview.ts`
+(`matchingChecks`); only the component is held back.
+
+Options:
+1. Scope the shared translation keys per page (what the test message recommends). Commits the code to a
+   change in `HandleInertiaRequests` and the catalogue loader, so a page only ships its own keys.
+2. Raise the budget in `TranslationsPayloadSizeTest` (and NFR-400). Commits the project to a bigger payload
+   on every page.
+3. Shorten the labels to reuse existing keys ("Languages", "Salary") and drop the status words. Fits, but the
+   rows no longer read as the three rules in the page card, and screen readers get no met/unmet state.
+
+Also, the design lint (`scripts/hunt/baseline/design_lint.py check`) could not be run: it needs approval,
+which nobody can give in an unattended run.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 11:21, 020 Phase 2: Preview and matching check (decision)
+
+Phase 2 is only half done. T004 (the live preview card) is built and ticked. T005 (the Matching check) is not ticked, because its text doesn't fit the shared translation size limit.
+
+**T004: done.** The form now has a right-hand column, `max-w-6xl` with a sticky `<aside>`, holding a preview card in `resources/js/pages/employer/vacancies/form.tsx`. The card is drawn live from the form values. It shows:
+- the company initials, the title and the location;
+- the salary in its original currency;
+- the same tags the vacancy page draws;
+- the required skills and the languages;
+- a four-line excerpt of the description.
+
+The preview needed only one new translation key.
+
+**T005: not done.** The three Matching check rules are built and unit-tested as `matchingChecks`, `previewSalary` and `previewTags` in `resources/js/lib/vacancy-preview.ts`. I held back the component that displays them. With its heading and three labels, the shared translation catalogue goes over the 30 KB limit (NFR-400) that `TranslationsPayloadSizeTest` enforces. I didn't weaken that test.
+
+The catalogue had about 213 bytes of room and the Matching check needs about 290. With the full text, the test failed at 31,197 bytes against the 30,720 budget.
+
+The options are logged in `hunt/decisions.md`:
+1. Scope the shared translation keys per page, which the test message itself recommends.
+2. Raise the budget.
+3. Shorten the labels to reuse existing keys, which loses the three rules' wording and the met/unmet state for screen readers.
+
+The new tests are in `resources/js/lib/labels.test.ts`, because the vitest config lists test files explicitly and is protected.
+
+**Check results**
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all the known ones in `app-search-content.tsx`, none in my files |
+| `npx eslint .` | clean |
+| `npm test` | 213 passed |
+| `npm run build` | passes |
+| `composer test` | 84 passed, 0 failed (264 deprecated) |
+| design lint | not run: it needs approval, which nobody can give in an unattended run |
+
+`npm run format:check` reports nine files, none of them ones I touched.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 11:29, 021 Phase 2: List and detail (decision)
+
+s/lib/pipeline.ts`)
+- **List (T003):** a master-detail layout. Each row has initials, name, guest badge, headline, stage chip, how long ago they applied, and a `MatchRing`. A keyword-scored applicant gets the grey `kw` ring, and an unscored one shows "Pending". Selection is client state and defaults to the first applicant.
+- **Detail (T004, partly):** score ring, `MatchBadge` for AI-scored applicants or the keyword label for keyword-scored ones, the reason, `FactorBars`, technologies and the cover note.
+- **Actions and notes (T005):** the four action buttons post to the existing `/applications/{id}/action` endpoint, hidden for rejected and hired applicants. Notes are now inline in the detail panel with an add box, posting to the existing notes endpoint. No endpoint changes.
+- **Tests first:** I added tests in `labels.test.ts` for three new helpers, `selectedApplicant`, `canAct` and `reasonText`. They failed before the helpers existed and pass now.
+
+**Checks**
+- `composer test`: 84 passed, including `PipelineTest` and `StageActionTest`.
+- `npm test`: 224 passed.
+- `npx eslint .`: clean.
+- `npm run build`: passes.
+- `npm run types`: 9 errors, all in the existing `app-search-content.tsx`, under the ratchet cap of 11.
+- `npm run format:check`: 9 warnings, under the cap of 13.
+- **Not run:** the design lint (`scripts/hunt/baseline/design_lint.py`) needs approval that I couldn't get here, so T006 stays unticked for the driver to verify.
+
+Two constraints shaped the code:
+- `ErrorPagesLocaleTest` requires the `·kw` key to stay in use, so it still appears next to the keyword label.
+- `TranslationsPayloadSizeTest` caps the Russian catalogue at 30,720 bytes. My first version of the reason sentences put it over, so I cut the number of new keys.
+
+**OPEN_DECISION: resume link (T004).** The spec asks for a resume link in the detail panel, but there is no way to build one without changing something that is off-limits:
+- `PipelineController` doesn't send any resume data.
+- No route lets HR download a resume. The data exists only as `candidate_profiles.resume_path` and `applications.guest_resume_path`.
+- Serving those files means adding an endpoint, which the spec forbids, and it touches private candidate data.
+
+Options:
+1. **Signed download route:** add an HR-authorized, vacancy-scoped route, probably a small new slice.
+2. **Drop the resume link:** remove it from acceptance item 5.
+
+I left T004 unticked. The rest of the detail panel is in place.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 11:33, 022 Phase 1: Form and timeline (decision)
+
+:edit` now sends `verified_at` (ISO date or null). The create/update contract is unchanged, and a new test confirms posting `verification_status` or `verified_at` can't change them.
+- **Helpers:** `resources/js/lib/company-form.ts` has `verificationTimeline` (three steps from `verification_status` and `verified_at`; only the verified outcome carries a date) and `companyPreview` for the live preview.
+- **Page:** `resources/js/pages/employer/company.tsx` is now two form sections (company details; contact email and phone). Beside them sit a verification timeline (existing companies only) and a preview card that updates as you type. The "Create company" / "Save company" / "Saved" contract is kept. The website renders as plain text in the preview, not a link.
+- **Tests:** PHP tests in `tests/Feature/EmployerCompanyPageTest.php`, and vitest cases for the two helpers added to `labels.test.ts`. Vitest only runs an explicit file list in its protected config, so a new test file wouldn't be picked up. The PHP prop test failed first and the helper tests failed on the missing module, before I wrote the code.
+
+**Checks**
+- `composer test` passes. `npm test` passes (231 tests).
+- `npx eslint .` is clean.
+- `npm run build` succeeds.
+- Types show 9 errors and format shows 9 warnings, none from my files and both under the baseline in `hunt/checks.json`.
+- The design lint (`scripts/hunt/baseline/design_lint.py check`) was blocked for lack of approval, so it did not run. I did not add any of the section 5 anti-patterns by hand.
+
+**Open decision: translation budget**
+`TranslationsPayloadSizeTest` (NFR-400, 30,720 bytes) had about 65 bytes of headroom. The spec's copy ("Identity", "Contact for candidates", "Public preview", "Reviewed by an administrator", plus a "Verification" heading) pushed it to 31,118. I did not raise the budget or touch the test. Instead the page reuses keys already in the catalogue:
+
+| Spec copy | Shown now |
+|---|---|
+| Identity | Company |
+| Contact for candidates | Contact (one new, short key) |
+| Public preview | Preview |
+| Verification | Status |
+| Timeline steps | Company → Pending → Verified or Rejected |
+
+Options:
+1. Raise `BUDGET` for NFR-400, then swap the strings to the spec wording (about 450 bytes more).
+2. Scope the shared catalogue per page, so these keys don't count against the shared budget.
+3. Keep the interim copy.
+
+The review step ("Reviewed by an administrator") has no date either way, as the spec decided.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-26 11:37, 023 Phase 1: List, editor and preview (decision)
+
+es/employer/templates.tsx` is rebuilt. A left list shows the four templates in the order Invite, Move to next stage, Request additional information, Decline. Each has an icon and the selected one is marked with `aria-current`. The right side has an editor for the selected template's subject and message, and a live "How the candidate sees it" preview card. The preview fills `{vacancy}` and `{company}` as you type.
+- Selection is client state, and `PUT /employer/templates` still sends all four templates in one save. "Save templates" and "Saved" are kept. After a failed save, the first template with an error is selected.
+- `resources/js/lib/templates.ts` holds the ordering and the preview logic.
+- `TemplateController.php` now also passes `companyName` to the page.
+- Tests, written first: new vitest cases in `labels.test.ts`, and a new `tests/Feature/EmployerTemplatesPageTest.php`.
+
+**Checks**
+- `composer test` passes. The 269 "deprecated" results are the existing PHP 8.5 PDO deprecation notices.
+- `npm test` and `npm run build` pass, and `npx eslint .` is clean.
+- `npm run types` shows 9 errors, all in `layouts/app/app-search-content.tsx` and none in this phase's files, inside the ratchet of 11.
+- `format:check` shows 9 warnings in other files, inside the ratchet of 13.
+- The design lint was not run: `design_lint.py check` needs an approval I can't get in this run. By eye the new UI follows the rules, but the driver's lint is the real check. This is why T003 stays unticked.
+
+**Open decision: preview heading wording.** The page card asks for the heading "How the candidate sees it". That string pushed the shared catalogue to 30,787 bytes, 67 over the 30,720 NFR-400 budget in `TranslationsPayloadSizeTest`. This is the same budget problem that parked 022. I did not raise the budget or edit the test. The heading reuses the existing `Preview` key, and the no-company message keeps the existing "Create your company profile first." key. Options:
+1. Raise the budget in `TranslationsPayloadSizeTest.php` (a single decision that would also settle 022's), then switch the heading to the spec wording.
+2. Scope the shared catalogue per page.
+3. Keep "Preview".
+
+Two other deviations from the spec:
+- The "Used N times" line is not built, per the spec's own decision.
+- The preview uses a fixed sample vacancy title, "Senior Backend Engineer", since the real one isn't known until a message is sent. The company name comes from the new `companyName` prop.
+
+HUNT_RESULT: OPEN_DECISION
