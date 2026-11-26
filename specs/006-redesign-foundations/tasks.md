@@ -10,7 +10,7 @@
 
 ## Phase 2: Button label size
 **Goal**: the main button passes contrast as large text.
-- [ ] T006 [tier: direct] Set the `xl` (56 px) button label to 19 px / 600 and record the choice in `hunt/redesign/decision-log.md`.
+- [X] T006 [tier: direct] Set the `xl` (56 px) button label to 19 px / 600 and record the choice in `hunt/redesign/decision-log.md`.
 
 ## Phase 3: Fonts and small-button contrast
 **Goal**: finish what needs a person.
