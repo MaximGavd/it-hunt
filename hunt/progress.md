@@ -94,3 +94,12 @@ first: it says what was done, what was skipped, and what the last phase learned.
     reasons: design lint: design-lint FAIL native-number-input: 1 findings, baseline allows 0  (No native number input spinner (design-rules 3.4))
 - 2026-11-26 21:31  RED 024 Phase 9: Profile (branch hunt/024-p9 kept)
 - 2026-11-26 21:32  Driver now writes hunt/done-list.md and hunt/pending.md; baseline re-locked by hand; 024 phase 9 task told to use NumberInput; RED block cleared
+- 2026-11-26 21:38  GREEN 024 Phase 9: Profile
+- 2026-11-26 21:42  GREEN 024 Phase 10: Applications
+- 2026-11-26 21:46  GREEN 024 Phase 11: Account
+- 2026-11-26 21:50  GREEN 024 Phase 12: Employer vacancies
+- 2026-11-26 21:55  GREEN 024 Phase 13: Vacancy editor
+- 2026-11-26 22:00  GREEN 024 Phase 14: Pipeline
+- 2026-11-26 22:03  GREEN 024 Phase 15: Company
+- 2026-11-26 22:06  GREEN 024 Phase 16: Templates
+- 2026-11-26 22:07  GREEN 024 Phase 17: Checks

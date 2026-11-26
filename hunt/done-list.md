@@ -4,10 +4,10 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-26 21:32
-- **State:** stopped: before the next run (hand-off files created by hand)
+- **Updated:** 2026-11-26 22:07
+- **State:** stopped: nothing runnable is left (every remaining phase is done or parked)
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
-- **Next phase:** specs/024-redesign-fidelity, ## Phase 9: Profile [single], tasks T009
+- **Next phase:** nothing runnable is left
 - **Resume:** from the main checkout, `python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24`. A phase that was cut off by the usage limit restarts from scratch.
 - **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, `hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.
 
@@ -43,7 +43,7 @@ Rules for whoever continues (a person, another Claude session, or another model)
 | specs/021-redesign-pipeline | 6/6 | 2 |
 | specs/022-redesign-company | 5/5 |  |
 | specs/023-redesign-templates | 4/4 |  |
-| specs/024-redesign-fidelity | 8/17 |  |
+| specs/024-redesign-fidelity | 17/17 |  |
 
 ## Waiting for a human (13 parked phases)
 
@@ -65,3 +65,12 @@ Details and options are in `hunt/decisions.md`.
 
 ## Log (oldest first)
 
+- 2026-11-26 21:38 | 024-redesign-fidelity phase 9: Profile | GREEN | ticked T009 | commit 347b742
+- 2026-11-26 21:42 | 024-redesign-fidelity phase 10: Applications | GREEN | ticked T010 | commit d3f8325
+- 2026-11-26 21:46 | 024-redesign-fidelity phase 11: Account | GREEN | ticked T011 | commit b054e1f
+- 2026-11-26 21:50 | 024-redesign-fidelity phase 12: Employer vacancies | GREEN | ticked T012 | commit 36b60d5
+- 2026-11-26 21:55 | 024-redesign-fidelity phase 13: Vacancy editor | GREEN | ticked T013 | commit def505c
+- 2026-11-26 22:00 | 024-redesign-fidelity phase 14: Pipeline | GREEN | ticked T014 | commit 30baad5
+- 2026-11-26 22:03 | 024-redesign-fidelity phase 15: Company | GREEN | ticked T015 | commit d328963
+- 2026-11-26 22:06 | 024-redesign-fidelity phase 16: Templates | GREEN | ticked T016 | commit 1e852f1
+- 2026-11-26 22:07 | 024-redesign-fidelity phase 17: Checks | GREEN | ticked T017 | commit 1aab8e1
