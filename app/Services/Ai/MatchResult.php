@@ -12,6 +12,11 @@ class MatchResult
         public readonly string $category,    // excellent|strong|good|potential|weak|not_suitable
         public readonly array $factors,      // explainable contributions (FR-023, NFR-007)
         public readonly bool $isAiScored,    // false => deterministic fallback (FR-046)
+        public readonly string $reason = '', // one sentence, English source text (spec 009 FR-801)
+        public readonly array $matched = [], // vacancy skills/stack/languages the profile has
+        public readonly array $missing = [], // vacancy skills/stack/languages the profile lacks
+        /** @var array{strong: list<string>, gap: ?string} structured parts of $reason, for translation */
+        public readonly array $reasonParts = ['strong' => [], 'gap' => null],
     ) {
     }
 

@@ -12,6 +12,16 @@ use App\Models\Vacancy;
  */
 class FallbackMatcher implements AiMatchingService
 {
+    /** Vacancy requirement groups that feed the matched and missing lists, in reading order. */
+    private const GROUPS = ['required_skills', 'technologies', 'languages'];
+
+    private readonly MatchExplainer $explainer;
+
+    public function __construct(?MatchExplainer $explainer = null)
+    {
+        $this->explainer = $explainer ?? new MatchExplainer;
+    }
+
     public function isAi(): bool
     {
         return false;
@@ -26,7 +36,19 @@ class FallbackMatcher implements AiMatchingService
             'seniority' => $this->seniorityFit($vacancy->seniority, $profile->seniority),
         ];
 
-        return $this->fromFactors($factors);
+        $normalise = fn (array $items): array => array_map(fn ($v) => mb_strtolower(trim((string) $v)), $items);
+        $offered = [
+            'required_skills' => $normalise($profile->skills ?? []),
+            'technologies' => $normalise($profile->technologies ?? []),
+            'languages' => $normalise($profile->languages ?? []),
+        ];
+
+        [$matched, $missing] = $this->split(
+            $vacancy,
+            fn (string $group, string $term) => in_array(mb_strtolower($term), $offered[$group], true),
+        );
+
+        return $this->fromFactors($factors, $matched, $missing);
     }
 
     public function scoreText(Vacancy $vacancy, string $text): MatchResult
@@ -42,11 +64,48 @@ class FallbackMatcher implements AiMatchingService
             'seniority' => $vacancy->seniority && str_contains($haystack, mb_strtolower($vacancy->seniority)) ? 1.0 : 0.5,
         ];
 
-        return $this->fromFactors($factors);
+        [$matched, $missing] = $this->split(
+            $vacancy,
+            fn (string $group, string $term) => str_contains($haystack, mb_strtolower($term)),
+        );
+
+        return $this->fromFactors($factors, $matched, $missing);
     }
 
-    /** Weighted average of factors -> 0-100 score + band. */
-    private function fromFactors(array $factors): MatchResult
+    /**
+     * Split what the vacancy asks for into what the candidate has and lacks.
+     * Keeps the vacancy's spelling and order; an item listed twice appears once,
+     * and one found in any group counts as matched.
+     *
+     * @param  callable(string, string): bool  $has  (group, term) => candidate has it
+     * @return array{list<string>, list<string>}
+     */
+    private function split(Vacancy $vacancy, callable $has): array
+    {
+        $matched = [];
+        $missing = [];
+
+        foreach (self::GROUPS as $group) {
+            foreach ($vacancy->{$group} ?? [] as $term) {
+                $term = trim((string) $term);
+                if ($term === '') {
+                    continue;
+                }
+
+                $key = mb_strtolower($term);
+                if ($has($group, $term)) {
+                    $matched[$key] ??= $term;
+                } else {
+                    $missing[$key] ??= $term;
+                }
+            }
+        }
+
+        return [array_values($matched), array_values(array_diff_key($missing, $matched))];
+    }
+
+    /** Weighted average of factors -> 0-100 score + band + reason. */
+    private function fromFactors(array $factors, array $matched, array $missing): MatchResult
     {
         $weights = ['skills' => 0.4, 'stack' => 0.3, 'languages' => 0.15, 'seniority' => 0.15];
 
@@ -57,7 +116,18 @@ class FallbackMatcher implements AiMatchingService
 
         $score = (int) round($score * 100);
 
-        return new MatchResult($score, MatchResult::categoryFor($score), $factors, false);
+        $explained = $this->explainer->explain($factors, $matched, $missing);
+
+        return new MatchResult(
+            $score,
+            MatchResult::categoryFor($score),
+            $factors,
+            false,
+            $explained['reason'],
+            $matched,
+            $missing,
+            ['strong' => $explained['strong'], 'gap' => $explained['gap']],
+        );
     }
 
     /** Case-insensitive overlap ratio of $required covered by $offered. */

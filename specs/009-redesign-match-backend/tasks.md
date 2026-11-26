@@ -4,9 +4,9 @@
 **Goal**: the reason and the have-or-lack lists, tested first.
 **Independent Test**: `php artisan test --filter=MatchExplainer` passes.
 **Checkpoint**: `MatchResult` carries `reason`, `matched`, `missing` for the fallback matcher.
-- [ ] T001 [tier: full] Write `tests/Unit/MatchExplainerTest.php` for the React, TypeScript, GraphQL case and for determinism (SC-801, SC-802).
-- [ ] T002 [tier: full] Add `reason`, `matched`, `missing` to `MatchResult` and fill `matched` and `missing` in `FallbackMatcher` for both `score` and `scoreText` (FR-801).
-- [ ] T003 [tier: full] Build `MatchExplainer` (two strongest matches, weakest gap, structured `strong` and `gap` parts next to the sentence) (FR-802, SC-801, SC-802).
+- [X] T001 [tier: full] Write `tests/Unit/MatchExplainerTest.php` for the React, TypeScript, GraphQL case and for determinism (SC-801, SC-802).
+- [X] T002 [tier: full] Add `reason`, `matched`, `missing` to `MatchResult` and fill `matched` and `missing` in `FallbackMatcher` for both `score` and `scoreText` (FR-801).
+- [X] T003 [tier: full] Build `MatchExplainer` (two strongest matches, weakest gap, structured `strong` and `gap` parts next to the sentence) (FR-802, SC-801, SC-802).
 
 ## Phase 2: Candidate-facing props
 **Goal**: scores with reasons on the pages a candidate sees.
