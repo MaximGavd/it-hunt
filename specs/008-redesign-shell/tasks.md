@@ -2,8 +2,8 @@
 
 ## Phase 1: Header and footer
 **Goal**: restyled, same behaviour.
-- [ ] T001 [tier: single] Restyle `app-header.tsx`: translucent bar with hairline border, logo, primary nav (Find jobs, For employers, How matching works), Settings chip showing language and currency, Join us (cta) or Profile.
-- [ ] T002 [tier: single] Restyle `app-footer.tsx`: brand column, three link groups, bottom row with the language and currency drop-up chips (desktop only).
+- [X] T001 [tier: single] Restyle `app-header.tsx`: translucent bar with hairline border, logo, primary nav (Find jobs, For employers, How matching works), Settings chip showing language and currency, Join us (cta) or Profile.
+- [X] T002 [tier: single] Restyle `app-footer.tsx`: brand column, three link groups, bottom row with the language and currency drop-up chips (desktop only).
 
 ## Phase 2: Sidebar and popup
 **Goal**: dashboard shell and settings popup.

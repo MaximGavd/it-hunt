@@ -12,6 +12,7 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
+import { footerGroups, headerAction, headerNav, settingsChipText } from '@/lib/shell-nav';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -198,5 +199,45 @@ describe('stepStates (StepTrack)', () => {
     it('leaves every step upcoming for an unknown stage', () => {
         expect(states('mystery')).toEqual(allUpcoming);
         expect(states(null)).toEqual(allUpcoming);
+    });
+});
+
+describe('shell header and footer (spec 008 phase 1)', () => {
+    const identity = (key: string) => key;
+
+    it('shows Join us to a guest and Profile to a signed-in user, never both', () => {
+        expect(headerAction(null, identity)).toEqual({ kind: 'join', label: 'Join us', href: '/login' });
+        expect(headerAction(undefined, identity)).toMatchObject({ kind: 'join' });
+        expect(headerAction({ id: 1 }, identity)).toEqual({ kind: 'profile', label: 'Profile', href: '/dashboard' });
+    });
+
+    it('translates labels through t()', () => {
+        expect(headerAction(null, () => 'X').label).toBe('X');
+        expect(headerNav(() => 'X').every((link) => link.label === 'X')).toBe(true);
+    });
+
+    it('lists the three primary header links', () => {
+        expect(headerNav(identity).map((link) => link.label)).toEqual(['Find jobs', 'For employers', 'How matching works']);
+        expect(headerNav(identity)[0].href).toBe('/jobs');
+    });
+
+    it('groups footer links as Candidates, Employers, IT-Hunt', () => {
+        const groups = footerGroups(identity);
+        expect(groups.map((group) => group.title)).toEqual(['Candidates', 'Employers', 'IT-Hunt']);
+        expect(groups.every((group) => group.links.length > 0)).toBe(true);
+    });
+
+    it('keeps the brand name untranslated', () => {
+        expect(footerGroups(() => 'X')[2].title).toBe('IT-Hunt');
+    });
+
+    it('points every link at a path on this site', () => {
+        const links = [...headerNav(identity), ...footerGroups(identity).flatMap((group) => group.links)];
+        expect(links.every((link) => link.href.startsWith('/'))).toBe(true);
+    });
+
+    it('shows language and currency on the settings chip, defaulting to English and EUR', () => {
+        expect(settingsChipText({ language: 'ro', currency: 'USD' }, identity)).toBe('Romanian · $ USD');
+        expect(settingsChipText(undefined, identity)).toBe('English · € EUR');
     });
 });
