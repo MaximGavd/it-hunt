@@ -1,4 +1,6 @@
 import { AppFooter } from '@/components/app-footer';
+import MatchBadge from '@/components/match-badge';
+import MatchRing from '@/components/match-ring';
 import NumberInput from '@/components/number-input';
 import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
@@ -11,17 +13,43 @@ import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type ContentTranslations, type TranslatedField } from '@/lib/content-translation';
 import { useFormat, useT } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
-import { buildSearchParams, isSlashShortcut, normalizeSort, parseSalaryFrom, type SortValue } from '@/lib/search-filters';
+import {
+    buildSearchParams,
+    companyInitials,
+    isSlashShortcut,
+    normalizeSort,
+    pageCount,
+    pageParams,
+    parseSalaryFrom,
+    resultTags,
+    type SortValue,
+} from '@/lib/search-filters';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
-import { Head, router, usePage } from '@inertiajs/react';
-import { Search as SearchIcon } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { BadgeCheck, ChevronLeft, ChevronRight, Search as SearchIcon, SearchX } from 'lucide-react';
 import { FormEventHandler, KeyboardEvent as ReactKeyboardEvent, useRef, useState } from 'react';
+
+interface JobMatch {
+    score: number;
+    category: string;
+    reason: string;
+    is_ai: boolean;
+}
+
+/** What the matcher goes on, sent only to a signed-in candidate with a profile (`null` otherwise). */
+interface MatchingOn {
+    seniority: string | null;
+    skills: string[];
+    languages: string[];
+    work_type: string | null;
+    gaps: ('skills' | 'seniority' | 'languages')[];
+}
 
 interface JobResult {
     id: number;
     slug: string;
     title: string;
-    company: { name: string | null; slug: string | null };
+    company: { name: string | null; slug: string | null; verified?: boolean };
     technologies: string[];
     required_skills: string[];
     seniority: string | null;
@@ -36,12 +64,15 @@ interface JobResult {
     published_at: string | null;
     /** Cached title translation that came with the page; `null` = none yet (spec 005). */
     translated: { title: TranslatedField | null };
+    /** Null for a guest, an employer and a candidate without a profile (spec 009). */
+    match: JobMatch | null;
 }
 
 interface SearchProps {
     results: JobResult[];
     meta: { page: number; per_page: number; total: number; ai: boolean };
     suggestions: string[];
+    matching_on: MatchingOn | null;
     applied_filters: Record<string, unknown> & { q?: string | null };
 }
 
@@ -82,7 +113,117 @@ function SearchTranslationLiveRegion() {
     );
 }
 
-export default function Search({ results, meta, suggestions, applied_filters }: SearchProps) {
+function ResultCard({ job }: { job: JobResult }) {
+    const { t } = useT();
+    const format = useFormat();
+    const tags = resultTags(job.required_skills, job.technologies, 6);
+    const posted = job.published_at ? format.date(job.published_at, { day: 'numeric', month: 'short' }) : '';
+
+    return (
+        <li className="bg-card group hover:border-foreground/40 relative flex gap-4 rounded-xl border p-5 transition-colors duration-200 ease-in-out">
+            <div
+                aria-hidden
+                className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+            >
+                {companyInitials(job.company.name)}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <TranslatedText
+                            as="h2"
+                            fieldKey={`vacancy:${job.id}:title`}
+                            original={job.title}
+                            hit={job.translated.title}
+                            href={`/jobs/${job.slug}`}
+                            className="text-lg font-semibold group-hover:underline"
+                            announce={false}
+                        />
+                        <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
+                            <span>{job.company.name}</span>
+                            {job.company.verified && (
+                                <span className="inline-flex items-center" title={t('Verified company')}>
+                                    <BadgeCheck className="text-success size-4" aria-hidden />
+                                    <span className="sr-only">{t('Verified company')}</span>
+                                </span>
+                            )}
+                            {job.location ? <span>· {job.location}</span> : null}
+                            {job.work_type ? <span>· {vacancyTagLabel(job.work_type, t)}</span> : null}
+                            {posted ? <span>· {t('Posted :date', { date: posted })}</span> : null}
+                        </p>
+                    </div>
+                    {job.match && (
+                        <div className="flex items-center gap-3">
+                            <MatchBadge category={job.match.category} />
+                            <MatchRing score={job.match.score} category={job.match.category} aiScored={job.match.is_ai} />
+                        </div>
+                    )}
+                </div>
+
+                {job.match?.reason ? <p className="text-muted-foreground text-sm">{t(job.match.reason)}</p> : null}
+
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                    <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
+                        {job.seniority && (
+                            <li>
+                                <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>
+                            </li>
+                        )}
+                        {tags.map((tag) => (
+                            <li key={tag}>
+                                <Badge variant="outline">{tag}</Badge>
+                            </li>
+                        ))}
+                    </ul>
+                    <VacancySalary original={job.salary?.original} variant="compact" />
+                </div>
+            </div>
+        </li>
+    );
+}
+
+/** "Matching on": the profile signals the match score goes on, with a hint for each one that is missing. */
+function MatchingOnAside({ profile }: { profile: MatchingOn }) {
+    const { t } = useT();
+    const rows: { label: string; value: string }[] = [
+        { label: t('Seniority'), value: profile.seniority ? vacancyTagLabel(profile.seniority, t) : '' },
+        { label: t('Skills'), value: profile.skills.slice(0, 8).join(', ') },
+        { label: t('Languages'), value: profile.languages.join(', ') },
+        { label: t('Work type'), value: profile.work_type ? vacancyTagLabel(profile.work_type, t) : '' },
+    ].filter((row) => row.value !== '');
+
+    return (
+        <aside aria-labelledby="matching-on-title" className="bg-card h-fit rounded-xl border p-5 lg:sticky lg:top-24">
+            <h2 id="matching-on-title" className="font-display text-base font-semibold">
+                {t('Matching on')}
+            </h2>
+            {rows.length > 0 && (
+                <dl className="mt-3 grid gap-3 text-sm">
+                    {rows.map((row) => (
+                        <div key={row.label}>
+                            <dt className="text-muted-foreground text-xs">{row.label}</dt>
+                            <dd className="mt-0.5">{row.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            {profile.gaps.length > 0 && (
+                <p className="text-muted-foreground mt-4 border-t pt-4 text-sm">
+                    {t('Add your :fields to sharpen your matches.', {
+                        fields: profile.gaps
+                            .map((gap) => (gap === 'skills' ? t('skills') : gap === 'seniority' ? t('seniority') : t('languages')))
+                            .join(', '),
+                    })}{' '}
+                    <Link href="/profile" className="text-foreground underline">
+                        {t('Update profile')}
+                    </Link>
+                </p>
+            )}
+        </aside>
+    );
+}
+
+export default function Search({ results, meta, suggestions, matching_on, applied_filters }: SearchProps) {
     const [q, setQ] = useState<string>((applied_filters.q as string) ?? '');
     const [seniority, setSeniority] = useState<string>((applied_filters.seniority as string) ?? '');
     const [workType, setWorkType] = useState<string>((applied_filters.work_type as string) ?? '');
@@ -241,87 +382,82 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
                 <SearchSalaryLiveRegion />
                 <SearchTranslationLiveRegion />
 
-                <div className="mt-6 grid gap-4">
-                    {results.map((job) => (
-                        <div
-                            key={job.id}
-                            className="group hover:border-foreground/50 hover:text-foreground relative rounded-xl border p-5 shadow-xs transition-colors duration-200 ease-in-out"
-                        >
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                                <div>
-                                    <TranslatedText
-                                        as="h2"
-                                        fieldKey={`vacancy:${job.id}:title`}
-                                        original={job.title}
-                                        hit={job.translated.title}
-                                        href={`/jobs/${job.slug}`}
-                                        className="text-lg font-semibold group-hover:underline"
-                                        announce={false}
-                                    />
-                                    <p className="text-muted-foreground text-sm">
-                                        {job.company.name}
-                                        {job.location ? ` · ${job.location}` : ''}
-                                        {job.work_type ? ` · ${vacancyTagLabel(job.work_type, t)}` : ''}
-                                    </p>
-                                </div>
-                                <VacancySalary original={job.salary?.original} variant="compact" />
-                            </div>
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                                {job.seniority && <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>}
-                                {[...new Set([...(job.required_skills ?? []), ...(job.technologies ?? [])])].slice(0, 6).map((tag) => (
-                                    <Badge key={tag} variant="outline">
-                                        {tag}
-                                    </Badge>
+                {!meta.ai && meta.total > 0 && (
+                    <p className="text-muted-foreground mt-3 text-sm" role="note">
+                        {t('These results are keyword matches. AI ranking is not available right now.')}
+                    </p>
+                )}
+
+                <div className={matching_on ? 'mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]' : 'mt-6'}>
+                    <div className="min-w-0">
+                        {results.length > 0 && (
+                            <ul className="grid gap-4">
+                                {results.map((job) => (
+                                    <ResultCard key={job.id} job={job} />
                                 ))}
+                            </ul>
+                        )}
+
+                        {meta.total === 0 && (
+                            <div className="bg-card rounded-xl border p-8 text-center">
+                                <SearchX className="text-muted-foreground mx-auto size-8" aria-hidden />
+                                <p className="mt-3 font-medium">{t('No jobs matched your search.')}</p>
+                                {suggestions.length > 0 && (
+                                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                        <span className="text-muted-foreground text-sm">{t('Try:')}</span>
+                                        {suggestions.map((s) => (
+                                            <button
+                                                key={s}
+                                                type="button"
+                                                onClick={() => {
+                                                    setQ(s);
+                                                    router.get('/jobs', { q: s }, { preserveState: true, replace: true });
+                                                }}
+                                                className="text-muted-foreground hover:text-foreground hover:border-foreground/40 focus-visible:ring-ring/50 cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]"
+                                            >
+                                                {s}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <Button type="button" variant="outline" className="mt-5" onClick={reset}>
+                                    {t('Reset')}
+                                </Button>
                             </div>
-                        </div>
-                    ))}
+                        )}
+
+                        {meta.total > meta.per_page && (
+                            <nav aria-label={t('Pagination')} className="mt-8 flex items-center justify-center gap-3">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={meta.page <= 1}
+                                    onClick={() => router.get('/jobs', pageParams(applied_filters, meta.page - 1), { preserveState: true })}
+                                >
+                                    <ChevronLeft className="size-4" aria-hidden />
+                                    {t('Previous')}
+                                </Button>
+                                <span className="text-muted-foreground num text-sm" aria-current="page">
+                                    {t('Page :page of :pages', {
+                                        page: format.number(meta.page),
+                                        pages: format.number(pageCount(meta.total, meta.per_page)),
+                                    })}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={meta.page >= pageCount(meta.total, meta.per_page)}
+                                    onClick={() => router.get('/jobs', pageParams(applied_filters, meta.page + 1), { preserveState: true })}
+                                >
+                                    {t('Next')}
+                                    <ChevronRight className="size-4" aria-hidden />
+                                </Button>
+                            </nav>
+                        )}
+                    </div>
+
+                    {matching_on && <MatchingOnAside profile={matching_on} />}
                 </div>
-
-                {meta.total === 0 && (
-                    <div className="mt-10 rounded-xl border p-8 text-center">
-                        <p className="font-medium">{t('No jobs matched your search.')}</p>
-                        {suggestions.length > 0 && (
-                            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                                <span className="text-muted-foreground text-sm">{t('Try:')}</span>
-                                {suggestions.map((s) => (
-                                    <button
-                                        key={s}
-                                        type="button"
-                                        onClick={() => {
-                                            setQ(s);
-                                            router.get('/jobs', { q: s }, { preserveState: true, replace: true });
-                                        }}
-                                        className="hover:bg-accent rounded-full border px-3 py-1 text-sm"
-                                    >
-                                        {s}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {meta.total > meta.per_page && (
-                    <div className="mt-8 flex items-center justify-center gap-2">
-                        {meta.page > 1 && (
-                            <Button
-                                variant="outline"
-                                onClick={() => router.get('/jobs', { ...applied_filters, page: meta.page - 1 }, { preserveState: true })}
-                            >
-                                {t('Previous')}
-                            </Button>
-                        )}
-                        {meta.page * meta.per_page < meta.total && (
-                            <Button
-                                variant="outline"
-                                onClick={() => router.get('/jobs', { ...applied_filters, page: meta.page + 1 }, { preserveState: true })}
-                            >
-                                {t('Next')}
-                            </Button>
-                        )}
-                    </div>
-                )}
             </main>
             <AppFooter />
         </>

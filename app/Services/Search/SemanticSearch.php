@@ -43,7 +43,7 @@ class SemanticSearch
         // TODO(001-US1/AI): when config('ai.enabled') and pgvector are available,
         // embed the query and rank by cosine similarity instead.
         $builder = Vacancy::query()
-            ->with('company:id,name,slug')
+            ->with('company:id,name,slug,verification_status')
             ->where('status', 'published');
 
         $this->applyFilters($builder, $filters);
@@ -171,6 +171,7 @@ class SemanticSearch
             'company' => [
                 'name' => $vacancy->company?->name,
                 'slug' => $vacancy->company?->slug,
+                'verified' => $vacancy->company?->isVerified() ?? false,
             ],
             'technologies' => $vacancy->technologies ?? [],
             'required_skills' => $vacancy->required_skills ?? [],

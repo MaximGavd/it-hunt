@@ -81,8 +81,46 @@ class SearchController extends Controller
                 'ai' => $result['ai'],
             ],
             'suggestions' => $result['suggestions'],
+            'matching_on' => $this->matchingOn($request),
             'applied_filters' => array_merge(['q' => $query], $filters, ['sort' => $sort]),
         ]);
+    }
+
+    /**
+     * What the matcher goes on, for the "Matching on" aside (spec 011 FR-5): the
+     * candidate's own profile signals plus the empty ones as `gaps`. `null` for
+     * everyone except a candidate with a profile.
+     *
+     * @return array{seniority: ?string, skills: list<string>, languages: list<string>, work_type: ?string, gaps: list<string>}|null
+     */
+    private function matchingOn(Request $request): ?array
+    {
+        $user = $request->user();
+        $profile = $user?->isCandidate() ? $user->candidateProfile : null;
+
+        if ($profile === null) {
+            return null;
+        }
+
+        $skills = collect([...($profile->skills ?? []), ...($profile->technologies ?? [])])
+            ->filter(fn ($skill) => is_string($skill) && trim($skill) !== '')
+            ->unique(fn (string $skill) => mb_strtolower($skill))
+            ->values()
+            ->all();
+        $languages = array_values(array_filter($profile->languages ?? [], fn ($language) => is_string($language) && trim($language) !== ''));
+        $seniority = $profile->seniority ?: null;
+
+        return [
+            'seniority' => $seniority,
+            'skills' => $skills,
+            'languages' => $languages,
+            'work_type' => $profile->work_type ?: null,
+            'gaps' => array_values(array_filter([
+                $skills === [] ? 'skills' : null,
+                $seniority === null ? 'seniority' : null,
+                $languages === [] ? 'languages' : null,
+            ])),
+        ];
     }
 
     /**

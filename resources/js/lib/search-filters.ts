@@ -1,5 +1,7 @@
 /** Pure helpers for the job search page: sort values, query params and the "/" shortcut (spec 011). */
 
+import { formatTag } from '@/lib/labels';
+
 export const SORT_VALUES = ['relevance', 'newest', 'salary'] as const;
 export type SortValue = (typeof SORT_VALUES)[number];
 
@@ -33,6 +35,46 @@ export function buildSearchParams(state: SearchState): Record<string, string | n
     if (state.salary_min !== '') params.salary_min = state.salary_min;
     if (state.sort !== 'relevance') params.sort = state.sort;
     return params;
+}
+
+/** Up to two leading letters of a company name for the logo tile; `?` when there is no name. */
+export function companyInitials(name: string | null | undefined): string {
+    const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return '?';
+    return words
+        .slice(0, 2)
+        .map((word) => word.charAt(0).toUpperCase())
+        .join('');
+}
+
+/** Skills and stack as card tags: duplicates (any case) dropped, first letter capital via `formatTag`, at most `limit`. */
+export function resultTags(skills: string[] | null | undefined, technologies: string[] | null | undefined, limit: number): string[] {
+    const seen = new Set<string>();
+    const tags: string[] = [];
+    for (const raw of [...(skills ?? []), ...(technologies ?? [])]) {
+        const key = raw.trim().toLowerCase();
+        if (key === '' || seen.has(key)) continue;
+        seen.add(key);
+        tags.push(formatTag(raw));
+    }
+    return tags.slice(0, Math.max(0, limit));
+}
+
+/** Query params for another page of the same search: every applied filter that has a value, the default sort left out, `page` only past the first. */
+export function pageParams(applied: Record<string, unknown>, page: number): Record<string, string | number | boolean | string[]> {
+    const params: Record<string, string | number | boolean | string[]> = {};
+    for (const [key, value] of Object.entries(applied)) {
+        const empty = value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+        if (empty || (key === 'sort' && value === 'relevance') || key === 'page') continue;
+        params[key] = value as string | number | boolean | string[];
+    }
+    if (page > 1) params.page = page;
+    return params;
+}
+
+/** Number of result pages; always at least one. */
+export function pageCount(total: number, perPage: number): number {
+    return perPage > 0 ? Math.max(1, Math.ceil(total / perPage)) : 1;
 }
 
 /** A bare "/" pressed anywhere except inside an editable field. */

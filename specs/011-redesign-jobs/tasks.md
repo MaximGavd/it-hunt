@@ -11,9 +11,9 @@
 
 ## Phase 3: Results
 **Goal**: cards and aside.
-- [ ] T004 [tier: single] Rebuild the result card with `MatchRing`, `MatchBadge`, reason line, tags through the shared formatter, `VacancySalary` with a spaced range.
-- [ ] T005 [tier: single] Add the "Matching on" aside for signed-in candidates with a profile, the profile-gap hint, and the keyword-match note when `meta.ai` is false.
-- [ ] T006 [tier: single] Restyle pagination and the empty state.
+- [X] T004 [tier: single] Rebuild the result card with `MatchRing`, `MatchBadge`, reason line, tags through the shared formatter, `VacancySalary` with a spaced range.
+- [X] T005 [tier: single] Add the "Matching on" aside for signed-in candidates with a profile, the profile-gap hint, and the keyword-match note when `meta.ai` is false.
+- [X] T006 [tier: single] Restyle pagination and the empty state.
 
 ## Phase 4: Checks
 **Goal**: nothing regressed.

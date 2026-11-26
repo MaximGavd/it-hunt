@@ -102,6 +102,57 @@ class MatchPropsTest extends TestCase
         $this->assertNull($results[0]['match']);
     }
 
+    public function test_search_cards_carry_the_company_verified_flag(): void
+    {
+        $this->makeVacancy($this->makeCompany(true, 'Verified Co'), ['title' => 'Verified Job']);
+        $this->makeVacancy($this->makeCompany(false, 'Pending Co'), ['title' => 'Pending Job']);
+
+        $results = collect($this->get('/jobs')->assertOk()->inertiaPage()['props']['results'])->keyBy('title');
+
+        $this->assertTrue($results['Verified Job']['company']['verified']);
+        $this->assertFalse($results['Pending Job']['company']['verified']);
+    }
+
+    public function test_search_has_matching_on_for_a_candidate_with_a_profile(): void
+    {
+        $this->makeVacancy($this->makeCompany());
+        $candidate = $this->makeCandidate([
+            'seniority' => 'senior',
+            'skills' => ['React', 'TypeScript'],
+            'technologies' => ['React', 'Next.js'],
+            'languages' => ['English', 'Romanian'],
+            'work_type' => 'remote',
+        ]);
+
+        $matchingOn = $this->actingAs($candidate)->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on'];
+
+        $this->assertSame('senior', $matchingOn['seniority']);
+        $this->assertSame(['React', 'TypeScript', 'Next.js'], $matchingOn['skills']);
+        $this->assertSame(['English', 'Romanian'], $matchingOn['languages']);
+        $this->assertSame('remote', $matchingOn['work_type']);
+        $this->assertSame([], $matchingOn['gaps']);
+    }
+
+    public function test_matching_on_lists_the_profile_gaps(): void
+    {
+        $this->makeVacancy($this->makeCompany());
+        $candidate = $this->makeCandidate(['seniority' => null, 'skills' => [], 'technologies' => [], 'languages' => []]);
+
+        $matchingOn = $this->actingAs($candidate)->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on'];
+
+        $this->assertSame([], $matchingOn['skills']);
+        $this->assertSame(['skills', 'seniority', 'languages'], $matchingOn['gaps']);
+    }
+
+    public function test_matching_on_is_null_for_a_guest_an_employer_and_a_candidate_without_a_profile(): void
+    {
+        $this->makeVacancy($this->makeCompany());
+
+        $this->assertNull($this->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on']);
+        $this->assertNull($this->actingAs(User::factory()->create(['role' => 'employer']))->get('/jobs')->inertiaPage()['props']['matching_on']);
+        $this->assertNull($this->actingAs(User::factory()->create(['role' => 'candidate']))->get('/jobs')->inertiaPage()['props']['matching_on']);
+    }
+
     public function test_search_scores_only_the_page_without_extra_queries_per_result(): void
     {
         $company = $this->makeCompany();

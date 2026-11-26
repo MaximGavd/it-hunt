@@ -13,7 +13,16 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
-import { buildSearchParams, isSlashShortcut, normalizeSort, parseSalaryFrom } from '@/lib/search-filters';
+import {
+    buildSearchParams,
+    companyInitials,
+    isSlashShortcut,
+    normalizeSort,
+    pageCount,
+    pageParams,
+    parseSalaryFrom,
+    resultTags,
+} from '@/lib/search-filters';
 import {
     footerGroups,
     headerAction,
@@ -483,5 +492,35 @@ describe('isSlashShortcut (spec 011, T002)', () => {
         expect(isSlashShortcut(ev('/', { tagName: 'INPUT' }))).toBe(false);
         expect(isSlashShortcut(ev('/', { tagName: 'TEXTAREA' }))).toBe(false);
         expect(isSlashShortcut(ev('/', { tagName: 'DIV', isContentEditable: true }))).toBe(false);
+    });
+});
+
+describe('result card helpers (spec 011, T004-T006)', () => {
+    it('companyInitials takes up to two leading letters, uppercase', () => {
+        expect(companyInitials('Acme Corp')).toBe('AC');
+        expect(companyInitials('  endava ')).toBe('E');
+        expect(companyInitials('one two three')).toBe('OT');
+        expect(companyInitials(null)).toBe('?');
+        expect(companyInitials('')).toBe('?');
+    });
+
+    it('resultTags merges skills and stack, drops case-insensitive duplicates, formats and limits', () => {
+        expect(resultTags(['react', 'node_js'], ['React', 'docker'], 6)).toEqual(['React', 'Node js', 'Docker']);
+        expect(resultTags(['a', 'b', 'c', 'd'], [], 2)).toEqual(['A', 'B']);
+        expect(resultTags([], [], 6)).toEqual([]);
+        expect(resultTags(undefined, ['go'], 6)).toEqual(['Go']);
+    });
+
+    it('pageParams keeps the applied filters, drops empties and the default sort, adds page past the first', () => {
+        const applied = { q: 'react', seniority: null, work_type: '', technologies: [], salary_min: 3000, sort: 'relevance', page: 4 };
+        expect(pageParams(applied, 1)).toEqual({ q: 'react', salary_min: 3000 });
+        expect(pageParams({ ...applied, sort: 'newest' }, 3)).toEqual({ q: 'react', salary_min: 3000, sort: 'newest', page: 3 });
+    });
+
+    it('pageCount rounds up and is at least one', () => {
+        expect(pageCount(0, 20)).toBe(1);
+        expect(pageCount(20, 20)).toBe(1);
+        expect(pageCount(21, 20)).toBe(2);
+        expect(pageCount(100, 0)).toBe(1);
     });
 });
