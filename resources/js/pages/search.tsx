@@ -12,7 +12,7 @@ import { VacancySalary } from '@/components/vacancy-salary';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type ContentTranslations, type TranslatedField } from '@/lib/content-translation';
 import { relativeTime } from '@/lib/dashboard';
-import { avatarTone, type AvatarTone } from '@/lib/home-content';
+import { companyTone } from '@/lib/home-content';
 import { useFormat, useT } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
 import {
@@ -128,14 +128,6 @@ function SearchTranslationLiveRegion() {
             {arrived ? t('Job titles translated automatically') : ''}
         </div>
     );
-}
-
-/** Stable logo-tile colours per company: the same name always lands on the same tone. */
-function companyTone(name: string | null): AvatarTone {
-    let hash = 0;
-    for (const char of name ?? '') hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-
-    return avatarTone(hash);
 }
 
 const tagClass = 'text-text-secondary inline-flex h-[26px] items-center rounded-md bg-[#1c1c25] px-2.5 text-[13px]';

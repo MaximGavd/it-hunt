@@ -61,7 +61,7 @@ import {
     userInitials,
 } from '@/lib/shell-nav';
 import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
-import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
+import { applyPanelState, boardTags, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { describe, expect, it } from 'vitest';
@@ -751,6 +751,26 @@ describe('headerTags (spec 012, T001)', () => {
         const tags = headerTags({ seniority: null, work_type: '', employment_type: undefined, technologies: ['PHP', 'php', ' '] }, identity);
         expect(tags).toEqual(['PHP']);
         expect(headerTags({}, identity)).toEqual([]);
+    });
+});
+
+describe('boardTags (024 fidelity, Vacancy board)', () => {
+    const identity = (key: string) => key;
+
+    it('puts the three board tags first, with the employment type worded as the board does', () => {
+        const tags = boardTags(
+            { seniority: 'senior', work_type: 'remote', employment_type: 'full', technologies: ['laravel', 'Laravel', 'vue'] },
+            identity,
+        );
+        expect(tags.primary).toEqual(['Senior', 'Remote', 'Full-time']);
+        expect(tags.stack).toEqual(['Laravel', 'Vue']);
+    });
+
+    it('skips what the vacancy does not have', () => {
+        const tags = boardTags({ seniority: null, work_type: 'hybrid', employment_type: 'part', technologies: [' '] }, identity);
+        expect(tags.primary).toEqual(['Hybrid', 'Part-time']);
+        expect(tags.stack).toEqual([]);
+        expect(boardTags({}, identity)).toEqual({ primary: [], stack: [] });
     });
 });
 

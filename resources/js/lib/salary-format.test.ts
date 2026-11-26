@@ -1,5 +1,5 @@
 import { createFormatter } from '@/lib/i18n';
-import { convertRange, formatSalaryRangeLabel, roundDisplay, roundRange } from '@/lib/salary-format';
+import { convertRange, currencyLabel, formatSalaryRangeLabel, roundDisplay, roundRange } from '@/lib/salary-format';
 import { describe, expect, it } from 'vitest';
 
 describe('salary-format', () => {
@@ -93,6 +93,18 @@ describe('salary-format', () => {
         it('keeps the plain digits when no formatter is given', () => {
             expect(formatSalaryRangeLabel(2000, 3200, 'EUR')).toBe('2000 – 3200 EUR');
             expect(formatSalaryRangeLabel(null, null, 'EUR', createFormatter('ru').number)).toBeNull();
+        });
+    });
+
+    describe('currencyLabel', () => {
+        it('writes the symbol before the code, as the Vacancy board does', () => {
+            expect(currencyLabel('EUR')).toBe('€ EUR');
+            expect(currencyLabel('usd')).toBe('$ USD');
+        });
+
+        it('falls back to the bare code when the currency is unknown or empty', () => {
+            expect(currencyLabel('XXX-')).toBe('XXX-');
+            expect(currencyLabel('')).toBe('');
         });
     });
 });

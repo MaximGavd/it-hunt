@@ -1,9 +1,7 @@
 import { AppFooter } from '@/components/app-footer';
-import { Breadcrumbs } from '@/components/breadcrumbs';
 import FactorBars from '@/components/factor-bars';
 import FileDrop from '@/components/file-drop';
 import InputError from '@/components/input-error';
-import MatchBadge from '@/components/match-badge';
 import MatchRing from '@/components/match-ring';
 import { TranslatedText } from '@/components/translated-text';
 import { Badge } from '@/components/ui/badge';
@@ -13,15 +11,17 @@ import { Label } from '@/components/ui/label';
 import { VacancySalary } from '@/components/vacancy-salary';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type TranslatedField } from '@/lib/content-translation';
-import { useFormat, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
-import { vacancyTagLabel } from '@/lib/labels';
-import { companyInitials, resultTags } from '@/lib/search-filters';
+import { relativeTime } from '@/lib/dashboard';
+import { companyTone } from '@/lib/home-content';
+import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { categoryColor, matchCategoryLabel, vacancyTagLabel } from '@/lib/labels';
+import { companyInitials } from '@/lib/search-filters';
 import { copyText, vacancyPageUrl } from '@/lib/share-link';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
-import { applyPanelState, factorNotes, headerTags, skillMarks, type FactorMatch } from '@/lib/vacancy-detail';
+import { applyPanelState, boardTags, factorNotes, skillMarks, type FactorMatch, type SkillState } from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { BadgeCheck, Check, CircleCheck, LoaderCircle, Minus, Share2 } from 'lucide-react';
+import { Check, CircleCheck, FileText, LoaderCircle, Share } from 'lucide-react';
 import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
 interface VacancyMatch extends FactorMatch {
@@ -77,51 +77,46 @@ interface VacancyProps {
     isCandidate: boolean;
 }
 
+/** Card of the Vacancy board: surface, 1 px border, 20 px radius. */
+const card = 'rounded-[20px] border border-[#23232c] bg-[#131319]';
+const sectionTitle = 'font-display text-xl font-semibold';
+const fieldClass =
+    'h-12 rounded-[10px] border-[#262630] bg-[#0f0f14] px-4 text-[15px] shadow-none placeholder:text-[#7e7e8a] hover:border-[#3a3a46] md:text-[15px]';
+const labelClass = 'text-sm leading-normal text-[#c9c9d1]';
+
+const skillChip: Record<SkillState, string> = {
+    have: 'border-[rgba(45,212,164,0.28)] bg-[rgba(45,212,164,0.08)] text-[#e4e4e9]',
+    lack: 'border-[#34343f] bg-transparent text-[#9a9aa6]',
+    unknown: 'border-[#1c1c25] bg-[#1c1c25] text-[#e4e4e9]',
+};
+
+function Separator() {
+    return (
+        <span aria-hidden="true" className="text-[#4a4a55]">
+            ·
+        </span>
+    );
+}
+
 function SimilarJobCard({ job }: { job: SimilarJob }) {
     const { t } = useT();
-    const tags = resultTags(job.required_skills, job.technologies, 4);
+    const workType = job.work_type ? vacancyTagLabel(job.work_type, t) : null;
 
     return (
-        <li className="bg-card group hover:border-foreground/40 relative flex gap-3 rounded-xl border p-4 transition-colors duration-200 ease-in-out">
-            <div
-                aria-hidden
-                className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-            >
-                {companyInitials(job.company.name)}
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="min-w-0">
-                    <h3 className="font-semibold">
-                        <Link href={`/jobs/${job.slug}`} className="group-hover:underline after:absolute after:inset-0">
-                            {job.title}
-                        </Link>
-                    </h3>
-                    <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
-                        <span>{job.company.name}</span>
-                        {job.company.verified && (
-                            <span className="inline-flex items-center" title={t('Verified company')}>
-                                <BadgeCheck className="text-success size-4" aria-hidden />
-                                <span className="sr-only">{t('Verified company')}</span>
-                            </span>
-                        )}
-                        {job.location ? <span>· {job.location}</span> : null}
-                        {job.work_type ? <span>· {vacancyTagLabel(job.work_type, t)}</span> : null}
-                    </p>
+        <li className="group relative flex flex-col gap-2.5 rounded-2xl border border-[#23232c] bg-[#131319] p-5 transition-colors duration-200 ease-in-out hover:border-[#4a4a57]">
+            <span className="text-[13px] text-[#9a9aa6]">{job.company.name}</span>
+            <h3 className="font-display text-[17px] font-semibold text-[#ececf0] transition-colors duration-200 ease-in-out group-hover:text-white">
+                <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0">
+                    {job.title}
+                </Link>
+            </h3>
+            {job.salary || workType ? (
+                <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-[#b4b4be]">
+                    {job.salary && <VacancySalary original={job.salary.original} variant="line" />}
+                    {job.salary && workType ? <Separator /> : null}
+                    {workType ? <span>{workType}</span> : null}
                 </div>
-                <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
-                    {job.seniority && (
-                        <li>
-                            <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>
-                        </li>
-                    )}
-                    {tags.map((tag) => (
-                        <li key={tag}>
-                            <Badge variant="outline">{tag}</Badge>
-                        </li>
-                    ))}
-                </ul>
-                {job.salary && <VacancySalary original={job.salary.original} variant="compact" />}
-            </div>
+            ) : null}
         </li>
     );
 }
@@ -129,14 +124,15 @@ function SimilarJobCard({ job }: { job: SimilarJob }) {
 export default function Vacancy({ vacancy, company, translated, match = null, similar = [], alreadyApplied, canApply, isCandidate }: VacancyProps) {
     const { auth, flash } = usePage<SharedData & { flash?: { success?: string } }>().props;
     const isGuest = !auth?.user;
-    const { t } = useT();
-    const format = useFormat();
-    const tags = headerTags(vacancy, t);
-    const primaryTagCount = [vacancy.seniority, vacancy.work_type, vacancy.employment_type].filter(Boolean).length;
+    const { t, locale } = useT();
+    const tags = boardTags(vacancy, t);
     const skills = skillMarks(vacancy.required_skills, match);
+    const showLegend = skills.some((skill) => skill.state !== 'unknown');
     const panel = applyPanelState({ status: vacancy.status, alreadyApplied, canApply, isCandidate, isGuest });
     const notes = factorNotes(vacancy, match, t);
-    const posted = vacancy.published_at ? format.date(vacancy.published_at, { day: 'numeric', month: 'short' }) : '';
+    const posted = vacancy.published_at ? relativeTime(vacancy.published_at, new Date(), locale) : '';
+    const tone = companyTone(company.name);
+    const companySize = company.size ? t(':size people', { size: company.size.replace('-', '–') }) : '';
 
     const { data, setData, post, processing, errors, clearErrors } = useForm<{
         guest_name: string;
@@ -168,228 +164,332 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
         post(`/vacancies/${vacancy.id}/apply`, { preserveScroll: true, forceFormData: true });
     };
 
+    const message = (
+        <div className="flex flex-col gap-1.5">
+            <Label htmlFor="cover_note" className={labelClass}>
+                {t('Message (optional)')}
+            </Label>
+            <textarea
+                id="cover_note"
+                value={data.cover_note}
+                onChange={(e) => setData('cover_note', e.target.value)}
+                rows={3}
+                className="focus-visible:ring-ring/50 resize-y rounded-[10px] border border-[#262630] bg-[#0f0f14] px-4 py-3 text-[15px] leading-normal text-[#f4f4f6] transition-colors duration-200 ease-in-out outline-none placeholder:text-[#7e7e8a] hover:border-[#3a3a46] focus-visible:ring-[3px]"
+                placeholder={t('A short note to the employer…')}
+            />
+            <InputError message={errors.cover_note} />
+        </div>
+    );
+
+    const applyButton = (label: string) => (
+        <Button type="submit" variant="cta" size="xl" disabled={processing} className="h-auto min-h-14 w-full py-2 text-[17px] whitespace-normal">
+            {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
+            {label}
+        </Button>
+    );
+
     return (
         <>
             <Head title={vacancy.title} />
             <AppHeaderLayout />
-            <main className="mx-auto min-h-[90vh] w-full max-w-6xl px-4 py-[var(--spacing-body-y)]">
-                <div className="mb-6">
-                    <Breadcrumbs
-                        breadcrumbs={[
-                            { title: t('Home'), href: '/' },
-                            { title: t('Find jobs'), href: '/jobs' },
-                            { title: vacancy.title, href: `/jobs/${vacancy.slug}` },
-                        ]}
-                    />
-                </div>
-                <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-                    <div className="grid min-w-0 gap-6">
-                        {/* ── Header card ───────────────────────────────────────── */}
-                        <header className="bg-card flex gap-4 rounded-xl border p-6">
-                            <div
-                                aria-hidden
-                                className="bg-muted text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-xl text-lg font-semibold"
-                            >
-                                {companyInitials(company.name)}
-                            </div>
-                            <div className="flex min-w-0 flex-1 flex-col gap-3">
-                                <div className="flex flex-wrap items-start justify-between gap-4">
-                                    <div className="min-w-0">
+            <main className="mx-auto min-h-[90vh] w-full max-w-[1200px] px-6 py-[var(--spacing-body-y)]">
+                <div className="flex flex-col gap-7">
+                    <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-sm">
+                        <Link href="/jobs" className="text-[#8b8b96] transition-colors duration-200 ease-in-out hover:text-white">
+                            {t('Jobs')}
+                        </Link>
+                        <span aria-hidden="true" className="text-[#4a4a55]">
+                            /
+                        </span>
+                        <span aria-current="page" className="text-[#c9c9d1]">
+                            {vacancy.title}
+                        </span>
+                    </nav>
+
+                    <div className="flex flex-wrap items-start gap-7">
+                        {/* ── Main column ───────────────────────────────────────── */}
+                        <article className="flex min-w-0 flex-[999_1_620px] flex-col gap-6">
+                            <header className={`${card} flex flex-col gap-6 p-8`}>
+                                <div className="flex flex-wrap items-start gap-5">
+                                    <span
+                                        aria-hidden="true"
+                                        className="font-display flex size-[72px] shrink-0 items-center justify-center rounded-2xl text-2xl font-semibold"
+                                        style={{ backgroundColor: tone.background, color: tone.color }}
+                                    >
+                                        {companyInitials(company.name)}
+                                    </span>
+                                    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
                                         <TranslatedText
                                             as="h1"
                                             fieldKey={`vacancy:${vacancy.id}:title`}
                                             original={vacancy.title}
                                             hit={translated.title}
-                                            className="font-display text-2xl font-semibold sm:text-3xl"
+                                            className="font-display text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-semibold tracking-[-0.025em]"
                                         />
-                                        <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-1.5 text-sm">
-                                            <span>{company.name}</span>
+                                        <div className="flex flex-wrap items-center gap-2.5 text-[15px] text-[#b4b4be]">
+                                            <a href="#company" className="font-medium text-[#f4f4f6] hover:text-white">
+                                                {company.name}
+                                            </a>
                                             {company.verified && (
-                                                <span className="inline-flex items-center" title={t('Verified company')}>
-                                                    <BadgeCheck className="text-success size-4" aria-hidden />
-                                                    <span className="sr-only">{t('Verified company')}</span>
+                                                <span className="text-success inline-flex items-center gap-1 text-[13px]">
+                                                    <Check className="size-[13px]" strokeWidth={3} aria-hidden />
+                                                    {t('Verified company')}
                                                 </span>
                                             )}
-                                            {vacancy.location ? <span>· {vacancy.location}</span> : null}
-                                            {posted ? <span>· {t('Posted :date', { date: posted })}</span> : null}
-                                        </p>
+                                            {vacancy.location ? (
+                                                <>
+                                                    <Separator />
+                                                    <span>{vacancy.location}</span>
+                                                </>
+                                            ) : null}
+                                            {posted ? (
+                                                <>
+                                                    <Separator />
+                                                    <span className="text-[#8b8b96]">{t('Posted :date', { date: posted })}</span>
+                                                </>
+                                            ) : null}
+                                        </div>
                                     </div>
-                                    <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
-                                        {vacancy.salary && (
-                                            <div>
-                                                <VacancySalary original={vacancy.salary.original} />
-                                                <p className="text-muted-foreground text-xs">{t('per month')}</p>
-                                            </div>
-                                        )}
-                                        <Button type="button" variant="outline" size="sm" onClick={share}>
-                                            {shareState === 'copied' ? <Check aria-hidden /> : <Share2 aria-hidden />}
-                                            {t('Share')}
+                                    <div className="flex flex-col items-end gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={share}
+                                            aria-label={t('Share job')}
+                                            className="size-11 rounded-[10px] border-[#2c2c36] bg-transparent text-[#c9c9d1] shadow-none hover:border-[#45454f] hover:bg-[#1c1c25] hover:text-[#c9c9d1]"
+                                        >
+                                            {shareState === 'copied' ? (
+                                                <Check className="size-[18px]" aria-hidden />
+                                            ) : (
+                                                <Share className="size-[18px]" aria-hidden />
+                                            )}
                                         </Button>
-                                        <p role="status" className="text-muted-foreground min-h-4 text-xs">
+                                        <p role="status" className="text-xs text-[#8b8b96]">
                                             {shareState === 'copied' ? t('Link copied') : shareState === 'failed' ? t('Could not copy the link') : ''}
                                         </p>
                                     </div>
                                 </div>
 
-                                <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
-                                    {vacancy.status === 'closed' && (
-                                        <li>
-                                            <Badge variant="destructive">{t('Closed')}</Badge>
-                                        </li>
-                                    )}
-                                    {tags.map((tag, index) => (
-                                        <li key={tag}>
-                                            <Badge variant={index < primaryTagCount ? 'secondary' : 'outline'}>{tag}</Badge>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                {vacancy.languages.length > 0 && (
-                                    <p className="text-muted-foreground text-sm">
-                                        {t('Languages: :languages', { languages: vacancy.languages.join(', ') })}
-                                    </p>
-                                )}
-                            </div>
-                        </header>
-
-                        {/* ── Description ───────────────────────────────────────── */}
-                        <section className="bg-card rounded-xl border p-6" aria-labelledby="vacancy-description-title">
-                            <h2 id="vacancy-description-title" className="font-display mb-3 text-lg font-semibold">
-                                {t('About the role')}
-                            </h2>
-                            <TranslatedText
-                                as="article"
-                                fieldKey={`vacancy:${vacancy.id}:description`}
-                                original={vacancy.description}
-                                hit={translated.description}
-                                className="prose prose-neutral dark:prose-invert max-w-none whitespace-pre-line"
-                                labelFirst
-                                announce={translated.title !== null}
-                            />
-                        </section>
-
-                        {/* ── Requirements ──────────────────────────────────────── */}
-                        {skills.length > 0 && (
-                            <section className="bg-card rounded-xl border p-6" aria-labelledby="vacancy-requirements-title">
-                                <h2 id="vacancy-requirements-title" className="font-display mb-3 text-lg font-semibold">
-                                    {t('Required skills')}
-                                </h2>
-                                <ul className="flex flex-wrap gap-2">
-                                    {skills.map((skill) => (
-                                        <li key={skill.label} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm">
-                                            <span className="font-medium">{skill.label}</span>
-                                            {skill.state === 'have' && (
-                                                <span className="text-success inline-flex items-center gap-1 text-xs font-medium">
-                                                    <Check className="size-3.5" aria-hidden />
-                                                    {t('You have it')}
-                                                </span>
-                                            )}
-                                            {skill.state === 'lack' && (
-                                                <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-                                                    <Minus className="size-3.5" aria-hidden />
-                                                    {t('Not on your profile')}
-                                                </span>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
-
-                        {/* ── Company ───────────────────────────────────────────── */}
-                        {company.name && (
-                            <section className="bg-card rounded-xl border p-6" aria-labelledby="vacancy-company-title">
-                                <h2 id="vacancy-company-title" className="font-display mb-3 text-lg font-semibold">
-                                    {t('About the company')}
-                                </h2>
-                                <div className="flex items-center gap-4">
-                                    <div
-                                        aria-hidden
-                                        className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                                    >
-                                        {companyInitials(company.name)}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="flex items-center gap-1.5 font-medium">
-                                            <span>{company.name}</span>
-                                            {company.verified && (
-                                                <span className="inline-flex items-center" title={t('Verified company')}>
-                                                    <BadgeCheck className="text-success size-4" aria-hidden />
-                                                    <span className="sr-only">{t('Verified company')}</span>
-                                                </span>
-                                            )}
-                                        </p>
-                                        {company.size && (
-                                            <p className="text-muted-foreground text-sm">{t('Company size: :size', { size: company.size })}</p>
+                                {tags.primary.length > 0 || tags.stack.length > 0 || vacancy.status === 'closed' || vacancy.languages.length > 0 ? (
+                                    <div className="flex flex-col gap-3">
+                                        {tags.primary.length > 0 || tags.stack.length > 0 || vacancy.status === 'closed' ? (
+                                            <ul className="flex flex-wrap gap-2" aria-label={t('Tags')}>
+                                                {vacancy.status === 'closed' && (
+                                                    <li>
+                                                        <Badge variant="destructive">{t('Closed')}</Badge>
+                                                    </li>
+                                                )}
+                                                {tags.primary.map((tag) => (
+                                                    <li
+                                                        key={`primary:${tag}`}
+                                                        className="inline-flex h-[30px] items-center rounded-[7px] bg-[#1c1c25] px-3 text-sm text-[#e4e4e9]"
+                                                    >
+                                                        {tag}
+                                                    </li>
+                                                ))}
+                                                {tags.stack.map((tag) => (
+                                                    <li
+                                                        key={`stack:${tag}`}
+                                                        className="inline-flex h-[30px] items-center rounded-[7px] border border-[#2c2c36] px-3 text-sm text-[#b4b4be]"
+                                                    >
+                                                        {tag}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        ) : null}
+                                        {vacancy.languages.length > 0 && (
+                                            <p className="text-sm text-[#b4b4be]">
+                                                <span className="text-[#8b8b96]">{t('Languages:')}</span> {vacancy.languages.join(', ')}
+                                            </p>
                                         )}
                                     </div>
+                                ) : null}
+
+                                {vacancy.salary && <VacancySalary original={vacancy.salary.original} variant="hero" />}
+                            </header>
+
+                            <section aria-labelledby="vacancy-description-title" className={`${card} flex flex-col gap-7 p-8`}>
+                                <div className="flex flex-col gap-3">
+                                    <h2 id="vacancy-description-title" className={sectionTitle}>
+                                        {t('About the role')}
+                                    </h2>
+                                    <TranslatedText
+                                        as="div"
+                                        fieldKey={`vacancy:${vacancy.id}:description`}
+                                        original={vacancy.description}
+                                        hit={translated.description}
+                                        className="text-base leading-[1.7] whitespace-pre-line text-[#c9c9d1]"
+                                        labelFirst
+                                        announce={translated.title !== null}
+                                    />
                                 </div>
-                            </section>
-                        )}
-                    </div>
 
-                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={t('Apply')}>
-                        {flash?.success && (
-                            <p
-                                role="status"
-                                className="bg-success/10 text-success rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] p-4 text-sm font-medium"
-                            >
-                                {flash.success}
-                            </p>
-                        )}
-
-                        {/* ── Match panel (signed-in candidate) ─────────────────── */}
-                        {panel === 'candidate' && match && (
-                            <section className="bg-card grid gap-4 rounded-xl border p-6" aria-labelledby="vacancy-match-title">
-                                <h2 id="vacancy-match-title" className="font-display text-lg font-semibold">
-                                    {t('Your match')}
-                                </h2>
-                                <div className="flex items-center gap-4">
-                                    <MatchRing score={match.score} category={match.category} aiScored={match.is_ai} size={72} />
-                                    <div className="flex min-w-0 flex-col items-start gap-1.5">
-                                        <MatchBadge category={match.category} />
-                                        {match.reason ? <p className="text-muted-foreground text-sm">{t(match.reason)}</p> : null}
+                                {skills.length > 0 && (
+                                    <div className="flex flex-col gap-3.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <h2 className={sectionTitle}>{t('Required skills')}</h2>
+                                            {showLegend && (
+                                                <span aria-hidden="true" className="text-[13px] text-[#8b8b96]">
+                                                    <span className="text-success">●</span> {t('you have it')}
+                                                    <span className="ml-2.5 text-[#6e6e7a]">○</span> {t('not on your profile')}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <ul className="flex flex-wrap gap-2">
+                                            {skills.map((skill) => (
+                                                <li
+                                                    key={skill.label}
+                                                    className={`inline-flex h-[34px] items-center gap-2 rounded-lg border px-3 text-sm ${skillChip[skill.state]}`}
+                                                >
+                                                    {skill.state !== 'unknown' && (
+                                                        <span aria-hidden="true">{skill.state === 'have' ? '●' : '○'}</span>
+                                                    )}
+                                                    {skill.label}
+                                                    {skill.state !== 'unknown' && (
+                                                        <span className="sr-only">
+                                                            {skill.state === 'have' ? t('(on your profile)') : t('(not on your profile)')}
+                                                        </span>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
                                     </div>
-                                </div>
-                                <FactorBars factors={match.factors ?? {}} notes={notes} />
+                                )}
                             </section>
-                        )}
 
-                        {/* ── Apply card ────────────────────────────────────────── */}
-                        <section className="bg-card rounded-xl border p-6" aria-label={t('Apply now')}>
-                            {panel === 'closed' && (
-                                <p className="text-muted-foreground">{t('This position is closed and no longer accepts applications.')}</p>
+                            {company.name && (
+                                <section
+                                    id="company"
+                                    aria-labelledby="vacancy-company-title"
+                                    className={`${card} flex flex-wrap items-center gap-5 px-8 py-7`}
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="font-display flex size-14 shrink-0 items-center justify-center rounded-[14px] text-[19px] font-semibold"
+                                        style={{ backgroundColor: tone.background, color: tone.color }}
+                                    >
+                                        {companyInitials(company.name)}
+                                    </span>
+                                    <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
+                                        <h2 id="vacancy-company-title" className="font-display text-lg font-semibold">
+                                            {company.name}
+                                        </h2>
+                                        {companySize ? <span className="text-sm text-[#9a9aa6]">{companySize}</span> : null}
+                                    </div>
+                                </section>
                             )}
+                        </article>
 
-                            {panel === 'applied' && (
-                                <p className="flex items-center gap-2 font-medium">
-                                    <CircleCheck className="text-success size-5 shrink-0" aria-hidden />
-                                    {t('You have already applied to this vacancy.')}
+                        {/* ── Side column ───────────────────────────────────────── */}
+                        <aside className="flex flex-[1_1_340px] flex-col gap-4" aria-label={t('Apply')}>
+                            {flash?.success && (
+                                <p
+                                    role="status"
+                                    className="bg-success/10 text-success rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] p-4 text-sm font-medium"
+                                >
+                                    {flash.success}
                                 </p>
                             )}
 
-                            {panel === 'employer' && <p className="text-muted-foreground">{t('Employer accounts cannot apply to vacancies.')}</p>}
+                            {panel === 'candidate' && match && (
+                                <section aria-labelledby="vacancy-match-title" className={`${card} flex flex-col gap-5 p-6`}>
+                                    <div className="flex items-center gap-[18px]">
+                                        <MatchRing
+                                            score={match.score}
+                                            category={match.category}
+                                            aiScored={match.is_ai}
+                                            size={88}
+                                            ringWidth={7}
+                                            valueClassName="font-mono text-2xl"
+                                        />
+                                        <div className="flex min-w-0 flex-col gap-1.5">
+                                            <span className="font-mono text-xs font-medium tracking-[0.06em] text-[#8b8b96] uppercase">
+                                                {match.is_ai ? t('AI match score') : t('Keyword match')}
+                                            </span>
+                                            <h2
+                                                id="vacancy-match-title"
+                                                className="font-display text-[22px] font-semibold"
+                                                style={{ color: match.is_ai ? categoryColor(match.category) : 'var(--match-none)' }}
+                                            >
+                                                {matchCategoryLabel(match.category, t)}
+                                            </h2>
+                                            {match.reason ? <span className="text-[13px] text-[#9a9aa6]">{t(match.reason)}</span> : null}
+                                        </div>
+                                    </div>
+                                    <FactorBars variant="board" factors={match.factors ?? {}} notes={notes} />
+                                </section>
+                            )}
 
-                            {(panel === 'candidate' || panel === 'guest') && (
-                                <form onSubmit={submit} className="grid gap-4">
-                                    <h2 className="font-display text-lg font-semibold">{isGuest ? t('Apply as a guest') : t('Apply now')}</h2>
+                            {panel === 'closed' && (
+                                <section aria-label={t('Apply')} className={`${card} p-6`}>
+                                    <p className="text-[#9a9aa6]">{t('This position is closed and no longer accepts applications.')}</p>
+                                </section>
+                            )}
 
-                                    {isGuest ? (
-                                        <>
-                                            <p className="text-muted-foreground text-sm">{t('No account needed — just your email and resume.')}</p>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="guest_name">{t('Your name')}</Label>
+                            {panel === 'applied' && (
+                                <section aria-label={t('Apply')} className={`${card} p-6`}>
+                                    <p className="flex items-center gap-2 font-medium">
+                                        <CircleCheck className="text-success size-5 shrink-0" aria-hidden />
+                                        {t('You have already applied to this vacancy.')}
+                                    </p>
+                                </section>
+                            )}
+
+                            {panel === 'employer' && (
+                                <section aria-label={t('Apply')} className={`${card} p-6`}>
+                                    <p className="text-[#9a9aa6]">{t('Employer accounts cannot apply to vacancies.')}</p>
+                                </section>
+                            )}
+
+                            {panel === 'candidate' && (
+                                <section aria-label={t('Apply now')} className={`${card} p-6`}>
+                                    <form onSubmit={submit} className="flex flex-col gap-3.5">
+                                        {message}
+                                        <InputError message={(errors as Record<string, string>).apply} />
+                                        {/* Longer ro/ru labels wrap inside the card instead of widening the form (FR-401). */}
+                                        {applyButton(t('Apply now'))}
+                                        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#1f1f28] bg-[#0f0f14] px-3.5 py-3 text-[13px] text-[#b4b4be]">
+                                            <FileText className="size-4 shrink-0" aria-hidden />
+                                            <span className="flex-1">{t('Your profile and resume go with your application.')}</span>
+                                            <Link
+                                                href="/profile"
+                                                className="text-[#8db5ff] transition-colors duration-200 ease-in-out hover:text-white"
+                                            >
+                                                {t('Change')}
+                                            </Link>
+                                        </div>
+                                    </form>
+                                </section>
+                            )}
+
+                            {panel === 'guest' && (
+                                <>
+                                    <section aria-labelledby="vacancy-guest-title" className={`${card} flex flex-col gap-[18px] p-6`}>
+                                        <div className="flex flex-col gap-1.5">
+                                            <h2 id="vacancy-guest-title" className="font-display text-[22px] font-semibold">
+                                                {t('Apply — no account needed')}
+                                            </h2>
+                                            <p className="text-sm text-[#9a9aa6]">{t('Just your email and resume.')}</p>
+                                        </div>
+                                        <form onSubmit={submit} className="flex flex-col gap-3.5">
+                                            <div className="flex flex-col gap-1.5">
+                                                <Label htmlFor="guest_name" className={labelClass}>
+                                                    {t('Full name')}
+                                                </Label>
                                                 <Input
                                                     id="guest_name"
                                                     required
                                                     value={data.guest_name}
                                                     onChange={(e) => setData('guest_name', e.target.value)}
-                                                    placeholder={t('Full name')}
+                                                    placeholder={t('Your name')}
+                                                    className={fieldClass}
                                                 />
                                                 <InputError message={errors.guest_name} />
                                             </div>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="guest_email">{t('Email')}</Label>
+                                            <div className="flex flex-col gap-1.5">
+                                                <Label htmlFor="guest_email" className={labelClass}>
+                                                    {t('Email')}
+                                                </Label>
                                                 <Input
                                                     id="guest_email"
                                                     type="email"
@@ -397,13 +497,18 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
                                                     value={data.guest_email}
                                                     onChange={(e) => setData('guest_email', e.target.value)}
                                                     placeholder="you@example.com"
+                                                    className={fieldClass}
                                                 />
                                                 <InputError message={errors.guest_email} />
                                             </div>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="resume">{t('Resume (PDF, DOC, DOCX or TXT)')}</Label>
+                                            <div className="flex flex-col gap-1.5">
+                                                <Label htmlFor="resume" className={labelClass}>
+                                                    {t('Resume (PDF, DOC, DOCX or TXT)')}
+                                                </Label>
                                                 <FileDrop
                                                     id="resume"
+                                                    variant="stacked"
+                                                    hint={t('Up to 5 MB')}
                                                     file={data.resume}
                                                     onChange={(file) => setData('resume', file)}
                                                     accept=".pdf,.doc,.docx,.txt"
@@ -412,71 +517,53 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
                                                 />
                                                 <InputError message={errors.resume} />
                                             </div>
-                                        </>
-                                    ) : (
-                                        <p className="text-muted-foreground text-sm">{t('Your profile and resume go with your application.')}</p>
-                                    )}
+                                            {message}
+                                            <InputError message={(errors as Record<string, string>).apply} />
+                                            {applyButton(t('Apply'))}
+                                        </form>
+                                    </section>
 
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="cover_note">{t('Message (optional)')}</Label>
-                                        <textarea
-                                            id="cover_note"
-                                            value={data.cover_note}
-                                            onChange={(e) => setData('cover_note', e.target.value)}
-                                            rows={3}
-                                            className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 resize-none rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-                                            placeholder={t('A short note to the employer…')}
-                                        />
-                                        <InputError message={errors.cover_note} />
-                                    </div>
-
-                                    <InputError message={(errors as Record<string, string>).apply} />
-
-                                    {/* Longer ro/ru labels wrap inside the card instead of widening the form (FR-401). */}
-                                    <Button
-                                        type="submit"
-                                        variant="cta"
-                                        size="lg"
-                                        disabled={processing}
-                                        className="h-auto min-h-10 w-full py-2 whitespace-normal"
-                                    >
-                                        {processing && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
-                                        {isGuest ? t('Apply — no account needed') : t('Apply now')}
-                                    </Button>
-                                </form>
+                                    <section className="flex items-center gap-4 rounded-[20px] border border-[rgba(62,130,255,0.22)] bg-[rgba(62,130,255,0.07)] p-5">
+                                        <div
+                                            aria-hidden="true"
+                                            className="flex size-14 shrink-0 items-center justify-center rounded-full"
+                                            style={{ background: 'conic-gradient(#3e82ff 0 70%, #262630 0)' }}
+                                        >
+                                            <span className="flex size-[46px] items-center justify-center rounded-full bg-[#10131c] font-mono text-base font-semibold text-[#8db5ff]">
+                                                ?
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-1 flex-col gap-1">
+                                            <span className="text-[15px] font-semibold">{t('How well do you match?')}</span>
+                                            <span className="text-[13px] text-[#b4b4be]">
+                                                {t('Create a free profile to see a score on every job.')}
+                                            </span>
+                                        </div>
+                                        <Link
+                                            href="/register"
+                                            className="text-sm font-semibold text-[#8db5ff] transition-colors duration-200 ease-in-out hover:text-white"
+                                        >
+                                            {t('Join us')}
+                                        </Link>
+                                    </section>
+                                </>
                             )}
+                        </aside>
+                    </div>
+
+                    {similar.length > 0 && (
+                        <section className="mt-6 flex flex-col gap-4" aria-labelledby="vacancy-similar-title">
+                            <h2 id="vacancy-similar-title" className="font-display text-[22px] font-semibold">
+                                {t('Similar jobs')}
+                            </h2>
+                            <ul className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+                                {similar.map((job) => (
+                                    <SimilarJobCard key={job.id} job={job} />
+                                ))}
+                            </ul>
                         </section>
-
-                        {/* ── "How well do you match?" (guest) ──────────────────── */}
-                        {panel === 'guest' && (
-                            <section className="bg-card grid gap-3 rounded-xl border p-6" aria-labelledby="vacancy-match-prompt-title">
-                                <h2 id="vacancy-match-prompt-title" className="font-display text-lg font-semibold">
-                                    {t('How well do you match?')}
-                                </h2>
-                                <p className="text-muted-foreground text-sm">{t('Create a free profile to see your match score.')}</p>
-                                <div>
-                                    <Button asChild variant="outline" size="lg">
-                                        <Link href="/register">{t('Sign up to see your match')}</Link>
-                                    </Button>
-                                </div>
-                            </section>
-                        )}
-                    </aside>
+                    )}
                 </div>
-
-                {/* ── Similar jobs ──────────────────────────────────────────── */}
-                {similar.length > 0 && (
-                    <section className="mt-10" aria-labelledby="vacancy-similar-title">
-                        <h2 id="vacancy-similar-title" className="font-display mb-4 text-lg font-semibold">
-                            {t('Similar jobs')}
-                        </h2>
-                        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {similar.map((job) => (
-                                <SimilarJobCard key={job.id} job={job} />
-                            ))}
-                        </ul>
-                    </section>
-                )}
             </main>
             <AppFooter />
         </>

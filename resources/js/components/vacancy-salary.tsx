@@ -1,15 +1,16 @@
 import { useFormat, useT } from '@/lib/i18n';
-import { formatSalaryRangeLabel } from '@/lib/salary-format';
+import { currencyLabel, formatSalaryRangeLabel } from '@/lib/salary-format';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
 import { memo, useId } from 'react';
 
-export type VacancySalaryVariant = 'detail' | 'compact' | 'card';
+export type VacancySalaryVariant = 'detail' | 'compact' | 'card' | 'hero' | 'line';
 
 type VacancySalaryProps = {
     original: SalaryOriginal | null | undefined;
     /**
      * `detail` is the vacancy page; `compact` is wishlist/recommendation rows; `card` is the Jobs board result
-     * card: display font, with "/ month" after the range.
+     * card: display font, with "/ month" after the range. `hero` is the salary row of the Vacancy board header
+     * (large range, "/ month", the display currency); `line` is the plain range inside a similar-job card.
      */
     variant?: VacancySalaryVariant;
 };
@@ -33,7 +34,8 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
     }
 
     const card = variant === 'card';
-    const compact = variant !== 'detail';
+    const hero = variant === 'hero';
+    const compact = variant !== 'detail' && !hero;
     const published = (original.currency ?? '').toUpperCase();
     const unavailable = display.conversionUnavailable;
     const converted = !unavailable && published !== '' && published !== display.displayCurrency;
@@ -46,6 +48,16 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
                     <span className="font-display text-base font-semibold">{display.label}</span>
                     {(original.period ?? 'month') === 'month' && <span className="text-muted-foreground text-[13px]">/ {t('month')}</span>}
                 </div>
+            ) : hero ? (
+                <div className="flex flex-wrap items-baseline gap-2.5 border-t border-[#22222b] pt-5">
+                    <span className="font-display text-[28px] font-semibold tracking-[-0.01em]">{display.label}</span>
+                    {(original.period ?? 'month') === 'month' && <span className="text-[15px] text-[#8b8b96]">/ {t('month')}</span>}
+                    <span className="ml-auto text-[13px] text-[#8b8b96]">
+                        {t('Shown in :currency · change in settings', { currency: currencyLabel(display.displayCurrency) })}
+                    </span>
+                </div>
+            ) : variant === 'line' ? (
+                <div className="text-sm">{display.label}</div>
             ) : (
                 <div className={compact ? 'text-sm font-semibold' : 'text-xl font-semibold'}>{display.label}</div>
             )}

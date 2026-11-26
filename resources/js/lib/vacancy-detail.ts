@@ -2,6 +2,7 @@
 
 import { type TranslateFn } from '@/lib/i18n';
 import { formatTag, vacancyTagLabel } from '@/lib/labels';
+import { resultMetaTags } from '@/lib/search-filters';
 
 export type SkillState = 'have' | 'lack' | 'unknown';
 
@@ -64,6 +65,37 @@ export function headerTags(
     }
 
     return tags;
+}
+
+/**
+ * The header tags of the Vacancy board: seniority, work type and employment type
+ * (`primary`, filled chips), then the stack (`stack`, outlined, capitalised, no repeats).
+ */
+export function boardTags(
+    vacancy: {
+        seniority?: string | null;
+        work_type?: string | null;
+        employment_type?: string | null;
+        technologies?: string[] | null;
+    },
+    t: TranslateFn,
+): { primary: string[]; stack: string[] } {
+    const seen = new Set<string>();
+    const stack: string[] = [];
+
+    for (const raw of vacancy.technologies ?? []) {
+        const id = key(raw);
+        if (id === '' || seen.has(id)) continue;
+        seen.add(id);
+        stack.push(formatTag(raw));
+    }
+
+    const primary = resultMetaTags(
+        { seniority: vacancy.seniority ?? null, work_type: vacancy.work_type ?? null, employment_type: vacancy.employment_type ?? null },
+        t,
+    );
+
+    return { primary, stack };
 }
 
 /** The part of the `match` prop the factor notes read. */

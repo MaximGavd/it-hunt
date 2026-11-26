@@ -18,7 +18,7 @@
 
 ## Phase 5: Vacancy
 **Goal**: the code matches the board source.
-- [ ] T005 [tier: single] Compare resources/js/pages/vacancy.tsx with the board source `docs/design-reference/boards/Vacancy.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T005 [tier: single] Compare resources/js/pages/vacancy.tsx with the board source `docs/design-reference/boards/Vacancy.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 6: Login
 **Goal**: the code matches the board source.

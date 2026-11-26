@@ -81,3 +81,21 @@ export function formatSalaryRangeLabel(
 
     return `${formatNumber((min ?? max) as number)}${suffix}`;
 }
+
+/**
+ * A currency as the Vacancy board writes it under the salary: the symbol, then the code ("€ EUR").
+ * A code `Intl` does not know, or one whose symbol is the code itself, comes back as the bare code.
+ */
+export function currencyLabel(code: string): string {
+    const upper = code.trim().toUpperCase();
+
+    try {
+        const symbol = new Intl.NumberFormat('en', { style: 'currency', currency: upper, currencyDisplay: 'narrowSymbol' })
+            .formatToParts(0)
+            .find((part) => part.type === 'currency')?.value;
+
+        return symbol && symbol !== upper ? `${symbol} ${upper}` : upper;
+    } catch {
+        return upper;
+    }
+}

@@ -246,3 +246,11 @@ const AVATAR_TONES: AvatarTone[] = [
 export function avatarTone(index: number): AvatarTone {
     return AVATAR_TONES[((index % AVATAR_TONES.length) + AVATAR_TONES.length) % AVATAR_TONES.length];
 }
+
+/** Stable logo-tile colours per company: the same name always lands on the same tone. */
+export function companyTone(name: string | null): AvatarTone {
+    let hash = 0;
+    for (const char of name ?? '') hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+
+    return avatarTone(hash);
+}
