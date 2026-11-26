@@ -1,5 +1,14 @@
 import { translate, type Translations } from '@/lib/i18n';
-import { matchCategoryLabel, matchFactorLabel, stageLabel, vacancyStatusLabel, verificationStatusLabel } from '@/lib/labels';
+import {
+    categoryColor,
+    categoryForScore,
+    factorColor,
+    matchCategoryLabel,
+    matchFactorLabel,
+    stageLabel,
+    vacancyStatusLabel,
+    verificationStatusLabel,
+} from '@/lib/labels';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -31,5 +40,71 @@ describe('signed-in enum labels (spec 005, FR-441)', () => {
         expect(stageLabel('not_a_stage', t)).toBe('Not a stage');
         expect(matchFactorLabel('experience_fit', t)).toBe('Experience fit');
         expect(stageLabel(null, t)).toBe('');
+    });
+});
+
+describe('categoryForScore (same bands as MatchResult::categoryFor)', () => {
+    it.each([
+        [100, 'excellent'],
+        [90, 'excellent'],
+        [89, 'strong'],
+        [80, 'strong'],
+        [79, 'good'],
+        [70, 'good'],
+        [69, 'potential'],
+        [55, 'potential'],
+        [54, 'weak'],
+        [40, 'weak'],
+        [39, 'not_suitable'],
+        [0, 'not_suitable'],
+    ])('maps %i to %s', (score, category) => {
+        expect(categoryForScore(score)).toBe(category);
+    });
+
+    it('returns null when there is no usable score', () => {
+        expect(categoryForScore(null)).toBeNull();
+        expect(categoryForScore(undefined)).toBeNull();
+        expect(categoryForScore(Number.NaN)).toBeNull();
+    });
+
+    it('clamps out-of-range scores', () => {
+        expect(categoryForScore(140)).toBe('excellent');
+        expect(categoryForScore(-5)).toBe('not_suitable');
+    });
+});
+
+describe('categoryColor', () => {
+    it('maps each category to its match-scale variable', () => {
+        expect(categoryColor('excellent')).toBe('var(--match-excellent)');
+        expect(categoryColor('strong')).toBe('var(--match-strong)');
+        expect(categoryColor('good')).toBe('var(--match-good)');
+        expect(categoryColor('potential')).toBe('var(--match-potential)');
+        expect(categoryColor('weak')).toBe('var(--match-weak)');
+        expect(categoryColor('not_suitable')).toBe('var(--match-none)');
+    });
+
+    it('falls back to the neutral colour for unknown, empty or missing categories', () => {
+        expect(categoryColor('bogus')).toBe('var(--match-none)');
+        expect(categoryColor(null)).toBe('var(--match-none)');
+        expect(categoryColor(undefined)).toBe('var(--match-none)');
+    });
+});
+
+describe('factorColor', () => {
+    it.each([
+        [1, 'var(--success)'],
+        [0.85, 'var(--success)'],
+        [0.84, 'var(--match-strong)'],
+        [0.7, 'var(--match-strong)'],
+        [0.69, 'var(--match-potential)'],
+        [0.55, 'var(--match-potential)'],
+        [0.54, 'var(--match-weak)'],
+        [0, 'var(--match-weak)'],
+    ])('colours %f as %s', (value, color) => {
+        expect(factorColor(value)).toBe(color);
+    });
+
+    it('treats a non-finite value as weak', () => {
+        expect(factorColor(Number.NaN)).toBe('var(--match-weak)');
     });
 });

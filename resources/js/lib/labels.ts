@@ -105,6 +105,50 @@ export function matchFactorLabel(value: string, t: TranslateFn): string {
     }
 }
 
+export type MatchCategory = 'excellent' | 'strong' | 'good' | 'potential' | 'weak' | 'not_suitable';
+
+/**
+ * 0-100 score to its category band. Mirrors `MatchResult::categoryFor`
+ * (spec 002 FR-140); out-of-range scores are clamped, a missing or NaN
+ * score gives `null`.
+ */
+export function categoryForScore(score: number | null | undefined): MatchCategory | null {
+    if (score === null || score === undefined || Number.isNaN(score)) return null;
+    const s = Math.min(100, Math.max(0, score));
+    if (s >= 90) return 'excellent';
+    if (s >= 80) return 'strong';
+    if (s >= 70) return 'good';
+    if (s >= 55) return 'potential';
+    if (s >= 40) return 'weak';
+    return 'not_suitable';
+}
+
+/** Match category to its match-scale CSS variable; unknown or missing is the neutral grey. */
+export function categoryColor(category: string | null | undefined): string {
+    switch (category) {
+        case 'excellent':
+            return 'var(--match-excellent)';
+        case 'strong':
+            return 'var(--match-strong)';
+        case 'good':
+            return 'var(--match-good)';
+        case 'potential':
+            return 'var(--match-potential)';
+        case 'weak':
+            return 'var(--match-weak)';
+        default:
+            return 'var(--match-none)';
+    }
+}
+
+/** Factor value (0 to 1) to a bar colour: 0.85+ success, 0.70+ strong, 0.55+ potential, else weak. */
+export function factorColor(value: number): string {
+    if (value >= 0.85) return 'var(--success)';
+    if (value >= 0.7) return 'var(--match-strong)';
+    if (value >= 0.55) return 'var(--match-potential)';
+    return 'var(--match-weak)';
+}
+
 /** Vacancy lifecycle status (`vacancies.status`) as interface text (FR-441). */
 export function vacancyStatusLabel(value: string | null | undefined, t: TranslateFn): string {
     switch (value) {

@@ -2,9 +2,9 @@
 
 ## Phase 1: Match helpers
 **Goal**: the pure logic, tested.
-- [ ] T001 [tier: single] Add `categoryForScore`, `categoryColor` and `factorColor` to `resources/js/lib/labels.ts` with cases in `resources/js/lib/labels.test.ts` (test first).
-- [ ] T002 [tier: single] Build `MatchRing` and `MatchBadge` in `resources/js/components/`, including the `kw` variant.
-- [ ] T003 [tier: single] Build `FactorBars`.
+- [X] T001 [tier: single] Add `categoryForScore`, `categoryColor` and `factorColor` to `resources/js/lib/labels.ts` with cases in `resources/js/lib/labels.test.ts` (test first).
+- [X] T002 [tier: single] Build `MatchRing` and `MatchBadge` in `resources/js/components/`, including the `kw` variant.
+- [X] T003 [tier: single] Build `FactorBars`.
 
 ## Phase 2: Inputs
 **Goal**: the two custom controls.
