@@ -13,6 +13,7 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
+import { buildSearchParams, isSlashShortcut, normalizeSort, parseSalaryFrom } from '@/lib/search-filters';
 import {
     footerGroups,
     headerAction,
@@ -404,5 +405,83 @@ describe('home content (spec 010 phase 1)', () => {
         expect(rows.length).toBeGreaterThanOrEqual(3);
         expect(rows.every((row) => row.score >= 0 && row.score <= 100)).toBe(true);
         expect(rows.every((row) => row.name !== '' && row.stage !== '')).toBe(true);
+    });
+});
+
+describe('normalizeSort (spec 011, T003)', () => {
+    it('keeps the three known values and falls back to relevance', () => {
+        expect(normalizeSort('newest')).toBe('newest');
+        expect(normalizeSort('salary')).toBe('salary');
+        expect(normalizeSort('relevance')).toBe('relevance');
+        expect(normalizeSort('bogus')).toBe('relevance');
+        expect(normalizeSort(undefined)).toBe('relevance');
+        expect(normalizeSort(null)).toBe('relevance');
+    });
+});
+
+describe('parseSalaryFrom (spec 011, T002)', () => {
+    it('turns the applied query value into a number or an empty field', () => {
+        expect(parseSalaryFrom('3000')).toBe(3000);
+        expect(parseSalaryFrom(2500)).toBe(2500);
+        expect(parseSalaryFrom('')).toBe('');
+        expect(parseSalaryFrom(null)).toBe('');
+        expect(parseSalaryFrom('abc')).toBe('');
+        expect(parseSalaryFrom('0')).toBe('');
+        expect(parseSalaryFrom('-5')).toBe('');
+    });
+});
+
+describe('buildSearchParams (spec 011, T002/T003)', () => {
+    it('drops empty values and the default sort', () => {
+        expect(buildSearchParams({ q: '', seniority: '', work_type: '', employment_type: '', salary_min: '', sort: 'relevance' })).toEqual({});
+    });
+
+    it('sends every filter that is set, with the sort when it is not relevance', () => {
+        expect(
+            buildSearchParams({
+                q: 'react',
+                seniority: 'senior',
+                work_type: 'remote',
+                employment_type: 'full',
+                salary_min: 3000,
+                sort: 'salary',
+            }),
+        ).toEqual({ q: 'react', seniority: 'senior', work_type: 'remote', employment_type: 'full', salary_min: 3000, sort: 'salary' });
+    });
+
+    it('changing only the sort keeps the other params', () => {
+        const base = {
+            q: 'php',
+            seniority: 'mid',
+            work_type: '',
+            employment_type: 'contract',
+            salary_min: 1000 as number | '',
+            sort: 'relevance' as const,
+        };
+        expect(buildSearchParams({ ...base, sort: 'newest' })).toEqual({
+            q: 'php',
+            seniority: 'mid',
+            employment_type: 'contract',
+            salary_min: 1000,
+            sort: 'newest',
+        });
+    });
+});
+
+describe('isSlashShortcut (spec 011, T002)', () => {
+    const ev = (key: string, target: { tagName: string; isContentEditable?: boolean }, extra: Partial<KeyboardEvent> = {}) =>
+        ({ key, target, ctrlKey: false, metaKey: false, altKey: false, ...extra }) as unknown as KeyboardEvent;
+
+    it('fires for a bare "/" on non-editable content', () => {
+        expect(isSlashShortcut(ev('/', { tagName: 'MAIN' }))).toBe(true);
+        expect(isSlashShortcut(ev('/', { tagName: 'BUTTON' }))).toBe(true);
+    });
+
+    it('ignores other keys, modifiers and typing in a field', () => {
+        expect(isSlashShortcut(ev('a', { tagName: 'MAIN' }))).toBe(false);
+        expect(isSlashShortcut(ev('/', { tagName: 'MAIN' }, { ctrlKey: true }))).toBe(false);
+        expect(isSlashShortcut(ev('/', { tagName: 'INPUT' }))).toBe(false);
+        expect(isSlashShortcut(ev('/', { tagName: 'TEXTAREA' }))).toBe(false);
+        expect(isSlashShortcut(ev('/', { tagName: 'DIV', isContentEditable: true }))).toBe(false);
     });
 });

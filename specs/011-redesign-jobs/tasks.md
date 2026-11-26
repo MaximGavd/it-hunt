@@ -6,8 +6,8 @@
 
 ## Phase 2: Search and filters
 **Goal**: the top of the page.
-- [ ] T002 [tier: single] Restyle the search bar (glass, "/" hint) and the filter row, adding the employment and salary-from filters; Reset clears all.
-- [ ] T003 [tier: single] Add the sort `SegmentedControl` wired to `sort`, preserving the other params.
+- [X] T002 [tier: single] Restyle the search bar (glass, "/" hint) and the filter row, adding the employment and salary-from filters; Reset clears all.
+- [X] T003 [tier: single] Add the sort `SegmentedControl` wired to `sort`, preserving the other params.
 
 ## Phase 3: Results
 **Goal**: cards and aside.

@@ -1,4 +1,6 @@
 import { AppFooter } from '@/components/app-footer';
+import NumberInput from '@/components/number-input';
+import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
 import { TranslatedText } from '@/components/translated-text';
 import { Badge } from '@/components/ui/badge';
@@ -9,10 +11,11 @@ import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type ContentTranslations, type TranslatedField } from '@/lib/content-translation';
 import { useFormat, useT } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
+import { buildSearchParams, isSlashShortcut, normalizeSort, parseSalaryFrom, type SortValue } from '@/lib/search-filters';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Search as SearchIcon } from 'lucide-react';
-import { FormEventHandler, useRef, useState } from 'react';
+import { FormEventHandler, KeyboardEvent as ReactKeyboardEvent, useRef, useState } from 'react';
 
 interface JobResult {
     id: number;
@@ -83,90 +86,157 @@ export default function Search({ results, meta, suggestions, applied_filters }: 
     const [q, setQ] = useState<string>((applied_filters.q as string) ?? '');
     const [seniority, setSeniority] = useState<string>((applied_filters.seniority as string) ?? '');
     const [workType, setWorkType] = useState<string>((applied_filters.work_type as string) ?? '');
+    const [employment, setEmployment] = useState<string>((applied_filters.employment_type as string) ?? '');
+    const [salaryFrom, setSalaryFrom] = useState<number | ''>(parseSalaryFrom(applied_filters.salary_min));
+    const sort = normalizeSort(applied_filters.sort);
+    const searchRef = useRef<HTMLInputElement>(null);
     const { t } = useT();
     const format = useFormat();
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
+    const go = (state: { sort: SortValue; q: string; seniority: string; workType: string; employment: string; salaryFrom: number | '' }) =>
         router.get(
             '/jobs',
-            {
-                q: q || undefined,
-                seniority: seniority || undefined,
-                work_type: workType || undefined,
-            },
+            buildSearchParams({
+                q: state.q,
+                seniority: state.seniority,
+                work_type: state.workType,
+                employment_type: state.employment,
+                salary_min: state.salaryFrom,
+                sort: state.sort,
+            }),
             { preserveState: true, replace: true },
         );
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        go({ sort, q, seniority, workType, employment, salaryFrom });
     };
 
     const reset = () => {
         setQ('');
         setSeniority('');
         setWorkType('');
+        setEmployment('');
+        setSalaryFrom('');
         router.get('/jobs', {}, { preserveState: true, replace: true });
+    };
+
+    // Sort keeps the filters that are applied now (what the URL says), not unsent edits.
+    const changeSort = (next: SortValue) =>
+        go({
+            sort: next,
+            q: (applied_filters.q as string) ?? '',
+            seniority: (applied_filters.seniority as string) ?? '',
+            workType: (applied_filters.work_type as string) ?? '',
+            employment: (applied_filters.employment_type as string) ?? '',
+            salaryFrom: parseSalaryFrom(applied_filters.salary_min),
+        });
+
+    // "/" focuses the search input; scoped to the page region, not a global handler.
+    const onRegionKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+        if (isSlashShortcut(event.nativeEvent)) {
+            event.preventDefault();
+            searchRef.current?.focus();
+        }
     };
 
     return (
         <>
             <Head title={t('Find IT jobs')} />
             <AppHeaderLayout />
-            <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 py-[var(--spacing-body-y)]">
+            <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 py-[var(--spacing-body-y)]" onKeyDown={onRegionKeyDown}>
                 <h1 className="text-2xl font-semibold">{t('Find your next IT job')}</h1>
 
-                <form onSubmit={submit} className="mt-6 flex flex-wrap items-center gap-3" role="search" aria-label={t('Job search')}>
-                    <div className="relative min-w-64 flex-1">
-                        <SearchIcon
-                            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                            aria-hidden
-                        />
+                <form onSubmit={submit} className="mt-6 flex flex-col gap-3" role="search" aria-label={t('Job search')}>
+                    <div className="glass flex items-center gap-2 rounded-xl p-2">
+                        <SearchIcon className="text-muted-foreground pointer-events-none ml-2 size-4 shrink-0" aria-hidden />
                         <Input
+                            ref={searchRef}
                             type="search"
                             value={q}
                             onChange={(e) => setQ(e.target.value)}
                             placeholder={t('Try “React”, “DevOps”, “QA”…')}
-                            className="pl-9"
+                            className="border-0 bg-transparent shadow-none focus-visible:ring-0"
                             aria-label={t('Search jobs')}
+                            aria-keyshortcuts="/"
                         />
+                        <kbd
+                            aria-hidden
+                            className="text-muted-foreground border-border hidden rounded border px-1.5 py-0.5 font-mono text-xs sm:inline-block"
+                        >
+                            /
+                        </kbd>
+                        <Button type="submit" variant="cta" size="default">
+                            {t('Search')}
+                        </Button>
                     </div>
 
-                    <SimpleSelect
-                        ariaLabel={t('Seniority')}
-                        value={seniority}
-                        onChange={setSeniority}
-                        options={[
-                            { value: '', label: t('Any seniority') },
-                            { value: 'junior', label: vacancyTagLabel('junior', t) },
-                            { value: 'mid', label: vacancyTagLabel('mid', t) },
-                            { value: 'senior', label: vacancyTagLabel('senior', t) },
-                            { value: 'lead', label: vacancyTagLabel('lead', t) },
-                        ]}
-                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <SimpleSelect
+                            ariaLabel={t('Seniority')}
+                            value={seniority}
+                            onChange={setSeniority}
+                            options={[
+                                { value: '', label: t('Any seniority') },
+                                { value: 'junior', label: vacancyTagLabel('junior', t) },
+                                { value: 'mid', label: vacancyTagLabel('mid', t) },
+                                { value: 'senior', label: vacancyTagLabel('senior', t) },
+                                { value: 'lead', label: vacancyTagLabel('lead', t) },
+                            ]}
+                        />
 
-                    <SimpleSelect
-                        ariaLabel={t('Work type')}
-                        value={workType}
-                        onChange={setWorkType}
-                        options={[
-                            { value: '', label: t('Any work type') },
-                            { value: 'remote', label: vacancyTagLabel('remote', t) },
-                            { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
-                            { value: 'office', label: vacancyTagLabel('office', t) },
-                        ]}
-                    />
+                        <SimpleSelect
+                            ariaLabel={t('Work type')}
+                            value={workType}
+                            onChange={setWorkType}
+                            options={[
+                                { value: '', label: t('Any work type') },
+                                { value: 'remote', label: vacancyTagLabel('remote', t) },
+                                { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
+                                { value: 'office', label: vacancyTagLabel('office', t) },
+                            ]}
+                        />
 
-                    <Button type="submit" variant="cta" size="default">
-                        {t('Search')}
-                    </Button>
-                    <Button type="button" variant="ghost" onClick={reset}>
-                        {t('Reset')}
-                    </Button>
+                        <SimpleSelect
+                            ariaLabel={t('Employment')}
+                            value={employment}
+                            onChange={setEmployment}
+                            options={[
+                                { value: '', label: t('Any employment') },
+                                { value: 'full', label: vacancyTagLabel('full', t) },
+                                { value: 'part', label: vacancyTagLabel('part', t) },
+                                { value: 'contract', label: vacancyTagLabel('contract', t) },
+                                { value: 'intern', label: vacancyTagLabel('intern', t) },
+                            ]}
+                        />
+
+                        <div className="w-40">
+                            <NumberInput value={salaryFrom} onChange={setSalaryFrom} min={0} step={500} placeholder={t('Salary from')} />
+                        </div>
+
+                        <Button type="button" variant="ghost" onClick={reset}>
+                            {t('Reset')}
+                        </Button>
+                    </div>
                 </form>
 
-                <div className="text-muted-foreground mt-2 text-sm" aria-live="polite">
-                    {meta.total === 1
-                        ? t(':count job found', { count: format.number(meta.total) })
-                        : t(':count jobs found', { count: format.number(meta.total) })}
-                    {!meta.ai && meta.total > 0 ? <span className="ml-2">{t('(keyword match)')}</span> : null}
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-muted-foreground text-sm" aria-live="polite">
+                        {meta.total === 1
+                            ? t(':count job found', { count: format.number(meta.total) })
+                            : t(':count jobs found', { count: format.number(meta.total) })}
+                        {!meta.ai && meta.total > 0 ? <span className="ml-2">{t('(keyword match)')}</span> : null}
+                    </div>
+                    <SegmentedControl
+                        aria-label={t('Sort by')}
+                        value={sort}
+                        onChange={changeSort}
+                        options={[
+                            { value: 'relevance', label: t('Best match') },
+                            { value: 'newest', label: t('Newest') },
+                            { value: 'salary', label: t('Salary') },
+                        ]}
+                    />
                 </div>
                 <SearchSalaryLiveRegion />
                 <SearchTranslationLiveRegion />
