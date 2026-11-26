@@ -2,9 +2,9 @@
 
 ## Phase 1: Form
 **Goal**: restyled, same contract.
-- [ ] T001 [tier: single] Rebuild the About you and Experience and preferences sections with the shared inputs, `SegmentedControl` for work type and the number input for years.
+- [X] T001 [tier: single] Rebuild the About you and Experience and preferences sections with the shared inputs, `SegmentedControl` for work type and the number input for years.
 - [X] T002 [tier: single] Replace the comma-separated fields with `ChipInput` for skills, technologies and languages, submitting the same arrays.
-- [ ] T003 [tier: single] Rebuild the salary fields with the currency prefix, the portfolio and resume sections, the save row and the "How your match is scored" column. DECISION: the resume is dropped from this page; the section is Portfolio (GitHub, LinkedIn, portfolio URLs) only. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T003 [tier: single] Rebuild the salary fields with the currency prefix, the portfolio and resume sections, the save row and the "How your match is scored" column. DECISION: the resume is dropped from this page; the section is Portfolio (GitHub, LinkedIn, portfolio URLs) only. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
 
 ## Phase 2: Checks
 **Goal**: nothing regressed.
