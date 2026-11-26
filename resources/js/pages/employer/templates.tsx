@@ -1,17 +1,16 @@
 import InputError from '@/components/input-error';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type TranslateFn, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { companyInitials } from '@/lib/search-filters';
-import { SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording, type TemplateType } from '@/lib/templates';
+import { SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording, templateTag, templateTone, type TemplateType } from '@/lib/templates';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowRight, CalendarCheck, CircleHelp, CircleX, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Calendar, CircleHelp, type LucideIcon, X } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 interface TemplateRow {
@@ -23,14 +22,18 @@ interface TemplateRow {
 }
 
 const typeIcon: Record<TemplateType, LucideIcon> = {
-    invite: CalendarCheck,
+    invite: Calendar,
     advance: ArrowRight,
     request_info: CircleHelp,
-    reject: CircleX,
+    reject: X,
 };
 
+/** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
+const fieldClass =
+    'h-12 w-full rounded-[10px] border-[#262630] bg-field px-4 text-[15px] shadow-none hover:border-[#3a3a46] md:text-[15px] focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
 const textareaClass =
-    'border-input bg-field placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 ease-in-out outline-none focus-visible:ring-[3px] aria-invalid:border-destructive';
+    'placeholder:text-muted-foreground focus-visible:ring-accent-blue aria-invalid:border-destructive bg-field block w-full resize-y rounded-[10px] border border-[#262630] px-4 py-3.5 text-[15px] leading-[1.65] transition-[border-color] duration-200 ease-in-out outline-none hover:border-[#3a3a46] focus-visible:ring-2';
+const labelClass = 'text-sm font-medium text-[#c9c9d1]';
 
 /** Template type as interface text; the template subject and body stay as stored (FR-442). */
 const typeLabel = (type: TemplateType, t: TranslateFn): string => {
@@ -58,32 +61,36 @@ function CandidatePreview({
 }) {
     const company = companyName ?? t('Company name');
     const preview = templatePreview(template, { vacancy: SAMPLE_VACANCY, company });
+    const tone = templateTone(template.type);
 
     return (
-        <section aria-labelledby="template-preview-title" className="bg-card text-card-foreground grid content-start gap-4 rounded-xl border p-5">
-            <div className="flex items-center justify-between gap-3">
-                <h2 id="template-preview-title" className="font-display text-lg font-semibold">
-                    {templatesWording(t).preview}
-                </h2>
-                <Badge variant="secondary">{typeLabel(template.type, t)}</Badge>
-            </div>
-            <div className="flex gap-3">
-                <div
-                    aria-hidden
-                    className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                >
-                    {companyInitials(companyName)}
+        <section aria-labelledby="template-preview-title" className="flex flex-col gap-2.5">
+            <h2 id="template-preview-title" className="font-mono text-xs font-medium tracking-[0.08em] text-[#8b8b96] uppercase">
+                {templatesWording(t).preview}
+            </h2>
+            <article className="bg-field flex flex-col gap-2.5 rounded-2xl border border-dashed border-[#2c2c36] p-5">
+                <div className="flex items-center gap-2.5">
+                    <div
+                        aria-hidden
+                        className="font-display flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#1f2a44] text-xs font-semibold text-[#8db5ff]"
+                    >
+                        {companyInitials(companyName)}
+                    </div>
+                    <p className="min-w-0 flex-1 text-sm font-medium break-words">{company}</p>
+                    <span
+                        className="inline-flex h-[22px] items-center rounded-md px-2 text-[11px] font-semibold"
+                        style={{ background: tone.background, color: tone.color }}
+                    >
+                        {templateTag(template.type, t)}
+                    </span>
                 </div>
-                <p className="min-w-0 flex-1 self-center font-semibold break-words">{company}</p>
-            </div>
-            <div className="grid gap-3 border-t pt-4" data-testid="template-preview">
-                {preview.subject !== '' && <p className="font-semibold break-words">{preview.subject}</p>}
-                {preview.paragraphs.map((paragraph, index) => (
-                    <p key={index} className="text-muted-foreground text-sm break-words whitespace-pre-line">
-                        {paragraph}
-                    </p>
-                ))}
-            </div>
+                <div className="flex flex-col gap-2.5" data-testid="template-preview">
+                    {preview.subject !== '' && <p className="text-[15px] font-semibold break-words">{preview.subject}</p>}
+                    {preview.paragraphs.length > 0 && (
+                        <p className="text-sm leading-[1.65] break-words whitespace-pre-line text-[#c9c9d1]">{preview.paragraphs.join('\n\n')}</p>
+                    )}
+                </div>
+            </article>
         </section>
     );
 }
@@ -134,104 +141,115 @@ export default function Templates({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('Response templates')} />
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
-                <header className="space-y-1">
-                    <h1 className="font-display text-2xl font-semibold">{t('Response templates')}</h1>
-                    <p className="text-text-secondary text-sm">
-                        {t('One-click messages sent to candidates — :vacancy and :company are replaced automatically', {
-                            vacancy: '{vacancy}',
-                            company: '{company}',
-                        })}
-                    </p>
-                </header>
-
-                {!hasCompany && (
-                    <p className="rounded-md border p-4 text-sm">
-                        <Link href="/employer/company" className="underline underline-offset-4">
-                            {t('Create your company profile first.')}
-                        </Link>
-                    </p>
-                )}
-
-                {selected && (
-                    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start" aria-busy={processing}>
-                        <nav aria-label={t('Response templates')} className="grid gap-1">
-                            {order.map((index) => {
-                                const template = data.templates[index];
-                                const Icon = typeIcon[template.type];
-                                const active = template.id === selected.id;
-
-                                return (
-                                    <button
-                                        key={template.id}
-                                        type="button"
-                                        aria-current={active ? 'true' : undefined}
-                                        onClick={() => setSelectedId(template.id)}
-                                        className={cn(
-                                            'focus-visible:ring-ring/50 flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]',
-                                            active
-                                                ? 'bg-card border-brand text-foreground'
-                                                : 'text-text-secondary hover:text-foreground hover:border-foreground/40 border-transparent',
-                                            hasError(index) && 'border-destructive',
-                                        )}
-                                    >
-                                        <Icon aria-hidden className={cn('size-4 shrink-0', active && 'text-brand')} />
-                                        <span className="min-w-0 flex-1 break-words">{typeLabel(template.type, t)}</span>
-                                    </button>
-                                );
-                            })}
-                        </nav>
-
-                        <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start">
-                            <section
-                                aria-labelledby="template-editor-title"
-                                className="bg-card text-card-foreground grid content-start gap-4 rounded-xl border p-5"
-                            >
-                                <h2 id="template-editor-title" className="font-display text-lg font-semibold">
-                                    {typeLabel(selected.type, t)}
-                                </h2>
-                                <div className="grid gap-2">
-                                    <Label htmlFor={`subject-${selected.id}`}>{t('Subject')}</Label>
-                                    <Input
-                                        id={`subject-${selected.id}`}
-                                        value={selected.subject}
-                                        onChange={(e) => update('subject', e.target.value)}
-                                        aria-invalid={errorMap[`templates.${selectedIndex}.subject`] ? true : undefined}
-                                    />
-                                    <InputError message={errorMap[`templates.${selectedIndex}.subject`]} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor={`body-${selected.id}`}>{t('Message')}</Label>
-                                    <textarea
-                                        id={`body-${selected.id}`}
-                                        rows={10}
-                                        className={textareaClass}
-                                        value={selected.body}
-                                        onChange={(e) => update('body', e.target.value)}
-                                        aria-invalid={errorMap[`templates.${selectedIndex}.body`] ? true : undefined}
-                                    />
-                                    <InputError message={errorMap[`templates.${selectedIndex}.body`]} />
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <Button type="submit" variant="cta" disabled={processing}>
-                                        {t('Save templates')}
-                                    </Button>
-                                    <Transition
-                                        show={recentlySuccessful}
-                                        enter="transition ease-in-out"
-                                        enterFrom="opacity-0"
-                                        leave="transition ease-in-out"
-                                        leaveTo="opacity-0"
-                                    >
-                                        <p className="text-sm text-neutral-600">{t('Saved')}</p>
-                                    </Transition>
-                                </div>
-                            </section>
-
-                            <CandidatePreview template={selected} companyName={companyName} t={t} />
+            <div className="flex w-full max-w-[1180px] flex-1 flex-col gap-7 px-6 py-[50px] md:px-10">
+                <form onSubmit={submit} className="contents" aria-busy={processing}>
+                    <header className="flex flex-wrap items-end justify-between gap-4">
+                        <div className="flex flex-col gap-2">
+                            <h1 className="font-display text-4xl font-semibold tracking-[-0.025em]">{t('Response templates')}</h1>
+                            <p className="text-base text-[#9a9aa6]">{templatesWording(t).subtitle}</p>
                         </div>
-                    </form>
-                )}
+                        {selected && (
+                            <div className="flex items-center gap-3.5">
+                                <Transition
+                                    show={recentlySuccessful}
+                                    enter="transition ease-in-out"
+                                    enterFrom="opacity-0"
+                                    leave="transition ease-in-out"
+                                    leaveTo="opacity-0"
+                                >
+                                    <p className="text-success text-sm">{t('Saved')}</p>
+                                </Transition>
+                                <Button type="submit" variant="cta" className="h-12 rounded-[10px] px-[22px] text-base" disabled={processing}>
+                                    {t('Save templates')}
+                                </Button>
+                            </div>
+                        )}
+                    </header>
+
+                    {!hasCompany && (
+                        <p className="rounded-md border p-4 text-sm">
+                            <Link href="/employer/company" className="underline underline-offset-4">
+                                {t('Create your company profile first.')}
+                            </Link>
+                        </p>
+                    )}
+
+                    {selected && (
+                        <div className="flex flex-wrap items-start gap-6">
+                            <nav aria-label={t('Response templates')} className="flex flex-[1_1_260px] flex-col gap-2">
+                                {order.map((index) => {
+                                    const template = data.templates[index];
+                                    const Icon = typeIcon[template.type];
+                                    const tone = templateTone(template.type);
+                                    const active = template.id === selected.id;
+
+                                    return (
+                                        <button
+                                            key={template.id}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setSelectedId(template.id)}
+                                            className={cn(
+                                                'focus-visible:ring-accent-blue flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border p-4 text-left transition-[border-color,background-color] duration-200 ease-in-out outline-none hover:border-[#4a4a57] focus-visible:ring-2',
+                                                active ? 'border-brand bg-[#17171f]' : 'border-[#23232c] bg-[#131319]',
+                                                hasError(index) && 'border-destructive',
+                                            )}
+                                        >
+                                            <span
+                                                aria-hidden
+                                                className="flex size-9 shrink-0 items-center justify-center rounded-[9px]"
+                                                style={{ background: tone.background, color: tone.color }}
+                                            >
+                                                <Icon className="size-[18px]" />
+                                            </span>
+                                            <span className="min-w-0 flex-1 text-[15px] font-medium break-words">{typeLabel(template.type, t)}</span>
+                                        </button>
+                                    );
+                                })}
+                            </nav>
+
+                            <div className="flex min-w-0 flex-[3_1_480px] flex-col gap-5">
+                                <section
+                                    aria-labelledby="template-editor-title"
+                                    className="text-card-foreground flex flex-col gap-[18px] rounded-[18px] border border-[#23232c] bg-[#131319] p-7"
+                                >
+                                    <h2 id="template-editor-title" className="font-display text-xl font-semibold">
+                                        {typeLabel(selected.type, t)}
+                                    </h2>
+                                    <div className="flex flex-col gap-2">
+                                        <Label htmlFor={`subject-${selected.id}`} className={labelClass}>
+                                            {t('Subject')}
+                                        </Label>
+                                        <Input
+                                            id={`subject-${selected.id}`}
+                                            className={fieldClass}
+                                            value={selected.subject}
+                                            onChange={(e) => update('subject', e.target.value)}
+                                            aria-invalid={errorMap[`templates.${selectedIndex}.subject`] ? true : undefined}
+                                        />
+                                        <InputError message={errorMap[`templates.${selectedIndex}.subject`]} />
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                        <Label htmlFor={`body-${selected.id}`} className={labelClass}>
+                                            {t('Message')}
+                                        </Label>
+                                        <textarea
+                                            id={`body-${selected.id}`}
+                                            rows={7}
+                                            className={textareaClass}
+                                            value={selected.body}
+                                            onChange={(e) => update('body', e.target.value)}
+                                            aria-invalid={errorMap[`templates.${selectedIndex}.body`] ? true : undefined}
+                                        />
+                                        <InputError message={errorMap[`templates.${selectedIndex}.body`]} />
+                                    </div>
+                                </section>
+
+                                <CandidatePreview template={selected} companyName={companyName} t={t} />
+                            </div>
+                        </div>
+                    )}
+                </form>
             </div>
         </AppLayout>
     );

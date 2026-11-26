@@ -62,7 +62,7 @@
 
 ## Phase 16: Templates
 **Goal**: the code matches the board source.
-- [ ] T016 [tier: single] Compare resources/js/pages/employer/templates.tsx with the board source `docs/design-reference/boards/Templates.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T016 [tier: single] Compare resources/js/pages/employer/templates.tsx with the board source `docs/design-reference/boards/Templates.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 17: Checks
 **Goal**: nothing regressed.

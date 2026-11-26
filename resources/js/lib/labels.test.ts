@@ -74,7 +74,7 @@ import {
     sidebarRoleLabel,
     userInitials,
 } from '@/lib/shell-nav';
-import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
+import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording, templateTag, templateTone } from '@/lib/templates';
 import { countCell, metaLine, rowActions, topMatchColor, vacancyStatusTone } from '@/lib/vacancies-board';
 import { applyPanelState, boardTags, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
@@ -1405,6 +1405,28 @@ describe('companyWebsiteHost (spec 024 phase 15)', () => {
 describe('templatesWording (spec 023, board wording)', () => {
     it('uses the board heading for the candidate preview', () => {
         expect(templatesWording((key: string) => key).preview).toBe('How the candidate sees it');
+    });
+
+    it('uses the board subtitle', () => {
+        expect(templatesWording((key: string) => key).subtitle).toBe('One-click candidate messages, sent from the pipeline.');
+    });
+});
+
+describe('template tones and tags (spec 024 phase 16)', () => {
+    const echo = (key: string) => key;
+
+    it('tints each template as the board does', () => {
+        expect(templateTone('invite')).toEqual({ background: 'rgba(45,212,164,0.12)', color: '#2DD4A4' });
+        expect(templateTone('advance')).toEqual({ background: 'rgba(62,130,255,0.14)', color: '#8DB5FF' });
+        expect(templateTone('request_info')).toEqual({ background: 'rgba(245,181,68,0.14)', color: '#F5B544' });
+        expect(templateTone('reject')).toEqual({ background: '#22222B', color: '#B4B4BE' });
+    });
+
+    it('words the preview tag as the board does', () => {
+        expect(templateTag('invite', echo)).toBe('Interview');
+        expect(templateTag('advance', echo)).toBe('Next stage');
+        expect(templateTag('request_info', echo)).toBe('Request info');
+        expect(templateTag('reject', echo)).toBe('Declined');
     });
 });
 
