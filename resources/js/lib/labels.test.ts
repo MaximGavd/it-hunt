@@ -63,6 +63,7 @@ import {
     userInitials,
 } from '@/lib/shell-nav';
 import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
+import { countCell, metaLine, rowActions, topMatchColor, vacancyStatusTone } from '@/lib/vacancies-board';
 import { applyPanelState, boardTags, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
@@ -1566,5 +1567,39 @@ describe('my applications board fidelity (spec 024 phase 10)', () => {
     it('reads hired as success green and falls back to the applied tint', () => {
         expect(stageChipTone('hired')).toEqual(stageChipTone('interview'));
         expect(stageChipTone('bogus')).toEqual(stageChipTone('applied'));
+    });
+});
+
+describe('employer vacancies board helpers (spec 024 phase 12)', () => {
+    it('tints the status chip: published green, closed muted, draft grey', () => {
+        expect(vacancyStatusTone('published')).toEqual({ background: 'rgba(45,212,164,0.12)', color: '#2dd4a4' });
+        expect(vacancyStatusTone('closed')).toEqual({ background: '#1a1a20', color: '#9a9aa6' });
+        expect(vacancyStatusTone('draft')).toEqual({ background: '#22222b', color: '#c9c9d1' });
+        expect(vacancyStatusTone('bogus')).toEqual(vacancyStatusTone('draft'));
+    });
+
+    it('shows Pipeline once a vacancy has left draft, Publish until it is published, Close while it is', () => {
+        expect(rowActions('draft')).toEqual({ pipeline: false, publish: true, close: false });
+        expect(rowActions('published')).toEqual({ pipeline: true, publish: false, close: true });
+        expect(rowActions('closed')).toEqual({ pipeline: true, publish: true, close: false });
+    });
+
+    it('colours the top match by category while open, grey when closed, muted when there is none', () => {
+        expect(topMatchColor('published', 96)).toBe('var(--match-excellent)');
+        expect(topMatchColor('published', 88)).toBe('var(--match-strong)');
+        expect(topMatchColor('closed', 91)).toBe('#9a9aa6');
+        expect(topMatchColor('published', null)).toBe('#8b8b96');
+    });
+
+    it('draws a dash for the counts of a draft that has none, and the number otherwise', () => {
+        expect(countCell('draft', 0, String)).toBe('—');
+        expect(countCell('draft', 3, String)).toBe('3');
+        expect(countCell('published', 0, String)).toBe('0');
+    });
+
+    it('joins the line under a title with the board separator and skips what is missing', () => {
+        expect(metaLine(['Remote', 'Senior', '2 800 – 3 600 EUR'])).toBe('Remote · Senior · 2 800 – 3 600 EUR');
+        expect(metaLine([null, 'Mid', undefined, ''])).toBe('Mid');
+        expect(metaLine([])).toBe('');
     });
 });

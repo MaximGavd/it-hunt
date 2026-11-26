@@ -39,6 +39,8 @@ class VacancyController extends Controller
                 'title' => $v->title,
                 'status' => $v->status,
                 'seniority' => $v->seniority,
+                'work_type' => $v->work_type,
+                'salary' => $v->salaryOriginalBlock(),
                 'applications_count' => $v->applications_count,
                 'new_count' => $v->new_count,
                 'top_match' => $v->top_match === null ? null : (int) $v->top_match,

@@ -75,6 +75,27 @@ class EmployerVacancySummaryTest extends TestCase
         );
     }
 
+    public function test_each_row_carries_the_work_type_and_salary_the_board_draws_under_the_title(): void
+    {
+        $company = $this->makeCompany();
+        $hr = $this->makeHr($company);
+        $paid = $this->makeVacancy($company, ['work_type' => 'remote', 'salary_min' => 2800, 'salary_max' => 3600, 'currency' => 'EUR']);
+        $unpaid = $this->makeVacancy($company, ['work_type' => null]);
+
+        $this->actingAs($hr)->get('/employer/vacancies')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('vacancies', function ($vacancies) use ($paid, $unpaid) {
+                $byId = collect($vacancies)->keyBy('id');
+
+                return $byId[$paid->id]['work_type'] === 'remote'
+                    && $byId[$paid->id]['salary']['original']['min'] === 2800
+                    && $byId[$paid->id]['salary']['original']['max'] === 3600
+                    && $byId[$paid->id]['salary']['original']['currency'] === 'EUR'
+                    && $byId[$unpaid->id]['work_type'] === null
+                    && $byId[$unpaid->id]['salary'] === null;
+            })
+        );
+    }
+
     public function test_summary_is_zero_without_a_company(): void
     {
         $hr = User::factory()->create(['role' => 'hr']);

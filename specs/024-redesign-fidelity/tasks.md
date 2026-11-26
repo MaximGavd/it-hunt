@@ -46,7 +46,7 @@
 
 ## Phase 12: Employer vacancies
 **Goal**: the code matches the board source.
-- [ ] T012 [tier: single] Compare resources/js/pages/employer/vacancies/ with the board source `docs/design-reference/boards/EmployerVacancies.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T012 [tier: single] Compare resources/js/pages/employer/vacancies/ with the board source `docs/design-reference/boards/EmployerVacancies.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 13: Vacancy editor
 **Goal**: the code matches the board source.
