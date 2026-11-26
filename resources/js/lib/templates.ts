@@ -1,5 +1,12 @@
 /** Pure helpers for the Response templates page: list order and the live candidate preview (spec 023). */
 
+import type { TranslateFn } from '@/lib/i18n';
+
+/** The board's heading for the Response templates page. */
+export function templatesWording(t: TranslateFn) {
+    return { preview: t('How the candidate sees it') };
+}
+
 export type TemplateType = 'invite' | 'request_info' | 'advance' | 'reject';
 
 /** The order the four templates are listed in. */

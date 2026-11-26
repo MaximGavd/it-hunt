@@ -8,4 +8,4 @@
 
 ## Phase 2: Board wording
 **Goal**: restore the board wording now that the translation budget is raised.
-- [ ] T004 [tier: single] Use the heading 'How the candidate sees it' for the preview, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T004 [tier: single] Use the heading 'How the candidate sees it' for the preview, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)

@@ -40,7 +40,7 @@ import {
     settingsRows,
     sidebarGroups,
 } from '@/lib/shell-nav';
-import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview } from '@/lib/templates';
+import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
 import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
@@ -1144,5 +1144,11 @@ describe('companyWording (spec 022, board wording)', () => {
 
     it('names the middle timeline step after the administrator review', () => {
         expect(companyWording(echo).review).toBe('Reviewed by an administrator');
+    });
+});
+
+describe('templatesWording (spec 023, board wording)', () => {
+    it('uses the board heading for the candidate preview', () => {
+        expect(templatesWording((key: string) => key).preview).toBe('How the candidate sees it');
     });
 });

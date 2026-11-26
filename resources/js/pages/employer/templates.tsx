@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type TranslateFn, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { companyInitials } from '@/lib/search-filters';
-import { SAMPLE_VACANCY, templateOrder, templatePreview, type TemplateType } from '@/lib/templates';
+import { SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording, type TemplateType } from '@/lib/templates';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
@@ -63,7 +63,7 @@ function CandidatePreview({
         <section aria-labelledby="template-preview-title" className="bg-card text-card-foreground grid content-start gap-4 rounded-xl border p-5">
             <div className="flex items-center justify-between gap-3">
                 <h2 id="template-preview-title" className="font-display text-lg font-semibold">
-                    {t('Preview')}
+                    {templatesWording(t).preview}
                 </h2>
                 <Badge variant="secondary">{typeLabel(template.type, t)}</Badge>
             </div>
