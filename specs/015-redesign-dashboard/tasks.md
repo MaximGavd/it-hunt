@@ -6,9 +6,9 @@
 
 ## Phase 2: Candidate view
 **Goal**: the page.
-- [ ] T002 [tier: single] Build the greeting and the "Top matches today" list with `MatchRing`, plus the no-profile card.
-- [ ] T003 [tier: single] Build "My applications" with the stacked stage bar and counts, and "Updates".
-- [ ] T004 [tier: single] Restyle the "Where do you want to go?" cards and the employer and HR hub.
+- [X] T002 [tier: single] Build the greeting and the "Top matches today" list with `MatchRing`, plus the no-profile card.
+- [X] T003 [tier: single] Build "My applications" with the stacked stage bar and counts, and "Updates".
+- [X] T004 [tier: single] Restyle the "Where do you want to go?" cards and the employer and HR hub.
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.

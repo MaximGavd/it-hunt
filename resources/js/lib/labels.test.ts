@@ -1,3 +1,4 @@
+import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
 import { addChips, nextSegmentIndex, removeLastChip } from '@/lib/input-logic';
@@ -648,5 +649,45 @@ describe('applyPanelState (spec 012, T003-T005)', () => {
 
     it('shows nothing when applying is not possible for another reason', () => {
         expect(applyPanelState({ ...base, canApply: false })).toBe('none');
+    });
+});
+
+describe('dashboard helpers (spec 015)', () => {
+    const empty = { applied: 0, screening: 0, interview: 0, offer: 0, hired: 0, rejected: 0 };
+
+    it('firstName takes the first word and is empty for a blank name', () => {
+        expect(firstName('Ana Popescu')).toBe('Ana');
+        expect(firstName('  Ion   Rusu ')).toBe('Ion');
+        expect(firstName('')).toBe('');
+        expect(firstName(null)).toBe('');
+        expect(firstName(undefined)).toBe('');
+    });
+
+    it('counts only the stages still in progress as active, and totals every stage', () => {
+        expect(activeApplications({ ...empty, applied: 2, screening: 1, interview: 1, offer: 1, hired: 4, rejected: 3 })).toBe(5);
+        expect(activeApplications(empty)).toBe(0);
+        expect(totalApplications({ ...empty, applied: 2, hired: 1, rejected: 3 })).toBe(6);
+    });
+
+    it('stageSegments is empty with no applications', () => {
+        expect(stageSegments(empty)).toEqual([]);
+    });
+
+    it('stageSegments lists non-empty stages in pipeline order with their share of the total', () => {
+        const segments = stageSegments({ ...empty, applied: 2, interview: 1, rejected: 1 });
+
+        expect(segments.map((s) => s.stage)).toEqual(['applied', 'interview', 'rejected']);
+        expect(segments.map((s) => s.count)).toEqual([2, 1, 1]);
+        expect(segments.map((s) => s.percent)).toEqual([50, 25, 25]);
+        expect(stageSegments({ applied: 1 }).map((s) => s.stage)).toEqual(['applied']);
+    });
+
+    it('relativeTime uses the largest whole unit in the active language', () => {
+        const now = new Date('2026-11-26T12:00:00Z');
+
+        expect(relativeTime('2026-11-26T09:00:00Z', now, 'en')).toBe('3 hours ago');
+        expect(relativeTime('2026-11-24T12:00:00Z', now, 'en')).toBe('2 days ago');
+        expect(relativeTime('2026-11-26T11:59:30Z', now, 'en')).toBe('now');
+        expect(relativeTime('not a date', now, 'en')).toBe('');
     });
 });
