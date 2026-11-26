@@ -34,7 +34,7 @@
 
 ## Phase 9: Profile
 **Goal**: the code matches the board source.
-- [ ] T009 [tier: single] Compare resources/js/pages/candidate/profile.tsx with the board source `docs/design-reference/boards/Profile.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The resume section was dropped by decision. Run the tier checks for the files you touched.
+- [ ] T009 [tier: single] Compare resources/js/pages/candidate/profile.tsx with the board source `docs/design-reference/boards/Profile.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The resume section was dropped by decision. Run the tier checks for the files you touched. The board shows number fields: use the shared `NumberInput` (its `prefix` prop exists), never `type="number"`; the design lint fails on it.
 
 ## Phase 10: Applications
 **Goal**: the code matches the board source.

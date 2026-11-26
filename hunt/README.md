@@ -11,6 +11,8 @@ Working files for the unattended loop. Plan: the "Agentic flow" page of the rede
 | `progress.md` | the driver | append-only log; the handoff between fresh sessions |
 | `decisions.md` | the driver and you | open items that need a human |
 | `summary.md` | the driver | written at the end of every run |
+| `done-list.md` | the driver | hand-off file: state, next phase, progress per slice, one log line per phase. Read first when taking over |
+| `pending.md` | the driver, plus a hand-written section | open decisions, `[needs-human]` tasks, parked phases, unfinished tasks, what is not specced |
 | `redesign/` | stage prompts, then `hunt-add` output | the autonomous redesign |
 
 Commands: `python3 scripts/hunt/run.py status | lock | check | run | redesign`. Without `--execute`

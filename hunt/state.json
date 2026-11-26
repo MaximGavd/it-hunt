@@ -1,8 +1,6 @@
 {
-  "blocked": {
-    "specs/024-redesign-fidelity": "RED at 024 Phase 9: Profile: design lint: design-lint FAIL native-number-input: 1 findings, baseline allows 0  (No native number input spinner (design-rules 3.4))"
-  },
-  "consecutive_red": 1,
+  "blocked": {},
+  "consecutive_red": 0,
   "history": [
     {
       "at": "2026-11-26 01:15",

@@ -294,3 +294,88 @@ class WorktreeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoneListTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "hunt"))
+        os.makedirs(os.path.join(self.tmp, "specs", "001-a"))
+        with open(os.path.join(self.tmp, "specs", "001-a", "tasks.md"), "w") as handle:
+            handle.write("## Phase 1: One\n- [X] T001 [tier: single] a\n\n## Phase 2: Two\n- [ ] T002 [tier: single] b\n")
+        self.old = run.ROOT
+        run.set_root(self.tmp)
+        self.queue = [{"path": "specs/001-a", "tier": "single"}]
+
+    def tearDown(self):
+        run.set_root(self.old)
+
+    def text(self):
+        with open(run.DONE_LIST) as handle:
+            return handle.read()
+
+    def test_header_progress_and_next_phase(self):
+        run.write_done_list(empty_state(), self.queue, "hunt/2026-01-01")
+        text = self.text()
+        self.assertIn("## Take over", text)
+        self.assertIn("running", text)
+        self.assertIn("| specs/001-a | 1/2 |", text)
+        self.assertIn("specs/001-a, ## Phase 2: Two [single], tasks T002", text)
+
+    def test_log_appends_across_writes_and_records_the_stop(self):
+        state = empty_state()
+        target = {"slice": "specs/001-a", "tier": "single",
+                  "phase": {"number": 1, "title": "One", "heading": "## Phase 1: One",
+                            "tasks": [{"id": "T001", "done": False, "needs_human": False, "tier": "single"}]}}
+        run.write_done_list(state, self.queue, "hunt/x", event=run.phase_event(target, state, "GREEN"))
+        run.write_done_list(state, self.queue, "hunt/x", stopped="stopped: usage limit hit during 001-a phase 2; run the resume command again")
+        text = self.text()
+        self.assertIn("001-a phase 1: One | GREEN | ticked T001", text)
+        self.assertIn("stopped: usage limit hit", text)
+        self.assertEqual(text.count("001-a phase 1: One | GREEN"), 1)
+
+    def test_is_bookkeeping_so_phase_commits_leave_it_alone(self):
+        self.assertIn("hunt/done-list.md", run.BOOKKEEPING)
+
+
+
+
+class PendingTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "hunt"))
+        os.makedirs(os.path.join(self.tmp, "specs", "001-a"))
+        with open(os.path.join(self.tmp, "specs", "001-a", "tasks.md"), "w") as handle:
+            handle.write("## Phase 1: One\n- [ ] T001 [tier: single] build the thing\n\n"
+                         "## Phase 2: Needs a person\n- [ ] T002 [needs-human] choose a provider\n- [X] T003 done\n")
+        with open(os.path.join(self.tmp, "hunt", "decisions.md"), "w") as handle:
+            handle.write("## D8 Translation key\ntext\n\n- **R2 contrast** (006 T008): x\n")
+        subprocess.run(["git", "init", "-q"], cwd=self.tmp)
+        self.old = run.ROOT
+        run.set_root(self.tmp)
+        self.queue = [{"path": "specs/001-a", "tier": "single"}]
+
+    def tearDown(self):
+        run.set_root(self.old)
+
+    def test_lists_decisions_human_tasks_unfinished_work_and_keeps_hand_written_gaps(self):
+        state = empty_state()
+        state["skipped_phases"]["specs/001-a"] = {"2": "Phase 2 has a needs-human task"}
+        run.write_pending(state, self.queue)
+        with open(run.PENDING) as handle:
+            text = handle.read()
+        self.assertIn("**D8** Translation key", text)
+        self.assertIn("**R2** contrast", text)
+        self.assertIn("001-a phase 2 T002: choose a provider", text)
+        self.assertIn("001-a phase 1 T001: build the thing", text)
+        self.assertIn("001-a phase 2: Phase 2 has a needs-human task", text)
+        self.assertIn("AI matching model", text)
+        edited = text.replace("- **Spec 002 archive:**", "- **My own gap:** keep me\n- **Spec 002 archive:**")
+        with open(run.PENDING, "w") as handle:
+            handle.write(edited)
+        run.write_pending(state, self.queue)
+        with open(run.PENDING) as handle:
+            self.assertIn("My own gap", handle.read())
+
+    def test_is_bookkeeping(self):
+        self.assertIn("hunt/pending.md", run.BOOKKEEPING)

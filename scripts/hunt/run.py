@@ -28,12 +28,12 @@ import sys
 import time
 
 MAIN_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ROOT = HUNT = STATE = QUEUE = PROGRESS = DECISIONS = SUMMARY = CHECKS = LOCK = REFERENCES = LINT = None
+ROOT = HUNT = STATE = QUEUE = PROGRESS = DECISIONS = SUMMARY = DONE_LIST = PENDING = CHECKS = LOCK = REFERENCES = LINT = None
 
 
 def set_root(path):
     """Point every path at `path`. A real run works in its own worktree, never in your checkout."""
-    global ROOT, HUNT, STATE, QUEUE, PROGRESS, DECISIONS, SUMMARY, CHECKS, LOCK, REFERENCES, LINT
+    global ROOT, HUNT, STATE, QUEUE, PROGRESS, DECISIONS, SUMMARY, DONE_LIST, PENDING, CHECKS, LOCK, REFERENCES, LINT
     ROOT = os.path.abspath(path)
     HUNT = os.path.join(ROOT, "hunt")
     STATE = os.path.join(HUNT, "state.json")
@@ -41,6 +41,8 @@ def set_root(path):
     PROGRESS = os.path.join(HUNT, "progress.md")
     DECISIONS = os.path.join(HUNT, "decisions.md")
     SUMMARY = os.path.join(HUNT, "summary.md")
+    DONE_LIST = os.path.join(HUNT, "done-list.md")
+    PENDING = os.path.join(HUNT, "pending.md")
     CHECKS = os.path.join(HUNT, "checks.json")
     LOCK = os.path.join(HUNT, "baseline.lock")
     REFERENCES = os.path.join(ROOT, "docs", "design-reference")
@@ -77,7 +79,7 @@ PROTECTED_LOCK = [
 PROTECTED_DIRS = ["scripts/hunt"]
 # The driver's own files. They are written only while on the run branch and committed on their own,
 # never into a phase commit: a phase branch that carried them would delete them on switching back.
-BOOKKEEPING = ["hunt/state.json", "hunt/progress.md", "hunt/decisions.md", "hunt/summary.md"]
+BOOKKEEPING = ["hunt/state.json", "hunt/progress.md", "hunt/decisions.md", "hunt/summary.md", "hunt/done-list.md", "hunt/pending.md"]
 
 ALLOWED_TOOLS = [
     "Read", "Grep", "Glob", "Edit", "Write", "Skill", "Agent",
@@ -611,6 +613,224 @@ def execute_phase(target, state, args):
     return outcome
 
 
+LOG_MARK = "## Log (oldest first)"
+RESUME_COMMAND = "python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24"
+
+
+def slice_counts(entry):
+    path = os.path.join(ROOT, entry["path"], "tasks.md")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        phases = parse_tasks(handle.read())
+    return sum(1 for p in phases for t in p["tasks"] if t["done"]), sum(len(p["tasks"]) for p in phases)
+
+
+def phase_event(target, state, outcome):
+    """One log line's facts for a phase the driver just finished (read after the merge, on the run branch)."""
+    key, phase = target["slice"], target["phase"]
+    before = [t["id"] for t in unticked(phase)]
+    path = os.path.join(ROOT, key, "tasks.md")
+    ticked = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            for ph in parse_tasks(handle.read()):
+                if ph["number"] == phase["number"]:
+                    ticked = [t["id"] for t in ph["tasks"] if t["done"] and t["id"] in before]
+    note = state["blocked"].get(key) or state["skipped_phases"].get(key, {}).get(str(phase["number"])) or ""
+    commit = ""
+    if outcome in ("GREEN", "PARTIAL"):
+        commit = git("rev-parse", "--short", "HEAD", check=False)
+    return {"at": now(), "slice": key, "phase": phase["number"], "title": phase["title"], "outcome": outcome,
+            "ticked": ticked, "commit": commit, "note": " ".join(note.split())[:200]}
+
+
+def write_done_list(state, queue, branch, event=None, stopped=None):
+    """hunt/done-list.md: the hand-off file. The driver writes it after every phase and at every stop, so
+    another session or model can take over without this session's memory. Agents never edit it."""
+    log = []
+    try:
+        with open(DONE_LIST, encoding="utf-8") as handle:
+            text = handle.read()
+        if LOG_MARK in text:
+            log = [line for line in text.split(LOG_MARK, 1)[1].splitlines() if line.startswith("- ")]
+    except OSError:
+        pass
+    if event:
+        parts = ["%s" % event["at"], "%s phase %s: %s" % (os.path.basename(event["slice"]), event["phase"], event["title"]),
+                 event["outcome"]]
+        if event["ticked"]:
+            parts.append("ticked " + ", ".join(event["ticked"]))
+        if event["commit"]:
+            parts.append("commit " + event["commit"])
+        if event["note"]:
+            parts.append("note: " + event["note"])
+        log.append("- " + " | ".join(parts))
+
+    try:
+        target, _skips = select(queue, state)
+    except Exception:  # the hand-off file must never stop the loop
+        target = None
+    if target:
+        nxt = "%s, %s [%s], tasks %s" % (target["slice"], target["phase"]["heading"], target["tier"],
+                                         ", ".join(t["id"] for t in unticked(target["phase"])))
+    else:
+        nxt = "nothing runnable is left"
+
+    lines = ["# hunt done-list", "",
+             "Written by `scripts/hunt/run.py` after every phase and at every stop. Agents never edit it. "
+             "Read this first when you take over.", "",
+             "## Take over", "",
+             "- **Updated:** %s" % now(),
+             "- **State:** %s" % (stopped or "running (if no `run.py` process is alive, treat it as stopped)"),
+             "- **Run branch:** `%s`, in the worktree `%s`" % (branch, ROOT),
+             "- **Next phase:** %s" % nxt,
+             "- **Resume:** from the main checkout, `%s`. A phase that was cut off by the usage limit restarts from scratch." % RESUME_COMMAND,
+             "- **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, "
+             "`hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.", "",
+             "Rules for whoever continues (a person, another Claude session, or another model):", "",
+             "- The driver owns git: one commit per GREEN phase on `hunt/NNN-pX` merged into the run branch. "
+             "Do not push. Merging into `dev` is a human decision, through a pull request.",
+             "- Do not edit the protected files: `docs/design-system/design-rules.md`, "
+             "`design-rules-decisions.md`, `scripts/hunt/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, the test, lint and "
+             "type configuration, `package.json` and `composer.json`. Do not weaken a test or a check.",
+             "- Do not edit the worktree while a run is going: the edit would land in the running phase's commit.",
+             "- The user's own checkout must not have the run branch checked out, or the driver cannot switch branches.",
+             "- Anything only a person can decide goes in `hunt/decisions.md`; that phase is parked, not guessed.", ""]
+
+    lines += ["## Progress by slice", "", "| slice | ticked | parked phases |", "|---|---|---|"]
+    for entry in queue:
+        counts = slice_counts(entry)
+        parked = sorted(state["skipped_phases"].get(entry["path"], {}), key=int)
+        flag = "blocked" if entry["path"] in state["blocked"] else ("skipped" if entry["path"] in state["skipped"] else "")
+        lines.append("| %s | %s | %s |" % (
+            entry["path"], "%d/%d" % counts if counts else "no tasks.md",
+            ", ".join(parked) + (" " + flag if flag and parked else flag)))
+    lines.append("")
+
+    parked_all = [(k, n, r) for k, d in sorted(state["skipped_phases"].items()) for n, r in sorted(d.items(), key=lambda x: int(x[0]))]
+    lines += ["## Waiting for a human (%d parked phases)" % len(parked_all), "",
+              "Details and options are in `hunt/decisions.md`.", ""]
+    lines += ["- %s, phase %s: %s" % (os.path.basename(k), n, " ".join(r.split())[:140]) for k, n, r in parked_all]
+    lines += ["", LOG_MARK, ""] + log + [""]
+    with open(DONE_LIST, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+    try:
+        write_pending(state, queue, branch)
+    except Exception:  # the hand-off files must never stop the loop
+        pass
+
+
+GAPS_MARK = "## Not specced yet (hand-maintained; the driver keeps this part)"
+DEFAULT_GAPS = """
+Work that is wanted or implied but has no spec folder, or that the specs deliberately left out. Add a line
+here when you find a gap; turn a line into a slice with `/hunt-add`.
+
+- **AI matching model (D1 to D7):** the AI matcher, resume parsing, embeddings and vector search are stubs or
+  planned. `FallbackMatcher` is the only matcher. No spec exists until D1 (provider), D2 (model per task),
+  D3 (embeddings), D4 (vector database), D5 (what the model sees), D6 (budget) and D7 (threshold) are decided.
+- **Visual verification:** no visual-compare runner, no board images exported to `docs/design-reference/`,
+  no automated accessibility check. The design lint is static only. Page cards' visual criteria are manual.
+- **Component tests:** the vitest config is protected and lists test files explicitly with no DOM, so
+  rendered components are untested.
+- **Mobile boards:** the canvas has desktop boards only.
+- **Translation catalogue per page:** the budget was raised to 40 KB instead of scoping the shared catalogue
+  per page (the proper fix). The ro and ru catalogues still wait on the provider key (D8).
+- **Dropped by decision, would need a spec if wanted:** benefits field on vacancies, saved jobs, the role choice
+  at sign-up and employer onboarding, the notifications bell, resume upload on the profile and an HR resume
+  download route, the description toolbar, the AI-drafted description.
+- **Fonts:** self-hosted fonts (R1) need `npm i`; the Google Fonts import is still used.
+- **Spec 002 archive:** deferred; `spec-add` and several conventions cite its path.
+"""
+
+
+def open_tasks(entry):
+    """Unticked tasks of a slice as (phase_number, id, needs_human, text)."""
+    path = os.path.join(ROOT, entry["path"], "tasks.md")
+    if not os.path.exists(path):
+        return []
+    found, phase = [], None
+    with open(path, encoding="utf-8") as handle:
+        for line in handle.read().splitlines():
+            head = PHASE.match(line)
+            if head:
+                phase = int(head.group(1))
+                continue
+            task = TASK.match(line)
+            if task and task.group(1) == " ":
+                body = task.group(2)
+                ident = re.match(r"(T\d+)", body)
+                text = re.sub(r"^T\d+\s*(\[[^\]]*\]\s*)*", "", body)
+                found.append((phase, ident.group(1) if ident else "?", "[needs-human]" in body, " ".join(text.split())))
+    return found
+
+
+def write_pending(state, queue, branch=None):
+    """hunt/pending.md: what is unfinished, what is missing, and where a human decision is waiting."""
+    gaps = DEFAULT_GAPS
+    try:
+        with open(PENDING, encoding="utf-8") as handle:
+            old = handle.read()
+        if GAPS_MARK in old:
+            gaps = old.split(GAPS_MARK, 1)[1]
+    except OSError:
+        pass
+
+    titles, decided, in_approved = {}, set(), False
+    try:
+        with open(DECISIONS, encoding="utf-8") as handle:
+            for line in handle.read().splitlines():
+                if line.startswith("## "):
+                    in_approved = line.startswith("## Approved decisions")
+                if in_approved:
+                    if "Still open" not in line:
+                        decided.update(re.findall(r"\b(R\d+)\b", line))
+                    continue
+                m = (re.match(r"^##\s+(D\d+)\s+(.*)$", line) or re.match(r"^\*\*(D\d+)\s+([^*]+?)\.?\*\*", line)
+                     or re.match(r"^-\s+\*\*(R\d+)\s+([^*:)]+)", line))
+                if m and m.group(1) not in titles:
+                    titles[m.group(1)] = m.group(2).strip()
+    except OSError:
+        pass
+    decisions = ["- **%s** %s%s" % (i, title, " (decided by default, see Approved decisions; change it if you disagree)" if i in decided else "")
+                 for i, title in titles.items()]
+
+    human, unfinished = [], []
+    for entry in queue:
+        name = os.path.basename(entry["path"])
+        for phase, ident, needs, text in open_tasks(entry):
+            line = "- %s phase %s %s: %s" % (name, phase, ident, text[:150])
+            (human if needs else unfinished).append(line)
+    parked = [(k, n, r) for k, d in sorted(state["skipped_phases"].items()) for n, r in sorted(d.items(), key=lambda x: int(x[0]))]
+    branches = [b.strip().lstrip("* ") for b in git("branch", "--list", "hunt/*-p*", check=False).splitlines() if b.strip()]
+    try:
+        changed = list(lock_changes() or [])
+    except Exception:
+        changed = []
+    provisional = os.path.exists(os.path.join(ROOT, "docs", "design-system", "design-rules-provisional.md"))
+
+    lines = ["# hunt pending", "",
+             "Written by `scripts/hunt/run.py` (updated %s). Everything above the last heading is regenerated; the "
+             "last section is hand-maintained." % now(), "",
+             "## Waiting for a human decision", "",
+             "Open decisions in `hunt/decisions.md` (the file holds the options and the recommended default):", ""]
+    lines += decisions or ["- none recorded"]
+    lines += ["", "### Tasks only a person can do (`[needs-human]`, %d)" % len(human), ""] + (human or ["- none"])
+    lines += ["", "### Phases parked by the driver (%d)" % len(parked), ""]
+    lines += ["- %s phase %s: %s" % (os.path.basename(k), n, " ".join(r.split())[:160]) for k, n, r in parked] or ["- none"]
+    lines += ["", "### Approvals that are always yours", "",
+              "- Merge `%s` into `dev` through a pull request. Nothing is ever pushed or merged for you." % (branch or "the run branch"),
+              "- Kept phase branches to inspect, then delete (%d): %s" % (len(branches), ", ".join(branches) or "none"),
+              "- Protected files changed since the baseline lock: %s. Re-lock with `run.py lock` only after you reviewed them." % (
+                  ", ".join(changed) or "none")]
+    if provisional:
+        lines.append("- `docs/design-system/design-rules-provisional.md` holds rules a run proposed; promote or reject them.")
+    lines += ["", "## Specced but not finished (%d tasks)" % len(unfinished), ""] + (unfinished or ["- none"])
+    lines += ["", GAPS_MARK, gaps.rstrip("\n"), ""]
+    with open(PENDING, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+
+
 def write_summary(state, done, branch):
     lines = ["# hunt-run summary", "", "Written %s on %s." % (now(), branch), "",
              "Phases merged this run (green or partial): %d" % done, ""]
@@ -646,12 +866,17 @@ def loop(args, queue_path):
         queue = parse_queue(handle.read())
     started, done, red = time.time(), 0, state["consecutive_red"]
     branch = current_branch()
+    stopped = None
+    if args.execute:
+        write_done_list(state, queue, branch)
     while True:
         if done >= args.max_phases:
             print("STOP: phase cap reached (%d)" % args.max_phases)
+            stopped = "stopped: phase cap reached (%d); resume to continue" % args.max_phases
             break
         if (time.time() - started) / 3600.0 >= args.max_hours:
             print("STOP: time cap reached (%.1f h)" % args.max_hours)
+            stopped = "stopped: time cap reached (%.1f h); resume to continue" % args.max_hours
             break
         target, skips = select(queue, state)
         for key, number, reason in skips:
@@ -662,6 +887,7 @@ def loop(args, queue_path):
             log_progress("SKIP %s: %s" % (key, reason))
         if target is None:
             print("STOP: nothing runnable is left")
+            stopped = "stopped: nothing runnable is left (every remaining phase is done or parked)"
             break
         if not args.execute:
             print("DRY RUN: next would be %s, %s [%s], tasks %s" % (
@@ -670,6 +896,8 @@ def loop(args, queue_path):
             break
         outcome = execute_phase(target, state, args)
         state["history"].append({"at": now(), "slice": target["slice"], "phase": target["phase"]["number"], "outcome": outcome})
+        event = phase_event(target, state, outcome)
+        write_done_list(state, queue, branch, event=event)
         if outcome in ("GREEN", "PARTIAL"):
             done += 1
             red = 0
@@ -677,6 +905,8 @@ def loop(args, queue_path):
             state["consecutive_red"] = red
             save_state(state)
             write_summary(state, done, branch)
+            write_done_list(state, queue, branch, stopped="stopped: usage limit hit during %s phase %s; run the resume command again after the window resets" % (
+                os.path.basename(target["slice"]), target["phase"]["number"]))
             commit_bookkeeping()
             print("Limit hit. State saved. Run the same command again after the window resets.")
             return EXIT_LIMIT
@@ -686,10 +916,12 @@ def loop(args, queue_path):
         save_state(state)
         if red >= 2:
             print("STOP: two RED phases in a row")
+            stopped = "stopped: two RED phases in a row; read hunt/progress.md before resuming"
             break
     if args.execute:
         save_state(state)
         write_summary(state, done, branch)
+        write_done_list(state, queue, branch, stopped=stopped or "stopped")
         commit_bookkeeping()
         print("Summary written to hunt/summary.md")
     return 0

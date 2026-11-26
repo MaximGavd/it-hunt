@@ -17,6 +17,7 @@ difference in copy, structure, spacing, colour, radius and font role.
 - Where a board needs data the app does not have, keep the static sample but label it, and record the
   gap in `hunt/redesign/conflicts.md`.
 - Do not widen the scope: no new endpoints, no migrations.
+- Never write a native number input (`type="number"`): use the shared `NumberInput`. Never use CSS `capitalize`, native `select`, or hover motion. The design lint rejects them and a phase that adds one goes RED.
 - Checks stay green; the translation budget is 40 KB.
 - No visual compare exists. After the change, write in the phase report which board elements you
   matched and which you could not.

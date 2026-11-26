@@ -1,0 +1,67 @@
+# hunt done-list
+
+Written by `scripts/hunt/run.py` after every phase and at every stop. Agents never edit it. Read this first when you take over.
+
+## Take over
+
+- **Updated:** 2026-11-26 21:32
+- **State:** stopped: before the next run (hand-off files created by hand)
+- **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
+- **Next phase:** specs/024-redesign-fidelity, ## Phase 9: Profile [single], tasks T009
+- **Resume:** from the main checkout, `python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24`. A phase that was cut off by the usage limit restarts from scratch.
+- **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, `hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.
+
+Rules for whoever continues (a person, another Claude session, or another model):
+
+- The driver owns git: one commit per GREEN phase on `hunt/NNN-pX` merged into the run branch. Do not push. Merging into `dev` is a human decision, through a pull request.
+- Do not edit the protected files: `docs/design-system/design-rules.md`, `design-rules-decisions.md`, `scripts/hunt/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, the test, lint and type configuration, `package.json` and `composer.json`. Do not weaken a test or a check.
+- Do not edit the worktree while a run is going: the edit would land in the running phase's commit.
+- The user's own checkout must not have the run branch checked out, or the driver cannot switch branches.
+- Anything only a person can decide goes in `hunt/decisions.md`; that phase is parked, not guessed.
+
+## Progress by slice
+
+| slice | ticked | parked phases |
+|---|---|---|
+| specs/005-automatic-language-translation | 42/48 | 3, 5, 6, 7 |
+| specs/003-php-deprecation-cleanup | 14/23 | 3, 4, 6 |
+| specs/006-redesign-foundations | 7/8 | 3 |
+| specs/007-redesign-components | 9/9 |  |
+| specs/008-redesign-shell | 6/6 |  |
+| specs/009-redesign-match-backend | 9/9 |  |
+| specs/010-redesign-home | 5/5 |  |
+| specs/011-redesign-jobs | 7/7 |  |
+| specs/012-redesign-vacancy | 9/9 | 3 |
+| specs/013-redesign-login | 4/4 | 1 |
+| specs/014-redesign-register | 3/3 |  |
+| specs/015-redesign-dashboard | 6/6 |  |
+| specs/016-redesign-profile | 7/7 | 2 |
+| specs/017-redesign-applications | 4/4 |  |
+| specs/018-redesign-account | 5/5 |  |
+| specs/019-redesign-employer-vacancies | 4/4 |  |
+| specs/020-redesign-vacancy-editor | 7/7 | 2 |
+| specs/021-redesign-pipeline | 6/6 | 2 |
+| specs/022-redesign-company | 5/5 |  |
+| specs/023-redesign-templates | 4/4 |  |
+| specs/024-redesign-fidelity | 8/17 |  |
+
+## Waiting for a human (13 parked phases)
+
+Details and options are in `hunt/decisions.md`.
+
+- 003-php-deprecation-cleanup, phase 3: open decision at 003 Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1)
+- 003-php-deprecation-cleanup, phase 4: open decision at 003 Phase 4: User Story 2 — clean page with every deprecation still on record (Priority: P1)
+- 003-php-deprecation-cleanup, phase 6: blocker at 003 Phase 6
+- 005-automatic-language-translation, phase 3: open decision at 005 Phase 3: User Story 1 — Interface switches language instantly (Priority: P1)
+- 005-automatic-language-translation, phase 5: blocker at 005 Phase 5
+- 005-automatic-language-translation, phase 6: blocker at 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3)
+- 005-automatic-language-translation, phase 7: decision at 005 Phase 7: Polish & Cross-Cutting
+- 006-redesign-foundations, phase 3: Phase 3 has a needs-human task
+- 012-redesign-vacancy, phase 3: blocker at 012 Phase 3: Similar jobs
+- 013-redesign-login, phase 1: blocker at 013 Phase 1: Layout and form
+- 016-redesign-profile, phase 2: blocker at 016 Phase 2: Checks
+- 020-redesign-vacancy-editor, phase 2: blocker at 020 Phase 2: Preview and matching check
+- 021-redesign-pipeline, phase 2: blocker at 021 Phase 2: List and detail
+
+## Log (oldest first)
+
