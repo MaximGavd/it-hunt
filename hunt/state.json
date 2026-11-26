@@ -55,6 +55,24 @@
       "outcome": "GREEN",
       "phase": 1,
       "slice": "specs/006-redesign-foundations"
+    },
+    {
+      "at": "2026-11-26 09:18",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/007-redesign-components"
+    },
+    {
+      "at": "2026-11-26 09:20",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/007-redesign-components"
+    },
+    {
+      "at": "2026-11-26 09:22",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/007-redesign-components"
     }
   ],
   "redesign_done": [],
@@ -70,6 +88,9 @@
       "5": "blocker at 005 Phase 5",
       "6": "blocker at 005 Phase 6: User Story 4 \u2014 Emails arrive in the recipient's language (Priority: P3)",
       "7": "decision at 005 Phase 7: Polish & Cross-Cutting"
+    },
+    "specs/006-redesign-foundations": {
+      "3": "Phase 3 has a needs-human task"
     }
   },
   "tests_baseline": 45

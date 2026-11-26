@@ -16,3 +16,7 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 02:00  MERGED BY HAND hunt/003-p4 (spec 003 Phase 4: T009-T011 done, T012 still waits on D10); phase 4 stays parked
 - 2026-11-26 09:14  GREEN 006 Phase 1: Tokens and utilities
 - 2026-11-26 09:16  GREEN 006 Phase 2: Button label size (merged by hand: the driver could not switch branches because the main checkout had the run branch checked out)
+- 2026-11-26 09:16  SKIP specs/006-redesign-foundations: Phase 3 has a needs-human task
+- 2026-11-26 09:18  GREEN 007 Phase 1: Match helpers
+- 2026-11-26 09:20  GREEN 007 Phase 2: Inputs
+- 2026-11-26 09:22  GREEN 007 Phase 3: Layout pieces
