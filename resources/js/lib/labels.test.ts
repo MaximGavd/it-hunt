@@ -7,6 +7,8 @@ import {
     matchCategoryLabel,
     matchFactorLabel,
     stageLabel,
+    STEP_STAGES,
+    stepStates,
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
@@ -164,5 +166,37 @@ describe('nextSegmentIndex (SegmentedControl)', () => {
     it('returns null for other keys or an empty list', () => {
         expect(nextSegmentIndex('a', 0, 3)).toBeNull();
         expect(nextSegmentIndex('ArrowRight', 0, 0)).toBeNull();
+    });
+});
+
+describe('stepStates (StepTrack)', () => {
+    const states = (stage: string | null | undefined, reached?: string | null) => stepStates(stage, reached).map((step) => step.state);
+    const allUpcoming = ['upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming'];
+
+    it('lists the five stages in order', () => {
+        expect(STEP_STAGES).toEqual(['applied', 'screening', 'interview', 'offer', 'hired']);
+    });
+
+    it('marks earlier steps done, the current step current and later steps upcoming', () => {
+        expect(states('interview')).toEqual(['done', 'done', 'current', 'upcoming', 'upcoming']);
+        expect(states('applied')).toEqual(['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    });
+
+    it('treats hired as the final current step', () => {
+        expect(states('hired')).toEqual(['done', 'done', 'done', 'done', 'current']);
+    });
+
+    it('marks the step where a rejected application stopped', () => {
+        expect(states('rejected', 'interview')).toEqual(['done', 'done', 'rejected', 'upcoming', 'upcoming']);
+    });
+
+    it('rejects at the first step when the reached stage is missing or unknown', () => {
+        expect(states('rejected')).toEqual(['rejected', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+        expect(states('rejected', 'nonsense')).toEqual(['rejected', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    });
+
+    it('leaves every step upcoming for an unknown stage', () => {
+        expect(states('mystery')).toEqual(allUpcoming);
+        expect(states(null)).toEqual(allUpcoming);
     });
 });

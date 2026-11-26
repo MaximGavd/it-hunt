@@ -13,7 +13,7 @@
 
 ## Phase 3: Layout pieces
 **Goal**: the remaining shared parts.
-- [ ] T006 [tier: single] Build `StepTrack` with the rejected variant.
-- [ ] T007 [tier: single] Build `StatTile`.
-- [ ] T008 [tier: single] Build `ScopeBackdrop` and `BracketFrame`.
-- [ ] T009 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and the design lint; fix anything the slice introduced.
+- [X] T006 [tier: single] Build `StepTrack` with the rejected variant.
+- [X] T007 [tier: single] Build `StatTile`.
+- [X] T008 [tier: single] Build `ScopeBackdrop` and `BracketFrame`.
+- [X] T009 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and the design lint; fix anything the slice introduced.

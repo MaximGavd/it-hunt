@@ -69,6 +69,33 @@ export function stageLabel(value: string | null | undefined, t: TranslateFn): st
     }
 }
 
+export const STEP_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired'] as const;
+
+export type StepState = 'done' | 'current' | 'upcoming' | 'rejected';
+
+/**
+ * State of each StepTrack step for an application at `stage`. A rejected application
+ * stops at `reachedStage` (the last stage it got to); without one it stops at the first step.
+ */
+export function stepStates(
+    stage: string | null | undefined,
+    reachedStage?: string | null,
+): { stage: (typeof STEP_STAGES)[number]; state: StepState }[] {
+    const order: readonly string[] = STEP_STAGES;
+    const known = order.indexOf(stage ?? '');
+    const reached = Math.max(0, order.indexOf(reachedStage ?? ''));
+
+    return STEP_STAGES.map((step, index) => {
+        let state: StepState = 'upcoming';
+        if (stage === 'rejected') {
+            state = index < reached ? 'done' : index === reached ? 'rejected' : 'upcoming';
+        } else if (known >= 0) {
+            state = index < known ? 'done' : index === known ? 'current' : 'upcoming';
+        }
+        return { stage: step, state };
+    });
+}
+
 /** AI match category (`applications.ai_category`) as interface text (FR-441). */
 export function matchCategoryLabel(value: string | null | undefined, t: TranslateFn): string {
     switch (value) {
