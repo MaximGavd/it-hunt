@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AuthLayout from '@/layouts/auth-layout';
+import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 type LoginForm = {
@@ -24,6 +24,7 @@ interface LoginProps {
 
 export default function Login({ status, canResetPassword }: LoginProps) {
     const { t } = useT();
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<Required<LoginForm>>({
         email: '',
         password: '',
@@ -40,8 +41,17 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthLayout title={t('Log in to your account')} description={t('Enter your email and password below to log in')}>
+        <AuthSplitLayout title={t('Log in to your account')} description={t('Enter your email and password below to log in')}>
             <Head title={t('Log in')} />
+
+            {status && (
+                <div
+                    role="status"
+                    className="rounded-md border border-green-600/30 bg-green-600/10 px-3 py-2 text-center text-sm font-medium text-green-700 dark:text-green-400"
+                >
+                    {status}
+                </div>
+            )}
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
@@ -70,28 +80,46 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 </TextLink>
                             )}
                         </div>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder={t('Password')}
-                        />
+                        <div className="relative">
+                            <Input
+                                id="password"
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                tabIndex={2}
+                                autoComplete="current-password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder={t('Password')}
+                                className="pr-10"
+                            />
+                            <button
+                                type="button"
+                                tabIndex={2}
+                                onClick={() => setShowPassword((shown) => !shown)}
+                                // Interim label: reuses the existing "Password" key because the shared catalogue is at its
+                                // NFR-400 budget (see hunt/decisions.md); "Show password" / "Hide password" are the intended keys.
+                                aria-label={t('Password')}
+                                aria-pressed={showPassword}
+                                aria-controls="password"
+                                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-md transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]"
+                            >
+                                {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                            </button>
+                        </div>
                         <InputError message={errors.password} />
                     </div>
 
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center gap-3">
                         <Checkbox
                             id="remember"
                             name="remember"
                             checked={data.remember}
-                            onClick={() => setData('remember', !data.remember)}
+                            onCheckedChange={(checked) => setData('remember', checked === true)}
                             tabIndex={3}
                         />
-                        <Label htmlFor="remember">{t('Remember me')}</Label>
+                        <Label htmlFor="remember" className="cursor-pointer">
+                            {t('Remember me')}
+                        </Label>
                     </div>
 
                     <Button
@@ -106,15 +134,13 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </Button>
                 </div>
 
-                <div className="text-center text-sm text-muted-foreground">
+                <div className="text-muted-foreground text-center text-sm">
                     {t("Don't have an account?")}{' '}
                     <TextLink href={route('register')} tabIndex={5}>
                         {t('Sign up')}
                     </TextLink>
                 </div>
             </form>
-
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
-        </AuthLayout>
+        </AuthSplitLayout>
     );
 }
