@@ -1,5 +1,5 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
-import { companyPreview, verificationTimeline } from '@/lib/company-form';
+import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
@@ -1128,5 +1128,21 @@ describe('response templates helpers (spec 023)', () => {
         expect(preview.subject).toBe(`Hello — ${SAMPLE_VACANCY}`);
         expect(preview.paragraphs).toEqual(['Hi at Acme.', 'Second part']);
         expect(templatePreview({ subject: '', body: '' }, values)).toEqual({ subject: '', paragraphs: [] });
+    });
+});
+
+describe('companyWording (spec 022, board wording)', () => {
+    const echo = (key: string) => key;
+
+    it('uses the board titles for the sections and the preview', () => {
+        const w = companyWording(echo);
+        expect(w.identity).toBe('Identity');
+        expect(w.contact).toBe('Contact for candidates');
+        expect(w.preview).toBe('Public preview');
+        expect(w.verification).toBe('Verification');
+    });
+
+    it('names the middle timeline step after the administrator review', () => {
+        expect(companyWording(echo).review).toBe('Reviewed by an administrator');
     });
 });

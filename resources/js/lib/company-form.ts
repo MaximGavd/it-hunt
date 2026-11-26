@@ -1,6 +1,19 @@
 /** Pure helpers for the verification timeline and the live public preview on the Company profile page (spec 022). */
 
-export type TimelineState = 'done' | 'current' | 'upcoming' | 'rejected';
+import type { TranslateFn } from '@/lib/i18n';
+
+/** The board's titles for the Company profile page. */
+export function companyWording(t: TranslateFn) {
+    return {
+        identity: t('Identity'),
+        contact: t('Contact for candidates'),
+        preview: t('Public preview'),
+        verification: t('Verification'),
+        review: t('Reviewed by an administrator'),
+    };
+}
+
+export type TimelineState ='done' | 'current' | 'upcoming' | 'rejected';
 
 export interface TimelineStep {
     id: 'submitted' | 'review' | 'outcome';

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { companyPreview, verificationTimeline, type CompanyFormValues, type TimelineState } from '@/lib/company-form';
+import { companyPreview, companyWording, verificationTimeline, type CompanyFormValues, type TimelineState } from '@/lib/company-form';
 import { useFormat, useResetErrorsOnLocaleChange, useT, type TranslateFn } from '@/lib/i18n';
 import { verificationStatusLabel } from '@/lib/labels';
 import { companyInitials } from '@/lib/search-filters';
@@ -62,13 +62,14 @@ function Field({ htmlFor, label, error, children }: { htmlFor: string; label: st
 /** Where the company stands in verification, from `verification_status` and `verified_at`. */
 function VerificationTimeline({ company, t }: { company: CompanyData; t: TranslateFn }) {
     const format = useFormat();
+    const words = companyWording(t);
     const steps = verificationTimeline(company.verification_status, company.verified_at);
 
     return (
         <section aria-labelledby="company-verification-title" className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
             <div className="flex items-center justify-between gap-3">
                 <h2 id="company-verification-title" className="font-display text-lg font-semibold">
-                    {t('Status')}
+                    {words.verification}
                 </h2>
                 <Badge variant={company.verification_status === 'verified' ? 'default' : 'secondary'}>
                     {verificationStatusLabel(company.verification_status, t)}
@@ -80,7 +81,7 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
                         step.id === 'submitted'
                             ? t('Company')
                             : step.id === 'review'
-                              ? t('Pending')
+                              ? words.review
                               : step.outcome === 'rejected'
                                 ? t('Rejected')
                                 : t('Verified');
@@ -193,13 +194,14 @@ function LogoUpload({ company, t }: { company: CompanyData | null; t: TranslateF
 /** The company as candidates see it, drawn from the form values as they are typed. */
 function PreviewCard({ form, logoUrl, t }: { form: CompanyFormValues; logoUrl: string | null; t: TranslateFn }) {
     const preview = companyPreview(form);
+    const words = companyWording(t);
     const meta = [preview.size ? t('Company size: :size', { size: preview.size }) : null, preview.website].filter(Boolean);
     const contact = [preview.mail, preview.tel].filter(Boolean);
 
     return (
         <section aria-labelledby="company-preview-title" className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
             <h2 id="company-preview-title" className="font-display text-lg font-semibold">
-                {t('Preview')}
+                {words.preview}
             </h2>
             <div className="flex gap-3">
                 {logoUrl ? (
@@ -233,6 +235,7 @@ function PreviewCard({ form, logoUrl, t }: { form: CompanyFormValues; logoUrl: s
 
 export default function Company({ company }: { company: CompanyData | null }) {
     const { t } = useT();
+    const words = companyWording(t);
     const { data, setData, post, processing, errors, recentlySuccessful, clearErrors } = useForm({
         name: company?.name ?? '',
         description: company?.description ?? '',
@@ -270,7 +273,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
                     <form onSubmit={submit} className="grid min-w-0 gap-6" aria-busy={processing}>
-                        <Section id="company-identity" title={t('Company')}>
+                        <Section id="company-identity" title={words.identity}>
                             <LogoUpload company={company} t={t} />
 
                             <Field htmlFor="name" label={t('Company name')} error={errors.name}>
@@ -324,7 +327,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
                             </div>
                         </Section>
 
-                        <Section id="company-contact" title={t('Contact')}>
+                        <Section id="company-contact" title={words.contact}>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field htmlFor="mail" label={t('Contact email')} error={errors.mail}>
                                     <Input
@@ -363,7 +366,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
                         </div>
                     </form>
 
-                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={t('Preview')}>
+                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={words.preview}>
                         {company && <VerificationTimeline company={company} t={t} />}
                         <PreviewCard form={data} logoUrl={company?.logo_url ?? null} t={t} />
                     </aside>

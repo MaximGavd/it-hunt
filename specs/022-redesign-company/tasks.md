@@ -12,4 +12,4 @@
 
 ## Phase 3: Board wording
 **Goal**: restore the board wording now that the translation budget is raised.
-- [ ] T005 [tier: single] Use the board wording: Identity, Contact for candidates, Public preview, Verification, Reviewed by an administrator, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T005 [tier: single] Use the board wording: Identity, Contact for candidates, Public preview, Verification, Reviewed by an administrator, then run the full checks. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
