@@ -16,12 +16,13 @@ import { type TranslatedField } from '@/lib/content-translation';
 import { useFormat, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
 import { companyInitials, resultTags } from '@/lib/search-filters';
+import { copyText, vacancyPageUrl } from '@/lib/share-link';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
 import { applyPanelState, factorNotes, headerTags, skillMarks, type FactorMatch } from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { BadgeCheck, Check, CircleCheck, LoaderCircle, Minus } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { BadgeCheck, Check, CircleCheck, LoaderCircle, Minus, Share2 } from 'lucide-react';
+import { FormEventHandler, useEffect, useRef, useState } from 'react';
 
 interface VacancyMatch extends FactorMatch {
     score: number;
@@ -151,6 +152,17 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
 
     useResetErrorsOnLocaleChange({ clearErrors });
 
+    const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const shareTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(shareTimer.current), []);
+
+    const share = async () => {
+        const ok = await copyText(vacancyPageUrl(window.location.origin, vacancy.slug), navigator);
+        setShareState(ok ? 'copied' : 'failed');
+        clearTimeout(shareTimer.current);
+        shareTimer.current = setTimeout(() => setShareState('idle'), 3000);
+    };
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(`/vacancies/${vacancy.id}/apply`, { preserveScroll: true, forceFormData: true });
@@ -202,12 +214,21 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
                                             {posted ? <span>· {t('Posted :date', { date: posted })}</span> : null}
                                         </p>
                                     </div>
-                                    {vacancy.salary && (
-                                        <div className="sm:text-right">
-                                            <VacancySalary original={vacancy.salary.original} />
-                                            <p className="text-muted-foreground text-xs">{t('per month')}</p>
-                                        </div>
-                                    )}
+                                    <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
+                                        {vacancy.salary && (
+                                            <div>
+                                                <VacancySalary original={vacancy.salary.original} />
+                                                <p className="text-muted-foreground text-xs">{t('per month')}</p>
+                                            </div>
+                                        )}
+                                        <Button type="button" variant="outline" size="sm" onClick={share}>
+                                            {shareState === 'copied' ? <Check aria-hidden /> : <Share2 aria-hidden />}
+                                            {t('Share')}
+                                        </Button>
+                                        <p role="status" className="text-muted-foreground min-h-4 text-xs">
+                                            {shareState === 'copied' ? t('Link copied') : shareState === 'failed' ? t('Could not copy the link') : ''}
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>

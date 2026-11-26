@@ -19,4 +19,4 @@
 ## Phase 4: Share button
 **Goal**: what the boards show but the product has not defined.
 - [X] T008 [tier: direct] DROPPED: no benefits cards; no field, no migration, the section is not built. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
-- [ ] T009 [tier: single] Share button only: it copies the vacancy page URL and shows a short confirmation; use existing translation keys where possible. The Save button is NOT built (no saved-jobs list exists). (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T009 [tier: single] Share button only: it copies the vacancy page URL and shows a short confirmation; use existing translation keys where possible. The Save button is NOT built (no saved-jobs list exists). (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
