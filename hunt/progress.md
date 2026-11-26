@@ -13,3 +13,4 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 01:36  BLOCKED 003 Phase 6: Polish & Cross-Cutting (branch hunt/003-p6 kept)
 - 2026-11-26 01:56  BLOCKED 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3) (branch hunt/005-p6 kept)
 - 2026-11-26 01:56  OPEN_DECISION 005 Phase 7: Polish & Cross-Cutting (branch hunt/005-p7 kept)
+- 2026-11-26 02:00  MERGED BY HAND hunt/003-p4 (spec 003 Phase 4: T009-T011 done, T012 still waits on D10); phase 4 stays parked
