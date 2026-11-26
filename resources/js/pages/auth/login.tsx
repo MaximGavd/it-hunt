@@ -96,10 +96,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 type="button"
                                 tabIndex={2}
                                 onClick={() => setShowPassword((shown) => !shown)}
-                                // Interim label: reuses the existing "Password" key because the shared catalogue is at its
-                                // NFR-400 budget (see hunt/decisions.md); "Show password" / "Hide password" are the intended keys.
-                                aria-label={t('Password')}
-                                aria-pressed={showPassword}
+                                aria-label={showPassword ? t('Hide password') : t('Show password')}
                                 aria-controls="password"
                                 className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-md transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]"
                             >
