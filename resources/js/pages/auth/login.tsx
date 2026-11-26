@@ -3,12 +3,14 @@ import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
+import LoginBrand from '@/components/login-brand';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
+import { loginCopy } from '@/lib/auth-content';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 type LoginForm = {
@@ -22,8 +24,15 @@ interface LoginProps {
     canResetPassword: boolean;
 }
 
+/** Board `Login.dc.html`: 52 px fields (radius 11), 20 px checkbox, 56 px cta, blue links without underline. */
+const FIELD =
+    'h-[52px] rounded-[11px] border-[#262630] bg-card px-4 text-base shadow-none hover:border-[#3a3a46] md:text-base focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
+const FIELD_LABEL = 'text-sm font-medium text-[#c9c9d1]';
+const BLUE_LINK = 'text-accent-blue-text no-underline duration-200 ease-in-out hover:text-[#b9d1ff]';
+
 export default function Login({ status, canResetPassword }: LoginProps) {
     const { t } = useT();
+    const copy = loginCopy(t);
     const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm<Required<LoginForm>>({
         email: '',
@@ -41,7 +50,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthSplitLayout title={t('Log in to your account')} description={t('Enter your email and password below to log in')}>
+        <AuthSplitLayout title={copy.title} description={copy.description} brand={<LoginBrand />} dashedRing>
             <Head title={t('Log in')} />
 
             {status && (
@@ -53,10 +62,12 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 </div>
             )}
 
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">{t('Email address')}</Label>
+            <form className="flex flex-col gap-7" onSubmit={submit}>
+                <div className="flex flex-col gap-[18px]">
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="email" className={FIELD_LABEL}>
+                            {t('Email address')}
+                        </Label>
                         <Input
                             id="email"
                             type="email"
@@ -67,20 +78,23 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="email@example.com"
+                            className={FIELD}
                         />
                         <InputError message={errors.email} />
                     </div>
 
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password">{t('Password')}</Label>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-baseline justify-between">
+                            <Label htmlFor="password" className={FIELD_LABEL}>
+                                {t('Password')}
+                            </Label>
                             {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
+                                <TextLink href={route('password.request')} className={`text-sm ${BLUE_LINK}`} tabIndex={5}>
                                     {t('Forgot password?')}
                                 </TextLink>
                             )}
                         </div>
-                        <div className="relative">
+                        <div className="has-[input:focus-visible]:ring-accent-blue bg-card flex h-[52px] items-center gap-2 rounded-[11px] border border-[#262630] pr-1.5 pl-4 transition-[border-color] duration-200 ease-in-out hover:border-[#3a3a46] has-[input:focus-visible]:ring-2">
                             <Input
                                 id="password"
                                 type={showPassword ? 'text' : 'password'}
@@ -90,7 +104,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 placeholder={t('Password')}
-                                className="pr-10"
+                                className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 md:text-base"
                             />
                             <button
                                 type="button"
@@ -98,9 +112,13 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 onClick={() => setShowPassword((shown) => !shown)}
                                 aria-label={showPassword ? t('Hide password') : t('Show password')}
                                 aria-controls="password"
-                                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-md transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]"
+                                className="text-muted-foreground focus-visible:ring-accent-blue flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent transition-colors duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-2"
                             >
-                                {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                                {showPassword ? (
+                                    <EyeOff className="size-[18px]" aria-hidden="true" />
+                                ) : (
+                                    <Eye className="size-[18px]" aria-hidden="true" />
+                                )}
                             </button>
                         </div>
                         <InputError message={errors.password} />
@@ -113,29 +131,25 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             checked={data.remember}
                             onCheckedChange={(checked) => setData('remember', checked === true)}
                             tabIndex={3}
+                            className="bg-card size-5 rounded-[6px] border-[#262630] shadow-none data-[state=checked]:border-[var(--brand-red)] data-[state=checked]:bg-[var(--brand-red)] data-[state=checked]:text-white [&_svg]:size-3 [&_svg]:stroke-[3.5]"
                         />
-                        <Label htmlFor="remember" className="cursor-pointer">
+                        <Label htmlFor="remember" className="cursor-pointer text-[15px] leading-normal font-normal text-[#c9c9d1]">
                             {t('Remember me')}
                         </Label>
                     </div>
+                </div>
 
-                    <Button
-                        type="submit"
-                        variant="cta"
-                        className="mt-4 h-auto min-h-9 w-full py-2 whitespace-normal"
-                        tabIndex={4}
-                        disabled={processing}
-                    >
+                <div className="flex flex-col gap-3.5">
+                    <Button type="submit" variant="cta" size="xl" className="w-full" tabIndex={4} disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         {t('Log in')}
                     </Button>
-                </div>
-
-                <div className="text-muted-foreground text-center text-sm">
-                    {t("Don't have an account?")}{' '}
-                    <TextLink href={route('register')} tabIndex={5}>
-                        {t('Sign up')}
-                    </TextLink>
+                    <p className="text-muted-foreground text-center text-[15px]">
+                        {copy.noAccount}{' '}
+                        <TextLink href={route('register')} className={`font-semibold ${BLUE_LINK}`} tabIndex={5}>
+                            {copy.signUp}
+                        </TextLink>
+                    </p>
                 </div>
             </form>
         </AuthSplitLayout>

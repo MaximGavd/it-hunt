@@ -1,4 +1,5 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
+import { loginBrandCopy, loginCopy } from '@/lib/auth-content';
 import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import {
@@ -1361,5 +1362,43 @@ describe('job search matches the Jobs board (spec 024 phase 4)', () => {
         expect(visiblePages(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
         expect(visiblePages(20, 20)).toEqual([1, null, 18, 19, 20]);
         expect(visiblePages(4, 20)).toEqual([1, 2, 3, 4, 5, null, 20]);
+    });
+});
+
+describe('Log in board wording (spec 024 phase 6)', () => {
+    const identity = (key: string) => key;
+
+    it('words the form side as the board does', () => {
+        const copy = loginCopy(identity);
+        expect(copy.title).toBe('Log in to your account');
+        expect(copy.description).toBe('Enter your email and password below to log in');
+        expect(copy.noAccount).toBe('Don’t have an account?');
+        expect(copy.signUp).toBe('Sign up');
+    });
+
+    it('words the brand panel as the board does, with a labelled static sample', () => {
+        const copy = loginBrandCopy(identity);
+        expect(copy.initials).toBe('NS');
+        expect(copy.jobTitle).toBe('Senior Frontend Engineer');
+        expect(copy.jobMeta).toBe('Nordlane Software · Remote');
+        expect(copy.score).toBe(94);
+        expect(copy.matchLabel).toBe('Excellent match');
+        expect(copy.matchReasons).toBe('React, TypeScript, English');
+        expect(copy.headlineLead).toBe('Your next role is');
+        expect(copy.headlineAccent).toBe('already ranked.');
+        expect(copy.subline).toBe('Log in to see today’s matches.');
+    });
+
+    it('sends every string through t()', () => {
+        const seen: string[] = [];
+        const spy = (key: string) => {
+            seen.push(key);
+            return 'x:' + key;
+        };
+        const form = loginCopy(spy);
+        const brand = loginBrandCopy(spy);
+        expect(seen.length).toBeGreaterThan(10);
+        expect(form.title.startsWith('x:')).toBe(true);
+        expect(brand.jobTitle.startsWith('x:')).toBe(true);
     });
 });
