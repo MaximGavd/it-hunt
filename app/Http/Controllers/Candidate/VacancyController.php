@@ -81,10 +81,63 @@ class VacancyController extends Controller
             ],
             ...$translator->deferredProp($request, $fields, $hits, $locale, $client),
             'match' => $match,
+            'similar' => $this->similarTo($vacancy),
             'alreadyApplied' => $alreadyApplied,
             'canApply' => $vacancy->status === 'published' && ! $alreadyApplied,
             'isCandidate' => $request->user() === null || $request->user()->isCandidate(),
         ]);
+    }
+
+    /**
+     * Up to three other published vacancies for the "Similar jobs" row (spec 012 T006):
+     * the most required skills in common (case-insensitive, at least one), the same
+     * seniority first, newest as the tie-break. Deterministic, no model.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function similarTo(Vacancy $vacancy): array
+    {
+        $key = fn (mixed $skill): string => mb_strtolower(trim((string) $skill));
+        $wanted = collect($vacancy->required_skills ?? [])->map($key)->filter()->unique()->values();
+
+        if ($wanted->isEmpty()) {
+            return [];
+        }
+
+        return Vacancy::query()
+            ->with('company')
+            ->where('status', 'published')
+            ->whereKeyNot($vacancy->getKey())
+            ->latest('published_at')
+            ->limit(500)
+            ->get()
+            ->map(fn (Vacancy $other) => [
+                'vacancy' => $other,
+                'shared' => collect($other->required_skills ?? [])->map($key)->filter()->unique()->intersect($wanted)->count(),
+                'sameSeniority' => $vacancy->seniority !== null && $other->seniority === $vacancy->seniority ? 1 : 0,
+            ])
+            ->filter(fn (array $row) => $row['shared'] > 0)
+            ->sort(fn (array $a, array $b) => [$b['shared'], $b['sameSeniority'], $b['vacancy']->published_at, $b['vacancy']->id]
+                <=> [$a['shared'], $a['sameSeniority'], $a['vacancy']->published_at, $a['vacancy']->id])
+            ->take(3)
+            ->map(fn (array $row) => [
+                'id' => $row['vacancy']->id,
+                'slug' => $row['vacancy']->slug,
+                'title' => $row['vacancy']->title,
+                'company' => [
+                    'name' => $row['vacancy']->company?->name,
+                    'verified' => $row['vacancy']->company?->isVerified() ?? false,
+                ],
+                'location' => $row['vacancy']->location,
+                'seniority' => $row['vacancy']->seniority,
+                'work_type' => $row['vacancy']->work_type,
+                'required_skills' => $row['vacancy']->required_skills ?? [],
+                'technologies' => $row['vacancy']->technologies ?? [],
+                'salary' => $row['vacancy']->salaryOriginalBlock(),
+                'published_at' => $row['vacancy']->published_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

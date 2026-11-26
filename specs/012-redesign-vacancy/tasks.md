@@ -13,7 +13,7 @@
 
 ## Phase 3: Similar jobs
 **Goal**: the row at the bottom.
-- [ ] T006 [tier: single] Add `similar` (up to 3) to `VacancyController@show` with a feature test, and render the three cards.
+- [X] T006 [tier: single] Add `similar` (up to 3) to `VacancyController@show` with a feature test, and render the three cards.
 - [ ] T007 [tier: single] Add the breadcrumb and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
 ## Phase 4: Needs a person

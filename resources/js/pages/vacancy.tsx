@@ -1,4 +1,5 @@
 import { AppFooter } from '@/components/app-footer';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import FactorBars from '@/components/factor-bars';
 import FileDrop from '@/components/file-drop';
 import InputError from '@/components/input-error';
@@ -13,7 +14,8 @@ import { VacancySalary } from '@/components/vacancy-salary';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type TranslatedField } from '@/lib/content-translation';
 import { useFormat, useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
-import { companyInitials } from '@/lib/search-filters';
+import { vacancyTagLabel } from '@/lib/labels';
+import { companyInitials, resultTags } from '@/lib/search-filters';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
 import { applyPanelState, factorNotes, headerTags, skillMarks, type FactorMatch } from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
@@ -26,6 +28,20 @@ interface VacancyMatch extends FactorMatch {
     category: string;
     reason: string;
     is_ai: boolean;
+}
+
+interface SimilarJob {
+    id: number;
+    slug: string;
+    title: string;
+    company: { name: string | null; verified: boolean };
+    location: string | null;
+    seniority: string | null;
+    work_type: string | null;
+    required_skills: string[];
+    technologies: string[];
+    salary: { original: SalaryOriginal } | null;
+    published_at: string | null;
 }
 
 interface VacancyProps {
@@ -53,12 +69,63 @@ interface VacancyProps {
     translated: { title: TranslatedField | null; description: TranslatedField | null };
     /** The signed-in candidate's match (spec 009); `null` for a guest, an employer and a candidate without a profile. */
     match?: VacancyMatch | null;
+    /** Up to three other published vacancies that share the most required skills (spec 012). */
+    similar?: SimilarJob[];
     alreadyApplied: boolean;
     canApply: boolean;
     isCandidate: boolean;
 }
 
-export default function Vacancy({ vacancy, company, translated, match = null, alreadyApplied, canApply, isCandidate }: VacancyProps) {
+function SimilarJobCard({ job }: { job: SimilarJob }) {
+    const { t } = useT();
+    const tags = resultTags(job.required_skills, job.technologies, 4);
+
+    return (
+        <li className="bg-card group hover:border-foreground/40 relative flex gap-3 rounded-xl border p-4 transition-colors duration-200 ease-in-out">
+            <div
+                aria-hidden
+                className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+            >
+                {companyInitials(job.company.name)}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="min-w-0">
+                    <h3 className="font-semibold">
+                        <Link href={`/jobs/${job.slug}`} className="group-hover:underline after:absolute after:inset-0">
+                            {job.title}
+                        </Link>
+                    </h3>
+                    <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
+                        <span>{job.company.name}</span>
+                        {job.company.verified && (
+                            <span className="inline-flex items-center" title={t('Verified company')}>
+                                <BadgeCheck className="text-success size-4" aria-hidden />
+                                <span className="sr-only">{t('Verified company')}</span>
+                            </span>
+                        )}
+                        {job.location ? <span>· {job.location}</span> : null}
+                        {job.work_type ? <span>· {vacancyTagLabel(job.work_type, t)}</span> : null}
+                    </p>
+                </div>
+                <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
+                    {job.seniority && (
+                        <li>
+                            <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>
+                        </li>
+                    )}
+                    {tags.map((tag) => (
+                        <li key={tag}>
+                            <Badge variant="outline">{tag}</Badge>
+                        </li>
+                    ))}
+                </ul>
+                {job.salary && <VacancySalary original={job.salary.original} variant="compact" />}
+            </div>
+        </li>
+    );
+}
+
+export default function Vacancy({ vacancy, company, translated, match = null, similar = [], alreadyApplied, canApply, isCandidate }: VacancyProps) {
     const { auth, flash } = usePage<SharedData & { flash?: { success?: string } }>().props;
     const isGuest = !auth?.user;
     const { t } = useT();
@@ -94,6 +161,15 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
             <Head title={vacancy.title} />
             <AppHeaderLayout />
             <main className="mx-auto min-h-[90vh] w-full max-w-6xl px-4 py-[var(--spacing-body-y)]">
+                <div className="mb-6">
+                    <Breadcrumbs
+                        breadcrumbs={[
+                            { title: t('Home'), href: '/' },
+                            { title: t('Find jobs'), href: '/jobs' },
+                            { title: vacancy.title, href: `/jobs/${vacancy.slug}` },
+                        ]}
+                    />
+                </div>
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
                     <div className="grid min-w-0 gap-6">
                         {/* ── Header card ───────────────────────────────────────── */}
@@ -366,6 +442,20 @@ export default function Vacancy({ vacancy, company, translated, match = null, al
                         )}
                     </aside>
                 </div>
+
+                {/* ── Similar jobs ──────────────────────────────────────────── */}
+                {similar.length > 0 && (
+                    <section className="mt-10" aria-labelledby="vacancy-similar-title">
+                        <h2 id="vacancy-similar-title" className="font-display mb-4 text-lg font-semibold">
+                            {t('Similar jobs')}
+                        </h2>
+                        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                            {similar.map((job) => (
+                                <SimilarJobCard key={job.id} job={job} />
+                            ))}
+                        </ul>
+                    </section>
+                )}
             </main>
             <AppFooter />
         </>
