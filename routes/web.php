@@ -5,6 +5,7 @@ use App\Http\Controllers\Candidate\MyApplicationsController;
 use App\Http\Controllers\Candidate\ProfileController as CandidateProfileController;
 use App\Http\Controllers\Candidate\SearchController;
 use App\Http\Controllers\Candidate\VacancyController as PublicVacancyController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employer\CompanyController;
 use App\Http\Controllers\Employer\TemplateController;
 use App\Http\Controllers\Employer\VacancyController as EmployerVacancyController;
@@ -15,7 +16,6 @@ use App\Http\Controllers\Hr\PipelineController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [HomePageController::class, 'index'])->name('home');
 
@@ -35,9 +35,7 @@ Route::get('/services', function (Request $request) {
 
 Route::post('settings/popup', [SettingsController::class, 'popup'])->name('settings.popup');
 
-Route::get('dashboard', function () {
-    return Inertia::render('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 // ── Candidate area (spec 001 US1) ─────────────────────────────────────────────
 Route::middleware(['auth', 'role:candidate'])->group(function () {

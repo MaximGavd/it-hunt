@@ -2,7 +2,7 @@
 
 ## Phase 1: Data
 **Goal**: the controller and its props.
-- [ ] T001 [tier: single] Replace the closure with `DashboardController` (same route name and middleware) passing `topMatches` (from `TopMatches`), `applicationCounts` by stage and `updates` (latest two notifications) for candidates; keep the hub props for other roles; add a feature test for each role.
+- [X] T001 [tier: single] Replace the closure with `DashboardController` (same route name and middleware) passing `topMatches` (from `TopMatches`), `applicationCounts` by stage and `updates` (latest two notifications) for candidates; keep the hub props for other roles; add a feature test for each role.
 
 ## Phase 2: Candidate view
 **Goal**: the page.
