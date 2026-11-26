@@ -1,12 +1,17 @@
+import FactorBars from '@/components/factor-bars';
 import HeadingSmall from '@/components/heading-small';
+import MatchBadge from '@/components/match-badge';
+import MatchRing from '@/components/match-ring';
 import StatTile from '@/components/stat-tile';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
-import { useFormat, useT, type Formatter } from '@/lib/i18n';
-import { categoryColor, matchCategoryLabel, matchFactorLabel, stageLabel, vacancyStatusLabel, vacancyTagLabel } from '@/lib/labels';
-import { categoryChips, funnelTiles, pipelineParams, toggleCategory } from '@/lib/pipeline';
+import { initials } from '@/lib/applications';
+import { relativeTime } from '@/lib/dashboard';
+import { useFormat, useT } from '@/lib/i18n';
+import { categoryColor, matchCategoryLabel, stageLabel, vacancyStatusLabel, vacancyTagLabel } from '@/lib/labels';
+import { canAct, categoryChips, funnelTiles, pipelineParams, reasonText, selectedApplicant, toggleCategory } from '@/lib/pipeline';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -30,6 +35,8 @@ interface Applicant {
     ai_category: string | null;
     ai_factors: Record<string, number> | null;
     is_ai_scored: boolean;
+    reason: string;
+    reason_parts?: { strong: string[]; gap: string | null };
     stage: string;
     cover_note: string | null;
     applied_at: string | null;
@@ -45,105 +52,196 @@ interface Props {
     filters: { category: string[]; stage: string[]; sort: string };
 }
 
-const categoryStyle: Record<string, string> = {
-    excellent: 'bg-green-600 text-white',
-    strong: 'bg-green-500 text-white',
-    good: 'bg-lime-500 text-white',
-    potential: 'bg-amber-500 text-white',
-    weak: 'bg-orange-500 text-white',
-    not_suitable: 'bg-neutral-400 text-white',
-};
+type StageAction = 'invite' | 'request_info' | 'advance' | 'reject';
 
-const percent = (format: Formatter, value: number): string => format.number(value, { style: 'percent', maximumFractionDigits: 0 });
-
-function ScoreBadge({ score, category, isAi }: { score: number | null; category: string | null; isAi: boolean }) {
-    const { t } = useT();
-    const format = useFormat();
-
-    if (score === null) {
-        return <Badge variant="outline">{t('Pending')}</Badge>;
-    }
+function ApplicantRow({ applicant, selected, onSelect }: { applicant: Applicant; selected: boolean; onSelect: () => void }) {
+    const { t, locale } = useT();
+    const when = applicant.applied_at ? relativeTime(applicant.applied_at, new Date(), locale) : '';
 
     return (
-        <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${categoryStyle[category ?? ''] ?? 'bg-neutral-400 text-white'}`}
-            title={isAi ? t('AI match score') : t('Deterministic match score (AI unavailable)')}
-        >
-            {percent(format, score / 100)} {matchCategoryLabel(category, t)}
-            {!isAi && <span aria-hidden>{t('·kw')}</span>}
-        </span>
+        <li>
+            <button
+                type="button"
+                aria-pressed={selected}
+                onClick={onSelect}
+                className={cn(
+                    'focus-visible:ring-ring/50 flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]',
+                    selected ? 'border-primary bg-accent' : 'bg-card hover:bg-accent',
+                )}
+            >
+                <span
+                    aria-hidden="true"
+                    className="bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                >
+                    {initials(applicant.name)}
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                        <span className="truncate font-medium">{applicant.name}</span>
+                        {applicant.is_guest && <Badge variant="outline">{t('guest')}</Badge>}
+                    </span>
+                    <span className="text-text-secondary block truncate text-sm">{applicant.headline ?? applicant.email}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">{stageLabel(applicant.stage, t)}</Badge>
+                        {when && <span className="text-text-secondary text-xs">{when}</span>}
+                    </span>
+                </span>
+                {applicant.ai_match_score === null ? (
+                    <Badge variant="outline">{t('Pending')}</Badge>
+                ) : (
+                    <MatchRing score={applicant.ai_match_score} category={applicant.ai_category} aiScored={applicant.is_ai_scored} />
+                )}
+            </button>
+        </li>
     );
 }
 
-function NotesDialog({ applicant }: { applicant: Applicant }) {
+function Notes({ applicant }: { applicant: Applicant }) {
     const { t } = useT();
     const format = useFormat();
     const { data, setData, post, processing, reset } = useForm({ body: '' });
-    const [open, setOpen] = useState(false);
 
     const submit = () => {
         post(`/applications/${applicant.application_id}/notes`, {
             preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                setOpen(false);
-            },
+            onSuccess: () => reset(),
         });
     };
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="ghost" size="sm">
-                    {t('Notes (:count)', { count: format.number(applicant.notes.length) })}
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>{t('Internal notes — :name', { name: applicant.name ?? '' })}</DialogTitle>
-                <DialogDescription>{t('Visible to your hiring team only.')}</DialogDescription>
-                <ul className="grid max-h-60 gap-2 overflow-y-auto">
-                    {applicant.notes.map((n) => (
-                        <li key={n.id} className="rounded-md border p-2 text-sm">
-                            <p>{n.body}</p>
-                            <p className="text-muted-foreground mt-1 text-xs">
-                                {n.author} ·{' '}
-                                {n.at ? format.date(`${n.at.replace(' ', 'T')}Z`, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) : ''}
-                            </p>
-                        </li>
+        <section aria-labelledby="pipeline-notes" className="space-y-2">
+            <h3 id="pipeline-notes" className="text-sm font-semibold">
+                {t('Notes (:count)', { count: format.number(applicant.notes.length) })}
+            </h3>
+            <p className="text-text-secondary text-xs">{t('Visible to your hiring team only.')}</p>
+            <ul className="grid max-h-60 gap-2 overflow-y-auto">
+                {applicant.notes.map((n) => (
+                    <li key={n.id} className="rounded-md border p-2 text-sm">
+                        <p>{n.body}</p>
+                        <p className="text-text-secondary mt-1 text-xs">
+                            {n.author} ·{' '}
+                            {n.at ? format.date(`${n.at.replace(' ', 'T')}Z`, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) : ''}
+                        </p>
+                    </li>
+                ))}
+                {applicant.notes.length === 0 && <li className="text-text-secondary text-sm">{t('No notes yet.')}</li>}
+            </ul>
+            <textarea
+                rows={3}
+                aria-label={t('Add a note…')}
+                className="border-input bg-background focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                placeholder={t('Add a note…')}
+                value={data.body}
+                onChange={(e) => setData('body', e.target.value)}
+            />
+            <Button size="sm" onClick={submit} disabled={processing || data.body.trim() === ''}>
+                {t('Add note')}
+            </Button>
+        </section>
+    );
+}
+
+function ApplicantDetail({ applicant, onAct }: { applicant: Applicant; onAct: (applicationId: number, action: StageAction) => void }) {
+    const { t } = useT();
+    const format = useFormat();
+    const hasScore = applicant.ai_match_score !== null;
+    const reason = reasonText(applicant, t);
+    const meta = [
+        applicant.seniority ? vacancyTagLabel(applicant.seniority, t) : null,
+        applicant.years_experience != null ? t(':count yrs', { count: format.number(applicant.years_experience) }) : null,
+        applicant.applied_at ? t('applied :date', { date: format.date(applicant.applied_at, { dateStyle: 'medium', timeZone: 'UTC' }) }) : null,
+    ].filter(Boolean);
+
+    return (
+        <section aria-labelledby="pipeline-applicant" className="bg-card space-y-5 rounded-xl border p-5">
+            <header className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                    <h2 id="pipeline-applicant" className="text-lg font-semibold">
+                        {applicant.name}
+                    </h2>
+                    {applicant.is_guest && <Badge variant="outline">{t('guest')}</Badge>}
+                    <Badge variant="secondary">{stageLabel(applicant.stage, t)}</Badge>
+                </div>
+                <p className="text-text-secondary text-sm">{applicant.headline ?? applicant.email}</p>
+                {meta.length > 0 && <p className="text-text-secondary text-xs">{meta.join(' · ')}</p>}
+            </header>
+
+            {/* Score block: ring, category (AI) or the keyword label, then the reason */}
+            <div className="flex items-start gap-4">
+                {hasScore ? (
+                    <MatchRing score={applicant.ai_match_score} category={applicant.ai_category} aiScored={applicant.is_ai_scored} size={64} />
+                ) : (
+                    <Badge variant="outline">{t('Pending')}</Badge>
+                )}
+                <div className="min-w-0 space-y-1">
+                    {hasScore &&
+                        (applicant.is_ai_scored ? (
+                            <MatchBadge category={applicant.ai_category} />
+                        ) : (
+                            <span className="text-text-secondary text-xs font-medium">
+                                {format.number((applicant.ai_match_score ?? 0) / 100, { style: 'percent', maximumFractionDigits: 0 })}{' '}
+                                <span aria-hidden="true">{t('·kw')}</span> {t('Deterministic match score (AI unavailable)')}
+                            </span>
+                        ))}
+                    {reason && <p className="text-sm">{reason}</p>}
+                </div>
+            </div>
+
+            {applicant.ai_factors && <FactorBars factors={applicant.ai_factors} />}
+
+            {applicant.technologies.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                    {applicant.technologies.slice(0, 8).map((tech) => (
+                        <Badge key={tech} variant="outline">
+                            {tech}
+                        </Badge>
                     ))}
-                    {applicant.notes.length === 0 && <li className="text-muted-foreground text-sm">{t('No notes yet.')}</li>}
-                </ul>
-                <textarea
-                    rows={3}
-                    className="border-input bg-background focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-                    placeholder={t('Add a note…')}
-                    value={data.body}
-                    onChange={(e) => setData('body', e.target.value)}
-                />
-                <DialogFooter>
-                    <Button onClick={submit} disabled={processing || data.body.trim() === ''}>
-                        {t('Add note')}
+                </div>
+            )}
+
+            {applicant.cover_note && (
+                <blockquote className="border-border text-text-secondary border-l-2 pl-3 text-sm italic">“{applicant.cover_note}”</blockquote>
+            )}
+
+            {/* One-click actions (FR-025/FR-026) */}
+            {canAct(applicant.stage) && (
+                <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => onAct(applicant.application_id, 'invite')}>
+                        {t('Invite to interview')}
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                    <Button size="sm" variant="outline" onClick={() => onAct(applicant.application_id, 'advance')}>
+                        {t('Advance')}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => onAct(applicant.application_id, 'request_info')}>
+                        {t('Request info')}
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => onAct(applicant.application_id, 'reject')}>
+                        {t('Decline')}
+                    </Button>
+                </div>
+            )}
+
+            <Notes key={applicant.application_id} applicant={applicant} />
+        </section>
     );
 }
 
 export default function Pipeline({ vacancy, applicants, meta, analytics, filters }: Props) {
     const { t } = useT();
     const format = useFormat();
+    const [selectedId, setSelectedId] = useState<number | null>(null);
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('Vacancies'), href: '/employer/vacancies' },
         { title: vacancy.title, href: `/employer/vacancies/${vacancy.id}/pipeline` },
     ];
 
-    const act = (applicationId: number, action: 'invite' | 'request_info' | 'advance' | 'reject') => {
+    const act = (applicationId: number, action: StageAction) => {
         router.post(`/applications/${applicationId}/action`, { action }, { preserveScroll: true });
     };
 
     const selectedCategories = filters.category ?? [];
+    const selected = selectedApplicant(applicants, selectedId);
 
     const applyCategories = (next: string[]) => {
         router.get(`/employer/vacancies/${vacancy.id}/pipeline`, pipelineParams(next, filters.sort), {
@@ -209,80 +307,26 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
                     )}
                 </div>
 
-                {/* Applicant list */}
-                {applicants.length === 0 && (
+                {/* Master-detail: applicant list and the selected applicant */}
+                {selected === null ? (
                     <div className="rounded-xl border p-8 text-center">
                         <p className="font-medium">{t('No applicants match the current filters.')}</p>
                     </div>
+                ) : (
+                    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                        <ul className="grid gap-2">
+                            {applicants.map((a) => (
+                                <ApplicantRow
+                                    key={a.application_id}
+                                    applicant={a}
+                                    selected={a.application_id === selected.application_id}
+                                    onSelect={() => setSelectedId(a.application_id)}
+                                />
+                            ))}
+                        </ul>
+                        <ApplicantDetail applicant={selected} onAct={act} />
+                    </div>
                 )}
-
-                <ul className="grid gap-3">
-                    {applicants.map((a) => (
-                        <li key={a.application_id} className="rounded-xl border p-4">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <p className="font-medium">
-                                        {a.name} {a.is_guest && <Badge variant="outline">{t('guest')}</Badge>}
-                                    </p>
-                                    <p className="text-muted-foreground text-sm">
-                                        {a.headline ?? a.email}
-                                        {a.seniority ? ` · ${vacancyTagLabel(a.seniority, t)}` : ''}
-                                        {a.years_experience != null ? ` · ${t(':count yrs', { count: format.number(a.years_experience) })}` : ''}
-                                        {a.applied_at
-                                            ? ` · ${t('applied :date', { date: format.date(a.applied_at, { dateStyle: 'medium', timeZone: 'UTC' }) })}`
-                                            : ''}
-                                    </p>
-                                    <div className="mt-2 flex flex-wrap gap-1.5">
-                                        <Badge variant="secondary">{stageLabel(a.stage, t)}</Badge>
-                                        {a.technologies.slice(0, 5).map((t) => (
-                                            <Badge key={t} variant="outline">
-                                                {t}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                    {a.cover_note && <p className="text-muted-foreground mt-2 text-sm italic">“{a.cover_note}”</p>}
-                                </div>
-
-                                <div className="flex flex-col items-end gap-2">
-                                    <ScoreBadge score={a.ai_match_score} category={a.ai_category} isAi={a.is_ai_scored} />
-                                    {a.ai_factors && (
-                                        <p className="text-muted-foreground text-xs">
-                                            {Object.entries(a.ai_factors)
-                                                .map(
-                                                    ([k, v]) => `${matchFactorLabel(k, t)} ${percent(format, Math.round((v as number) * 100) / 100)}`,
-                                                )
-                                                .join(' · ')}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* One-click actions (FR-025/FR-026) */}
-                            {a.stage !== 'rejected' && a.stage !== 'hired' && (
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                    <Button size="sm" variant="secondary" onClick={() => act(a.application_id, 'invite')}>
-                                        {t('Invite to interview')}
-                                    </Button>
-                                    <Button size="sm" variant="outline" onClick={() => act(a.application_id, 'advance')}>
-                                        {t('Advance')}
-                                    </Button>
-                                    <Button size="sm" variant="outline" onClick={() => act(a.application_id, 'request_info')}>
-                                        {t('Request info')}
-                                    </Button>
-                                    <Button size="sm" variant="destructive" onClick={() => act(a.application_id, 'reject')}>
-                                        {t('Decline')}
-                                    </Button>
-                                    <NotesDialog applicant={a} />
-                                </div>
-                            )}
-                            {(a.stage === 'rejected' || a.stage === 'hired') && (
-                                <div className="mt-3">
-                                    <NotesDialog applicant={a} />
-                                </div>
-                            )}
-                        </li>
-                    ))}
-                </ul>
             </div>
         </AppLayout>
     );

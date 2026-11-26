@@ -16,7 +16,7 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
-import { categoryChips, funnelTiles, pipelineParams, toggleCategory } from '@/lib/pipeline';
+import { canAct, categoryChips, funnelTiles, pipelineParams, reasonText, selectedApplicant, toggleCategory } from '@/lib/pipeline';
 import {
     buildSearchParams,
     companyInitials,
@@ -972,6 +972,45 @@ describe('pipeline header, funnel and filters (spec 021 phase 1)', () => {
         expect(pipelineParams(['good', 'weak'], 'date')).toEqual({ category: ['good', 'weak'], sort: 'date' });
         expect(pipelineParams([], 'score_desc')).toEqual({ sort: 'score_desc' });
         expect(pipelineParams(undefined, '')).toEqual({});
+    });
+});
+
+describe('pipeline list and detail (spec 021 phase 2)', () => {
+    const rows = [{ application_id: 7 }, { application_id: 9 }, { application_id: 12 }];
+
+    it('selectedApplicant finds the chosen row and falls back to the first', () => {
+        expect(selectedApplicant(rows, 9)?.application_id).toBe(9);
+        expect(selectedApplicant(rows, 99)?.application_id).toBe(7);
+        expect(selectedApplicant(rows, null)?.application_id).toBe(7);
+    });
+
+    it('selectedApplicant is null for an empty list', () => {
+        expect(selectedApplicant([], 9)).toBeNull();
+    });
+
+    it('canAct is false only for the closed stages', () => {
+        expect(['applied', 'screening', 'interview', 'offer'].every((stage) => canAct(stage))).toBe(true);
+        expect(canAct('rejected')).toBe(false);
+        expect(canAct('hired')).toBe(false);
+    });
+
+    const reasonT = (key: string, replacements?: Record<string, string | number>) =>
+        key.replace(/:(\w+)/g, (_, name: string) => String(replacements?.[name] ?? `:${name}`));
+
+    it('reasonText turns the structured parts into a translated sentence', () => {
+        const base = { reason: 'x' };
+
+        expect(reasonText({ ...base, reason_parts: { strong: ['skills', 'stack'], gap: 'languages' } }, reasonT)).toBe(
+            'Strong on Skills, Stack · Weak on Languages',
+        );
+        expect(reasonText({ ...base, reason_parts: { strong: ['skills'], gap: null } }, reasonT)).toBe('Strong on Skills');
+        expect(reasonText({ ...base, reason_parts: { strong: [], gap: 'seniority' } }, reasonT)).toBe('Weak on Seniority');
+        expect(reasonText({ ...base, reason_parts: { strong: [], gap: null } }, reasonT)).toBe('No factor stands out.');
+    });
+
+    it('reasonText is empty for an unscored applicant, whom the page shows as Pending', () => {
+        expect(reasonText({ reason: 'Not scored yet.', reason_parts: { strong: [], gap: null } }, reasonT)).toBe('');
+        expect(reasonText({ reason: 'Not scored yet.' }, reasonT)).toBe('');
     });
 });
 
