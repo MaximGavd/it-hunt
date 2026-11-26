@@ -8,10 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { addChips } from '@/lib/input-logic';
 import { matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
+import { profileStrengthPercent } from '@/lib/shell-nav';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import { FormEventHandler, type ReactNode } from 'react';
 
 interface ProfileData {
@@ -28,6 +31,15 @@ interface ProfileData {
     salary_min: number | null;
     salary_max: number | null;
     work_type: string | null;
+    preferred_locations: string[];
+}
+
+interface ProfileProps {
+    profile: ProfileData | null;
+    /** Percent of six fields filled, from the saved profile. */
+    strength: number;
+    /** Common required skills in published vacancies that the saved profile does not list. */
+    suggestions: string[];
 }
 
 const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
@@ -63,7 +75,7 @@ function Field({ htmlFor, label, error, children }: { htmlFor: string; label: st
     );
 }
 
-export default function CandidateProfile({ profile }: { profile: ProfileData | null }) {
+export default function CandidateProfile({ profile, strength, suggestions }: ProfileProps) {
     const { t } = useT();
     const currency = (usePage<{ settings?: { currency?: string } }>().props.settings?.currency ?? 'EUR').toUpperCase();
     const { data, setData, put, processing, errors, recentlySuccessful, transform, clearErrors } = useForm({
@@ -80,7 +92,12 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
         salary_min: profile?.salary_min ?? ('' as number | ''),
         salary_max: profile?.salary_max ?? ('' as number | ''),
         work_type: profile?.work_type ?? '',
+        preferred_locations: profile?.preferred_locations ?? ([] as string[]),
     });
+
+    const strengthPercent = profileStrengthPercent(strength) ?? 0;
+    const taken = new Set(data.skills.map((skill) => skill.toLowerCase()));
+    const visibleSuggestions = suggestions.filter((skill) => !taken.has(skill.toLowerCase()));
 
     useResetErrorsOnLocaleChange({ clearErrors });
 
@@ -104,6 +121,7 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
             salary_min: formData.salary_min === '' ? null : Number(formData.salary_min),
             salary_max: formData.salary_max === '' ? null : Number(formData.salary_max),
             work_type: formData.work_type || null,
+            preferred_locations: formData.preferred_locations,
         }));
 
         put('/profile', { preserveScroll: true });
@@ -171,6 +189,15 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                                 </Field>
                             </div>
 
+                            <Field htmlFor="preferred_locations" label={t('Location')} error={errorFor('preferred_locations')}>
+                                <ChipInput
+                                    id="preferred_locations"
+                                    value={data.preferred_locations}
+                                    onChange={(v) => setData('preferred_locations', v)}
+                                    placeholder="Chișinău, Remote"
+                                />
+                            </Field>
+
                             <div className="grid gap-2">
                                 <span id="work-type-label" className="text-sm leading-none font-medium">
                                     {t('Work type')}
@@ -219,6 +246,28 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                                     placeholder="React, TypeScript, CSS"
                                 />
                             </Field>
+                            {visibleSuggestions.length > 0 && (
+                                <div className="grid gap-2" role="group" aria-labelledby="skill-suggestions-label">
+                                    <span id="skill-suggestions-label" className="text-text-secondary text-sm">
+                                        {t('Suggested skills')}
+                                    </span>
+                                    <ul className="flex flex-wrap gap-2">
+                                        {visibleSuggestions.map((skill) => (
+                                            <li key={skill}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setData('skills', addChips(data.skills, skill))}
+                                                    className="border-input hover:bg-accent focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm outline-none focus-visible:ring-[3px]"
+                                                >
+                                                    <Plus aria-hidden className="size-3.5" />
+                                                    <span className="sr-only">{t('Add')} </span>
+                                                    {skill}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                             <Field htmlFor="technologies" label={t('Stack')} error={errorFor('technologies')}>
                                 <ChipInput
                                     id="technologies"
@@ -287,19 +336,40 @@ export default function CandidateProfile({ profile }: { profile: ProfileData | n
                         </div>
                     </form>
 
-                    <aside aria-labelledby="match-scored-heading" className="bg-card text-card-foreground rounded-xl border p-5 lg:sticky lg:top-24">
-                        <h2 id="match-scored-heading" className="font-display text-lg font-semibold">
-                            {t('How matching works')}
-                        </h2>
-                        <ul className="mt-4 grid gap-2">
-                            {MATCH_FACTORS.map((factor) => (
-                                <li key={factor} className="flex items-center gap-2 text-sm">
-                                    <span aria-hidden className="bg-primary size-1.5 rounded-full" />
-                                    {matchFactorLabel(factor, t)}
-                                </li>
-                            ))}
-                        </ul>
-                    </aside>
+                    <div className="grid gap-6 lg:sticky lg:top-24">
+                        <section aria-labelledby="profile-strength-heading" className="bg-card text-card-foreground rounded-xl border p-5">
+                            <div className="flex items-baseline justify-between gap-2">
+                                <h2 id="profile-strength-heading" className="font-display text-lg font-semibold">
+                                    {t('Profile strength')}
+                                </h2>
+                                <span className="num text-text-secondary text-sm">{strengthPercent}%</span>
+                            </div>
+                            <div
+                                role="progressbar"
+                                aria-labelledby="profile-strength-heading"
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={strengthPercent}
+                                className="bg-border mt-3 h-1.5 w-full overflow-hidden rounded-full"
+                            >
+                                <div className="bg-brand h-full rounded-full" style={{ width: `${strengthPercent}%` }} />
+                            </div>
+                        </section>
+
+                        <aside aria-labelledby="match-scored-heading" className="bg-card text-card-foreground rounded-xl border p-5">
+                            <h2 id="match-scored-heading" className="font-display text-lg font-semibold">
+                                {t('How matching works')}
+                            </h2>
+                            <ul className="mt-4 grid gap-2">
+                                {MATCH_FACTORS.map((factor) => (
+                                    <li key={factor} className="flex items-center gap-2 text-sm">
+                                        <span aria-hidden className="bg-primary size-1.5 rounded-full" />
+                                        {matchFactorLabel(factor, t)}
+                                    </li>
+                                ))}
+                            </ul>
+                        </aside>
+                    </div>
                 </div>
             </div>
         </AppLayout>

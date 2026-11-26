@@ -9,17 +9,18 @@ import { Link, usePage } from '@inertiajs/react';
 import AppLogo from './app-logo';
 
 interface AppSidebarProps {
-    /** Profile completeness, 0 to 100. The card renders only when this is a number; slice 016 supplies it. */
+    /** Profile completeness, 0 to 100. The card renders only when this is a number; falls back to the shared `profileStrength` prop. */
     profileStrength?: number;
 }
 
 export function AppSidebar({ profileStrength }: AppSidebarProps) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, profileStrength: sharedStrength } = usePage<SharedData>().props;
     const { t } = useT();
 
     const role = (auth.user as unknown as { role?: string })?.role;
     const groups = sidebarGroups(role, t);
-    const strength = profileStrengthPercent(profileStrength);
+    // The server shares the percent for candidates only (spec 016 T005); an explicit prop wins.
+    const strength = profileStrengthPercent(profileStrength ?? sharedStrength);
 
     return (
         <Sidebar collapsible="icon" variant="inset">

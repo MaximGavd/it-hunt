@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
 use App\Models\CandidateProfile;
+use App\Services\Profile\ProfileStrength;
+use App\Services\Profile\SkillSuggestions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,7 +35,11 @@ class ProfileController extends Controller
                 'salary_min' => $profile->salary_min,
                 'salary_max' => $profile->salary_max,
                 'work_type' => $profile->work_type,
+                'preferred_locations' => $profile->preferred_locations ?? [],
             ] : null,
+            // Spec 016 T005 and T006: counted from stored data only, no model, no personal data.
+            'strength' => ProfileStrength::percent($profile),
+            'suggestions' => SkillSuggestions::for($profile?->skills ?? []),
         ]);
     }
 
@@ -56,6 +62,8 @@ class ProfileController extends Controller
             'salary_min' => ['nullable', 'integer', 'min:0'],
             'salary_max' => ['nullable', 'integer', 'min:0', 'gte:salary_min'],
             'work_type' => ['nullable', 'in:remote,hybrid,office'],
+            'preferred_locations' => ['nullable', 'array'],
+            'preferred_locations.*' => ['string', 'max:60'],
         ]);
 
         CandidateProfile::updateOrCreate(

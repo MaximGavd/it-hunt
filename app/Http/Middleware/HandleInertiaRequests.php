@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Profile\ProfileStrength;
 use Closure;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,10 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
+            // Candidates only; the sidebar card renders when this is a number (spec 016 T005).
+            'profileStrength' => fn (): ?int => $request->user()?->role === 'candidate'
+                ? ProfileStrength::percent($request->user()->candidateProfile)
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

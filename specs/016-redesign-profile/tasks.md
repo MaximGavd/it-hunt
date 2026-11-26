@@ -12,8 +12,8 @@
 
 ## Phase 3: Profile strength and suggestions
 **Goal**: parts the board shows but the product has not defined.
-- [ ] T005 [tier: single] Profile strength meter: percent of these six fields filled, equal weight (headline, location, skills, years of experience, a salary figure, a portfolio or GitHub or LinkedIn URL). Compute it in one small server-side class with unit tests, show it on the profile page and in the sidebar card from slice 008. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
-- [ ] T006 [tier: single] Skill suggestions: the most common required skills across published vacancies, excluding skills already on the profile, at most 8, no model and no personal data, with a feature test. Shown as chips the candidate can add. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T005 [tier: single] Profile strength meter: percent of these six fields filled, equal weight (headline, location, skills, years of experience, a salary figure, a portfolio or GitHub or LinkedIn URL). Compute it in one small server-side class with unit tests, show it on the profile page and in the sidebar card from slice 008. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
+- [X] T006 [tier: single] Skill suggestions: the most common required skills across published vacancies, excluding skills already on the profile, at most 8, no model and no personal data, with a feature test. Shown as chips the candidate can add. (Decision 2026-11-26, see `hunt/decisions.md` section "Approved decisions".)
 
 ## Phase 4: Board wording
 **Goal**: restore the board wording now that the translation budget is raised.
