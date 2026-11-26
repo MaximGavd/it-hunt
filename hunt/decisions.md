@@ -872,3 +872,20 @@ I made no code changes.
 To finish this phase, someone needs to run the design lint with approval. If it passes, tick T006.
 
 HUNT_RESULT: BLOCKED
+
+## Owner overrule, 2026-11-27: the board wins
+
+The owner reviewed the running app and said to pay big attention to design: the Register page differs from
+the board, and a candidate could pick only one work type where the board allows several. This reverses two
+earlier calls and sets a rule.
+
+- **Rule:** where a board and the data disagree, the board wins, unless restoring it needs a new product
+  concept (a new feature with its own rules, such as saved jobs or an AI draft). Record the rest in
+  `hunt/redesign/conflicts.md`.
+- **R5 role choice at sign-up: restored** (slice 026). Roles stay `candidate` and `employer`; `hr` and `admin`
+  are never reachable from the public form.
+- **C1 work type on the profile: restored as multi-select** (slice 025). A vacancy still has one work type.
+- **Fonts (R1) partly done:** Space Grotesk, Instrument Serif and JetBrains Mono were declared but never
+  loaded, so every heading, score and accent fell back to Inter or Playfair. They load from Google Fonts now,
+  as on the boards. Self-hosting through `npm i` is still open.
+- **Slice 027** restores small details that need no new data (Home cards, the dashboard bell).

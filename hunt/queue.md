@@ -34,3 +34,6 @@ per page. Written by hunt-add on 2026-11-26. Tier is per slice; a task can overr
 - specs/022-redesign-company tier=single
 - specs/023-redesign-templates tier=single
 - specs/024-redesign-fidelity tier=single
+- specs/025-multi-work-type tier=full
+- specs/026-register-role-choice tier=full
+- specs/027-design-restore tier=single

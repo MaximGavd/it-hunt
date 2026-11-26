@@ -103,3 +103,4 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 22:03  GREEN 024 Phase 15: Company
 - 2026-11-26 22:06  GREEN 024 Phase 16: Templates
 - 2026-11-26 22:07  GREEN 024 Phase 17: Checks
+- 2026-11-27 00:08  Owner overrule: board wins. Fonts loaded from Google Fonts (app.css); slices 025 multi work type, 026 register role choice, 027 design restore queued
