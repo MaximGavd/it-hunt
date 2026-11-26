@@ -9,6 +9,7 @@ import {
     factorColor,
     matchCategoryLabel,
     matchFactorLabel,
+    messageTypeLabel,
     stageLabel,
     STEP_STAGES,
     stepStates,
@@ -727,5 +728,26 @@ describe('my applications (spec 017 phase 1)', () => {
     it('counts both tabs', () => {
         expect(applicationTabCounts([row('applied'), row('rejected'), row('hired'), row('interview')])).toEqual({ active: 2, closed: 2 });
         expect(applicationTabCounts([])).toEqual({ active: 0, closed: 0 });
+    });
+});
+
+describe('employer messages (spec 017 phase 2)', () => {
+    // Reuses existing catalogue keys only: the shared translation budget (NFR-400) has no room for new ones.
+    const ro2 = (key: string) => translate({ Interview: 'Interviu', Rejected: 'Respins', Message: 'Mesaj' }, key);
+
+    it('labels invitations and decisions, in the active language', () => {
+        expect(messageTypeLabel('application.invite', ro2)).toBe('Interviu');
+        expect(messageTypeLabel('application.reject', ro2)).toBe('Respins');
+    });
+
+    it('labels every other employer action as a Message', () => {
+        expect(messageTypeLabel('application.request_info', ro2)).toBe('Mesaj');
+        expect(messageTypeLabel('application.advance', ro2)).toBe('Mesaj');
+    });
+
+    it('falls back to a generic Message chip for an unknown or missing type', () => {
+        expect(messageTypeLabel('application.something_new', t)).toBe('Message');
+        expect(messageTypeLabel('', t)).toBe('Message');
+        expect(messageTypeLabel(null, t)).toBe('Message');
     });
 });

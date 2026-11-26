@@ -7,5 +7,5 @@
 
 ## Phase 2: Messages and empty state
 **Goal**: the side column.
-- [ ] T003 [tier: single] Rebuild the "Messages from employers" column and the empty state.
+- [X] T003 [tier: single] Rebuild the "Messages from employers" column and the empty state.
 - [ ] T004 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.

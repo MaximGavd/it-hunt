@@ -69,6 +69,23 @@ export function stageLabel(value: string | null | undefined, t: TranslateFn): st
     }
 }
 
+/**
+ * Employer message type (`notifications.type`, "application.<action>" from
+ * ApplicationActionController) as a short chip label. Invitations and rejections name the stage they
+ * move to; everything else is the generic "Message". Only existing catalogue keys are used, because
+ * the shared translation payload is at its size budget (NFR-400).
+ */
+export function messageTypeLabel(value: string | null | undefined, t: TranslateFn): string {
+    switch (value) {
+        case 'application.invite':
+            return t('Interview');
+        case 'application.reject':
+            return t('Rejected');
+        default:
+            return t('Message');
+    }
+}
+
 export const STEP_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired'] as const;
 
 export type StepState = 'done' | 'current' | 'upcoming' | 'rejected';

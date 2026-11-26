@@ -2,13 +2,15 @@ import HeadingSmall from '@/components/heading-small';
 import SegmentedControl from '@/components/segmented-control';
 import StepTrack from '@/components/step-track';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { applicationTabCounts, filterApplications, initials, type ApplicationTab } from '@/lib/applications';
+import { relativeTime } from '@/lib/dashboard';
 import { useFormat, useT } from '@/lib/i18n';
-import { categoryColor, categoryForScore, stageLabel } from '@/lib/labels';
+import { categoryColor, categoryForScore, messageTypeLabel, stageLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 interface ApplicationRow {
     id: number;
@@ -34,8 +36,10 @@ const stageVariant = (stage: string): 'default' | 'secondary' | 'destructive' | 
 };
 
 export default function Applications({ applications, notifications }: { applications: ApplicationRow[]; notifications: NotificationRow[] }) {
-    const { t } = useT();
+    const { t, locale } = useT();
     const format = useFormat();
+    // Stable across a render so relative times do not disagree within one pass.
+    const now = useMemo(() => new Date(), []);
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('My applications'), href: '/applications' }];
 
     const [tab, setTab] = useState<ApplicationTab>('active');
@@ -48,16 +52,16 @@ export default function Applications({ applications, notifications }: { applicat
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('My applications')} />
-            <div className="max-w-3xl space-y-8 px-4 py-6">
-                <div className="space-y-4">
+            <div className={`grid max-w-5xl gap-8 px-4 py-6 ${notifications.length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-3xl'}`}>
+                <section aria-label={t('My applications')} className="space-y-4">
                     <HeadingSmall title={t('My applications')} description={t('Track the status of every job you applied to')} />
 
                     {applications.length === 0 && (
-                        <div className="rounded-xl border p-8 text-center">
+                        <div data-slot="applications-empty" className="bg-card flex flex-col items-center gap-4 rounded-xl border p-10 text-center">
                             <p className="font-medium">{t('No applications yet.')}</p>
-                            <Link href="/jobs" className="mt-2 inline-block text-sm underline underline-offset-4">
-                                {t('Browse jobs')}
-                            </Link>
+                            <Button asChild>
+                                <Link href="/jobs">{t('Browse jobs')}</Link>
+                            </Button>
                         </div>
                     )}
 
@@ -118,22 +122,29 @@ export default function Applications({ applications, notifications }: { applicat
                             );
                         })}
                     </ul>
-                </div>
+                </section>
 
                 {notifications.length > 0 && (
-                    <div className="space-y-4">
-                        <HeadingSmall title={t('Updates')} description={t('Messages from employers')} />
+                    <aside aria-labelledby="employer-messages-heading" data-slot="employer-messages" className="space-y-4">
+                        <h3 id="employer-messages-heading" className="text-base font-medium">
+                            {t('Messages from employers')}
+                        </h3>
+
                         <ul className="grid gap-3">
                             {notifications.map((n) => (
-                                <li key={n.id} className="rounded-xl border p-4">
-                                    <p className="text-sm font-medium">
-                                        {n.data?.vacancy} — {n.data?.company}
-                                    </p>
-                                    {n.data?.message && <p className="text-muted-foreground mt-1 text-sm whitespace-pre-line">{n.data.message}</p>}
+                                <li key={n.id} data-slot="employer-message" className="bg-card text-card-foreground space-y-2 rounded-xl border p-4">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <Badge variant="outline">{messageTypeLabel(n.type, t)}</Badge>
+                                        <time dateTime={n.created_at} className="text-text-secondary text-xs">
+                                            {relativeTime(n.created_at, now, locale)}
+                                        </time>
+                                    </div>
+                                    <p className="text-sm font-medium">{[n.data?.vacancy, n.data?.company].filter(Boolean).join(' — ')}</p>
+                                    {n.data?.message && <p className="text-muted-foreground text-sm whitespace-pre-line">{n.data.message}</p>}
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </aside>
                 )}
             </div>
         </AppLayout>
