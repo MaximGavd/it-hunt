@@ -38,7 +38,7 @@
 
 ## Phase 10: Applications
 **Goal**: the code matches the board source.
-- [ ] T010 [tier: single] Compare resources/js/pages/candidate/applications.tsx with the board source `docs/design-reference/boards/Applications.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T010 [tier: single] Compare resources/js/pages/candidate/applications.tsx with the board source `docs/design-reference/boards/Applications.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 11: Account
 **Goal**: the code matches the board source.

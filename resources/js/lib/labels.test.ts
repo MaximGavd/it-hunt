@@ -1,4 +1,4 @@
-import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
+import { applicationTabCounts, filterApplications, initials, isClosedApplication, progressSteps, stageChipTone } from '@/lib/applications';
 import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
 import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSegments, totalApplications, updateChip } from '@/lib/dashboard';
@@ -1510,5 +1510,45 @@ describe('My profile board helpers (spec 024 phase 9)', () => {
         expect(matchFactorDescription('stack', echo)).toBe('Technologies you use against the team’s stack.');
         expect(matchFactorDescription('languages', echo)).toBe('Languages the employer asks for.');
         expect(matchFactorDescription('seniority', echo)).toBe('Your level and years against the role.');
+    });
+});
+
+describe('my applications board fidelity (spec 024 phase 10)', () => {
+    const view = (stage: string, reached?: string | null) => progressSteps(stage, reached).map((step) => `${step.stage}:${step.state}`);
+
+    it('marks the steps before the current one done and the later ones upcoming', () => {
+        expect(view('interview')).toEqual(['applied:done', 'screening:done', 'interview:current', 'offer:upcoming', 'hired:upcoming']);
+        expect(view('applied')).toEqual(['applied:current', 'screening:upcoming', 'interview:upcoming', 'offer:upcoming', 'hired:upcoming']);
+    });
+
+    it('draws a rejected application grey through step two and names step two "rejected"', () => {
+        expect(view('rejected')).toEqual(['applied:passed', 'rejected:rejected', 'interview:upcoming', 'offer:upcoming', 'hired:upcoming']);
+    });
+
+    it('stops a rejected application at the stage it reached when that is known', () => {
+        expect(view('rejected', 'interview')).toEqual([
+            'applied:passed',
+            'screening:passed',
+            'rejected:rejected',
+            'offer:upcoming',
+            'hired:upcoming',
+        ]);
+    });
+
+    it('treats an unknown stage as all upcoming', () => {
+        expect(view('bogus').every((step) => step.endsWith(':upcoming'))).toBe(true);
+    });
+
+    it('gives each stage of the board its own chip tint', () => {
+        expect(stageChipTone('applied')).toEqual({ background: '#2a2a34', color: '#c9c9d1' });
+        expect(stageChipTone('screening')).toEqual({ background: 'rgba(62,130,255,0.14)', color: '#8db5ff' });
+        expect(stageChipTone('interview')).toEqual({ background: 'rgba(45,212,164,0.12)', color: '#2dd4a4' });
+        expect(stageChipTone('offer')).toEqual({ background: 'rgba(245,181,68,0.14)', color: '#f5b544' });
+        expect(stageChipTone('rejected')).toEqual({ background: '#1c1c25', color: '#9a9aa6' });
+    });
+
+    it('reads hired as success green and falls back to the applied tint', () => {
+        expect(stageChipTone('hired')).toEqual(stageChipTone('interview'));
+        expect(stageChipTone('bogus')).toEqual(stageChipTone('applied'));
     });
 });
