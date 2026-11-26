@@ -1,4 +1,5 @@
 import { translate, type Translations } from '@/lib/i18n';
+import { addChips, nextSegmentIndex, removeLastChip } from '@/lib/input-logic';
 import {
     categoryColor,
     categoryForScore,
@@ -106,5 +107,62 @@ describe('factorColor', () => {
 
     it('treats a non-finite value as weak', () => {
         expect(factorColor(Number.NaN)).toBe('var(--match-weak)');
+    });
+});
+
+describe('addChips (ChipInput)', () => {
+    it('adds a trimmed tag', () => {
+        expect(addChips(['php'], '  react ')).toEqual(['php', 'react']);
+    });
+
+    it('splits a comma-separated draft into several tags', () => {
+        expect(addChips([], 'php, laravel,,  vue ')).toEqual(['php', 'laravel', 'vue']);
+    });
+
+    it('ignores empty drafts', () => {
+        expect(addChips(['php'], '   ')).toEqual(['php']);
+        expect(addChips(['php'], ',')).toEqual(['php']);
+    });
+
+    it('skips duplicates, case-insensitively, keeping the first spelling', () => {
+        expect(addChips(['PHP'], 'php, go, GO')).toEqual(['PHP', 'go']);
+    });
+
+    it('does not mutate its input', () => {
+        const tags = ['php'];
+        addChips(tags, 'go');
+        expect(tags).toEqual(['php']);
+    });
+});
+
+describe('removeLastChip', () => {
+    it('drops the last tag', () => {
+        expect(removeLastChip(['a', 'b'])).toEqual(['a']);
+    });
+
+    it('leaves an empty list empty', () => {
+        expect(removeLastChip([])).toEqual([]);
+    });
+});
+
+describe('nextSegmentIndex (SegmentedControl)', () => {
+    it('moves right and wraps', () => {
+        expect(nextSegmentIndex('ArrowRight', 0, 3)).toBe(1);
+        expect(nextSegmentIndex('ArrowDown', 2, 3)).toBe(0);
+    });
+
+    it('moves left and wraps', () => {
+        expect(nextSegmentIndex('ArrowLeft', 1, 3)).toBe(0);
+        expect(nextSegmentIndex('ArrowUp', 0, 3)).toBe(2);
+    });
+
+    it('jumps with Home and End', () => {
+        expect(nextSegmentIndex('Home', 2, 4)).toBe(0);
+        expect(nextSegmentIndex('End', 0, 4)).toBe(3);
+    });
+
+    it('returns null for other keys or an empty list', () => {
+        expect(nextSegmentIndex('a', 0, 3)).toBeNull();
+        expect(nextSegmentIndex('ArrowRight', 0, 0)).toBeNull();
     });
 });

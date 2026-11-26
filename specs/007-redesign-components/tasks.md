@@ -8,8 +8,8 @@
 
 ## Phase 2: Inputs
 **Goal**: the two custom controls.
-- [ ] T004 [tier: single] Build `ChipInput` (Enter and comma add, backspace removes, labelled remove buttons, no native controls).
-- [ ] T005 [tier: single] Build `SegmentedControl` (radiogroup, roving tabindex, arrow keys).
+- [X] T004 [tier: single] Build `ChipInput` (Enter and comma add, backspace removes, labelled remove buttons, no native controls).
+- [X] T005 [tier: single] Build `SegmentedControl` (radiogroup, roving tabindex, arrow keys).
 
 ## Phase 3: Layout pieces
 **Goal**: the remaining shared parts.
