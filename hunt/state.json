@@ -499,6 +499,36 @@
       "outcome": "GREEN",
       "phase": 17,
       "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-27 00:12",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:15",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:17",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:18",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:19",
+      "outcome": "LIMIT",
+      "phase": 1,
+      "slice": "specs/026-register-role-choice"
     }
   ],
   "redesign_done": [],
@@ -532,7 +562,10 @@
     },
     "specs/021-redesign-pipeline": {
       "2": "blocker at 021 Phase 2: List and detail"
+    },
+    "specs/025-multi-work-type": {
+      "2": "partial: decision at 025 Phase 2: Readers"
     }
   },
-  "tests_baseline": 59
+  "tests_baseline": 60
 }

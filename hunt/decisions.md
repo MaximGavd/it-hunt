@@ -889,3 +889,42 @@ earlier calls and sets a rule.
   loaded, so every heading, score and accent fell back to Inter or Playfair. They load from Google Fonts now,
   as on the boards. Self-hosting through `npm i` is still open.
 - **Slice 027** restores small details that need no new data (Home cards, the dashboard bell).
+
+## 2026-11-27 00:15, 025 Phase 2: Readers (decision)
+
+tus` shows exactly the files the implementer reported. Nothing is outside the phase.
+
+**Files changed**
+- **T005:**
+  - `app/Http/Controllers/Candidate/SearchController.php` — "Matching on" now carries `work_types`.
+  - `resources/js/lib/search-filters.ts` — new `workTypesLabel` helper that joins the values with a comma and a space.
+  - `resources/js/pages/search.tsx` — the Jobs aside prints them using that helper.
+  - `tests/Feature/MatchPropsTest.php` — new SC-905 tests.
+  - `resources/js/lib/labels.test.ts` — test for `workTypesLabel`.
+- **T004 (TypeScript half):**
+  - `resources/js/lib/profile-board.ts` — the "pay" checklist row now needs at least one entry in `work_types`.
+  - `resources/js/lib/labels.test.ts` — checklist tests cover `[]`, `null` and `['office']`.
+  - `tests/Unit/ProfileStrengthTest.php` — only a key rename.
+
+**Verdicts (implementer's own runs only)**
+- **SC-905:** passed in the implementer's own run of `php artisan test --filter=MatchProps`; the tester has not confirmed it.
+- **SC-904:** not met. The PHP strength percent has no work-type field, so it cannot count `work_types`.
+
+**Checks (implementer's runs)**
+- `npm test`: 298 passed.
+- `composer test`: 92 passed, 0 failed.
+- `npx eslint .`: clean.
+- `npm run types`: 9 errors, all in `app-search-content.tsx`. The ceiling in `hunt/checks.json` is 11.
+- `npm run build` and the full `npm run format:check` were not run.
+
+**Rounds used:** 0. No `regression.md` change.
+
+**Open decision: how should PHP strength count work type (FR-904, SC-904)?**
+`ProfileStrength::FIELDS` has six fields: headline, location, skills, years_experience, salary and link. Work type is not one of them. Quickstart step 4 assumes a PHP work-type step that doesn't exist.
+- **A. Leave the PHP percent as is.** SC-904 then covers only the TypeScript checklist row, which is already done. Tick T004 and read quickstart step 4 as applying to the checklist.
+- **B. Add `work_types` as a seventh PHP field.** Each field becomes worth about 14% instead of 17%. This also changes `STRENGTH_FIELDS` in `profile-board.ts`, the `strengthSummary` tests, any feature test that asserts a percent, and the shared strength prop.
+- **C. Make the PHP "salary" field also require a work type**, mirroring the TypeScript "pay" row. It stays at six fields, but the percent shifts for profiles that have a salary and no work type.
+
+**Next:** Phase 3, Profile control, has 1 task (T006). It should wait until T004 is resolved.
+
+HUNT_RESULT: OPEN_DECISION

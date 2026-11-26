@@ -104,3 +104,9 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 22:06  GREEN 024 Phase 16: Templates
 - 2026-11-26 22:07  GREEN 024 Phase 17: Checks
 - 2026-11-27 00:08  Owner overrule: board wins. Fonts loaded from Google Fonts (app.css); slices 025 multi work type, 026 register role choice, 027 design restore queued
+- 2026-11-27 00:12  GREEN 025 Phase 1: Data and contract
+- 2026-11-27 00:15  PARTIAL 025 Phase 2: Readers: verified work merged, the rest needs a human
+- 2026-11-27 00:17  GREEN 025 Phase 3: Profile control
+- 2026-11-27 00:18  GREEN 025 Phase 4: Checks
+- 2026-11-27 00:19  LIMIT hit during 026 Phase 1: Backend; branch hunt/026-p1 kept for inspection, the phase restarts from scratch
+- 2026-11-27 00:19  LIMIT 026 Phase 1: Backend (branch hunt/026-p1 kept)

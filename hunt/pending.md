@@ -1,6 +1,6 @@
 # hunt pending
 
-Written by `scripts/hunt/run.py` (updated 2026-11-26 22:07). Everything above the last heading is regenerated; the last section is hand-maintained.
+Written by `scripts/hunt/run.py` (updated 2026-11-27 00:19). Everything above the last heading is regenerated; the last section is hand-maintained.
 
 ## Waiting for a human decision
 
@@ -31,7 +31,7 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 
 - 006-redesign-foundations phase 3 T007: Install the self-hosted fonts. `package.json` is protected during a run: run `npm i @fontsource-variable/space-grotesk @fontsource/jetbrains-mono @fon
 
-### Phases parked by the driver (13)
+### Phases parked by the driver (14)
 
 - 003-php-deprecation-cleanup phase 3: open decision at 003 Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1)
 - 003-php-deprecation-cleanup phase 4: open decision at 003 Phase 4: User Story 2 — clean page with every deprecation still on record (Priority: P1)
@@ -46,14 +46,15 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - 016-redesign-profile phase 2: blocker at 016 Phase 2: Checks
 - 020-redesign-vacancy-editor phase 2: blocker at 020 Phase 2: Preview and matching check
 - 021-redesign-pipeline phase 2: blocker at 021 Phase 2: List and detail
+- 025-multi-work-type phase 2: partial: decision at 025 Phase 2: Readers
 
 ### Approvals that are always yours
 
 - Merge `hunt/2026-11-26` into `dev` through a pull request. Nothing is ever pushed or merged for you.
-- Kept phase branches to inspect, then delete (22): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9
+- Kept phase branches to inspect, then delete (23): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9, hunt/026-p1
 - Protected files changed since the baseline lock: none. Re-lock with `run.py lock` only after you reviewed them.
 
-## Specced but not finished (15 tasks)
+## Specced but not finished (26 tasks)
 
 - 005-automatic-language-translation phase 3 T021: Run `php artisan i18n:fill --locale=ro,ru` for P1 keys + Laravel PHP groups; review and commit `lang/` diff; `i18n:check` green (FR-411/413, SC-401).
 - 005-automatic-language-translation phase 5 T038: Run `i18n:fill` for P2 keys; review and commit `lang/` diff; `i18n:check` green (FR-411/414, SC-409).
@@ -70,8 +71,26 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - 003-php-deprecation-cleanup phase 6 T021: SEO pass: confirm crawlers receive a standards-mode document from its first byte and
 - 003-php-deprecation-cleanup phase 6 T022: Sweep every route class — an HTML page, a structured payload, and the `/up` health
 - 003-php-deprecation-cleanup phase 6 T023: Run quickstart.md verification (steps 1–8) end-to-end.
+- 025-multi-work-type phase 2 T004: `ProfileStrengthTest` then the strength logic, in PHP and in `resources/js/lib/profile-board.ts` (FR-904, SC-904).
+- 026-register-role-choice phase 1 T001: Write the failing tests in `tests/Feature/Auth/RegistrationTest.php` for SC-1001, SC-1002, SC-1003 and the NFR-1001 pin.
+- 026-register-role-choice phase 1 T002: Implement `role` (allow-list `candidate|employer`, default `candidate`) and the per-role redirect in `RegisteredUserController` (FR-1001, FR-1002, FR-
+- 026-register-role-choice phase 2 T003: Build the "I am" control and send `role` in `resources/js/pages/auth/register.tsx`, copying sizes, colours and states from `docs/design-reference/boar
+- 026-register-role-choice phase 2 T004: Add the employer brand panel and switch the right panel with the choice in `auth-split-layout.tsx`; keep the panel `aria-hidden` and sample content (F
+- 026-register-role-choice phase 3 T005: Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and `composer test`; the `Auth/` tests must pass.
+- 027-design-restore phase 1 T001: Home hero: the headline reads "Finding the right company is easier than ever." (capital F) as on the board; keep the same translation keys working, an
+- 027-design-restore phase 1 T002: Home ranked cards: add the verified company line ("Verified company" with the check) and the employment-type tag (Full-time, Part-time, Contract) from
+- 027-design-restore phase 2 T003: Draw the bell button in the top bar exactly as on the board (40 px, 9 px radius, 1 px `#23232C` border). It links to `/applications` and shows the 7 p
+- 027-design-restore phase 3 T004: Open Home, Dashboard, Register, Login and Profile in the browser with `playwright-cli`, compare with the matching board files, and append a dated list
+- 027-design-restore phase 4 T005: Run `npm run types`, `npx eslint .`, `npm run build`, `npm test` and `composer test`; fix anything the slice introduced.
 
 ## Not specced yet (hand-maintained; the driver keeps this part)
+
+
+
+
+
+
+
 
 
 
