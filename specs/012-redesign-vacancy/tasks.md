@@ -2,8 +2,8 @@
 
 ## Phase 1: Header and body
 **Goal**: the left column.
-- [ ] T001 [tier: single] Rebuild the header card and the description, requirements and company sections with the shared formatter for tags and `VacancySalary`.
-- [ ] T002 [tier: single] Render required skills with a have-or-lack mark for candidates, from `match.matched` and `match.missing`, with visible text, not colour alone.
+- [X] T001 [tier: single] Rebuild the header card and the description, requirements and company sections with the shared formatter for tags and `VacancySalary`.
+- [X] T002 [tier: single] Render required skills with a have-or-lack mark for candidates, from `match.matched` and `match.missing`, with visible text, not colour alone.
 
 ## Phase 2: Side column
 **Goal**: the match panel and both apply states.

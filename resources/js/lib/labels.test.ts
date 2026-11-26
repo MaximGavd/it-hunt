@@ -33,6 +33,7 @@ import {
     settingsRows,
     sidebarGroups,
 } from '@/lib/shell-nav';
+import { headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -522,5 +523,58 @@ describe('result card helpers (spec 011, T004-T006)', () => {
         expect(pageCount(20, 20)).toBe(1);
         expect(pageCount(21, 20)).toBe(2);
         expect(pageCount(100, 0)).toBe(1);
+    });
+});
+
+describe('skillMarks (spec 012, T002)', () => {
+    it('marks each required skill as have or lack from match.matched and match.missing, case-insensitively', () => {
+        const marks = skillMarks(['React', 'node_js', 'Docker'], { matched: ['react', 'Docker'], missing: ['Node_js'] });
+        expect(marks).toEqual([
+            { label: 'React', state: 'have' },
+            { label: 'Node js', state: 'lack' },
+            { label: 'Docker', state: 'have' },
+        ]);
+    });
+
+    it('leaves every skill unmarked without a match (guest, employer, no profile)', () => {
+        expect(skillMarks(['php', 'go'], null)).toEqual([
+            { label: 'Php', state: 'unknown' },
+            { label: 'Go', state: 'unknown' },
+        ]);
+        expect(skillMarks(['php'], undefined)).toEqual([{ label: 'Php', state: 'unknown' }]);
+    });
+
+    it('leaves a skill unmarked when the matcher listed it in neither list', () => {
+        expect(skillMarks(['php'], { matched: [], missing: [] })).toEqual([{ label: 'Php', state: 'unknown' }]);
+    });
+
+    it('counts a skill in both lists as have, drops blanks and duplicates, keeps order', () => {
+        const marks = skillMarks([' php ', 'PHP', '', 'go'], { matched: ['php'], missing: ['php', 'go'] });
+        expect(marks).toEqual([
+            { label: 'Php', state: 'have' },
+            { label: 'Go', state: 'lack' },
+        ]);
+    });
+
+    it('copes with missing arrays', () => {
+        expect(skillMarks(undefined, null)).toEqual([]);
+        expect(skillMarks(['go'], { matched: undefined, missing: undefined } as never)).toEqual([{ label: 'Go', state: 'unknown' }]);
+    });
+});
+
+describe('headerTags (spec 012, T001)', () => {
+    const roTags: Translations = { Senior: 'Senior ro', Remote: 'La distanță' };
+    const tt = (key: string) => translate(roTags, key);
+    const identity = (key: string) => key;
+
+    it('lists seniority, work type and employment type as interface text, then the stack capitalised', () => {
+        const tags = headerTags({ seniority: 'senior', work_type: 'remote', employment_type: 'full', technologies: ['laravel', 'vue'] }, tt);
+        expect(tags).toEqual(['Senior ro', 'La distanță', 'Full', 'Laravel', 'Vue']);
+    });
+
+    it('skips empty fields and does not repeat a technology (any case)', () => {
+        const tags = headerTags({ seniority: null, work_type: '', employment_type: undefined, technologies: ['PHP', 'php', ' '] }, identity);
+        expect(tags).toEqual(['PHP']);
+        expect(headerTags({}, identity)).toEqual([]);
     });
 });
