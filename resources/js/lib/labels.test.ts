@@ -1,3 +1,4 @@
+import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
@@ -689,5 +690,42 @@ describe('dashboard helpers (spec 015)', () => {
         expect(relativeTime('2026-11-24T12:00:00Z', now, 'en')).toBe('2 days ago');
         expect(relativeTime('2026-11-26T11:59:30Z', now, 'en')).toBe('now');
         expect(relativeTime('not a date', now, 'en')).toBe('');
+    });
+});
+
+describe('my applications (spec 017 phase 1)', () => {
+    const row = (stage: string, status: string | null = 'published') => ({ stage, vacancy: { status } });
+
+    it('takes up to two initials from a company name', () => {
+        expect(initials('Acme')).toBe('A');
+        expect(initials('Acme Corp')).toBe('AC');
+        expect(initials('  big  blue  machines ')).toBe('BB');
+        expect(initials('ünder Löwe')).toBe('ÜL');
+    });
+
+    it('gives no initials for a missing or blank name', () => {
+        expect(initials(null)).toBe('');
+        expect(initials(undefined)).toBe('');
+        expect(initials('   ')).toBe('');
+    });
+
+    it('treats rejected, hired and closed-vacancy applications as closed', () => {
+        expect(isClosedApplication(row('rejected'))).toBe(true);
+        expect(isClosedApplication(row('hired'))).toBe(true);
+        expect(isClosedApplication(row('interview', 'closed'))).toBe(true);
+        expect(isClosedApplication(row('applied'))).toBe(false);
+        expect(isClosedApplication(row('offer', null))).toBe(false);
+    });
+
+    it('filters into Active and Closed without losing or duplicating rows', () => {
+        const rows = [row('applied'), row('rejected'), row('screening', 'closed'), row('hired'), row('offer')];
+
+        expect(filterApplications(rows, 'active')).toEqual([rows[0], rows[4]]);
+        expect(filterApplications(rows, 'closed')).toEqual([rows[1], rows[2], rows[3]]);
+    });
+
+    it('counts both tabs', () => {
+        expect(applicationTabCounts([row('applied'), row('rejected'), row('hired'), row('interview')])).toEqual({ active: 2, closed: 2 });
+        expect(applicationTabCounts([])).toEqual({ active: 0, closed: 0 });
     });
 });

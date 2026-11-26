@@ -24,6 +24,8 @@ class MyApplicationsController extends Controller
                 'id' => $a->id,
                 'stage' => $a->stage,
                 'applied_at' => $a->created_at?->toDateString(),
+                // The candidate's own stored score for their own application; null until scored.
+                'ai_match_score' => $a->ai_match_score,
                 'vacancy' => [
                     'slug' => $a->vacancy?->slug,
                     'title' => $a->vacancy?->title,

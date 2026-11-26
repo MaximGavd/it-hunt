@@ -1,15 +1,21 @@
 import HeadingSmall from '@/components/heading-small';
+import SegmentedControl from '@/components/segmented-control';
+import StepTrack from '@/components/step-track';
 import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
+import { applicationTabCounts, filterApplications, initials, type ApplicationTab } from '@/lib/applications';
 import { useFormat, useT } from '@/lib/i18n';
-import { stageLabel } from '@/lib/labels';
+import { categoryColor, categoryForScore, stageLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface ApplicationRow {
     id: number;
     stage: string;
     applied_at: string | null;
+    /** The candidate's own stored match score; null until scored. */
+    ai_match_score: number | null;
     vacancy: { slug: string | null; title: string | null; status: string | null; company: string | null };
 }
 
@@ -32,6 +38,10 @@ export default function Applications({ applications, notifications }: { applicat
     const format = useFormat();
     const breadcrumbs: BreadcrumbItem[] = [{ title: t('My applications'), href: '/applications' }];
 
+    const [tab, setTab] = useState<ApplicationTab>('active');
+    const counts = applicationTabCounts(applications);
+    const visible = filterApplications(applications, tab);
+
     // `applied_at` is a calendar date (YYYY-MM-DD), so it is read as UTC to never shift a day.
     const appliedOn = (date: string | null) => (date ? format.date(date, { dateStyle: 'medium', timeZone: 'UTC' }) : '');
 
@@ -51,23 +61,59 @@ export default function Applications({ applications, notifications }: { applicat
                         </div>
                     )}
 
+                    {applications.length > 0 && (
+                        <SegmentedControl
+                            aria-label={t('My applications')}
+                            value={tab}
+                            onChange={setTab}
+                            options={[
+                                { value: 'active', label: `${t('Active')} (${counts.active})` },
+                                { value: 'closed', label: `${t('Closed')} (${counts.closed})` },
+                            ]}
+                        />
+                    )}
+
+                    {applications.length > 0 && visible.length === 0 && <p className="text-text-secondary text-sm">{t('No applications yet.')}</p>}
+
                     <ul className="grid gap-3">
-                        {applications.map((a) => {
+                        {visible.map((a) => {
                             const replacements = { company: a.vacancy.company ?? '', date: appliedOn(a.applied_at) };
+                            const score = a.ai_match_score;
 
                             return (
-                                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-4">
-                                    <div>
-                                        <Link href={`/jobs/${a.vacancy.slug}`} className="font-medium hover:underline">
-                                            {a.vacancy.title}
-                                        </Link>
-                                        <p className="text-muted-foreground text-sm">
-                                            {a.vacancy.status === 'closed'
-                                                ? t(':company · applied :date · vacancy closed', replacements)
-                                                : t(':company · applied :date', replacements)}
-                                        </p>
+                                <li key={a.id} data-slot="application-card" className="bg-card text-card-foreground space-y-4 rounded-xl border p-4">
+                                    <div className="flex items-start gap-3">
+                                        <span
+                                            aria-hidden="true"
+                                            className="bg-field border-input text-text-secondary flex size-10 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold"
+                                        >
+                                            {initials(a.vacancy.company)}
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <Link href={`/jobs/${a.vacancy.slug}`} className="font-medium hover:underline">
+                                                {a.vacancy.title}
+                                            </Link>
+                                            <p className="text-text-secondary text-sm">
+                                                {a.vacancy.status === 'closed'
+                                                    ? t(':company · applied :date · vacancy closed', replacements)
+                                                    : t(':company · applied :date', replacements)}
+                                            </p>
+                                        </div>
+                                        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                                            {score !== null && score !== undefined && (
+                                                <span
+                                                    data-slot="application-match"
+                                                    className="num text-sm font-semibold"
+                                                    style={{ color: categoryColor(categoryForScore(score)) }}
+                                                >
+                                                    <span className="sr-only">{`${t('AI match score')}: `}</span>
+                                                    {`${Math.round(score)}%`}
+                                                </span>
+                                            )}
+                                            <Badge variant={stageVariant(a.stage)}>{stageLabel(a.stage, t)}</Badge>
+                                        </div>
                                     </div>
-                                    <Badge variant={stageVariant(a.stage)}>{stageLabel(a.stage, t)}</Badge>
+                                    <StepTrack stage={a.stage} />
                                 </li>
                             );
                         })}

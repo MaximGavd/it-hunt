@@ -2,8 +2,8 @@
 
 ## Phase 1: Cards and filter
 **Goal**: the list.
-- [ ] T001 [tier: single] Rebuild the application card with logo initials, stage chip, optional match percentage and `StepTrack` (rejected variant included).
-- [ ] T002 [tier: single] Add the Active and Closed `SegmentedControl` with counts, filtering client-side.
+- [X] T001 [tier: single] Rebuild the application card with logo initials, stage chip, optional match percentage and `StepTrack` (rejected variant included).
+- [X] T002 [tier: single] Add the Active and Closed `SegmentedControl` with counts, filtering client-side.
 
 ## Phase 2: Messages and empty state
 **Goal**: the side column.
