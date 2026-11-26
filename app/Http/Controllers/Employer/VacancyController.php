@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Employer;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateVacancyEmbedding;
+use App\Models\Application;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\Vacancy;
+use App\Models\VacancyView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,8 +25,12 @@ class VacancyController extends Controller
     {
         $company = $request->user()->companies()->first();
 
+        $newSince = now()->subDays(7);
+
         $vacancies = $company === null ? collect() : $company->vacancies()
             ->withCount(['applications', 'views'])
+            ->withCount(['applications as new_count' => fn ($q) => $q->where('created_at', '>=', $newSince)])
+            ->withMax('applications as top_match', 'ai_match_score')
             ->latest()
             ->get()
             ->map(fn (Vacancy $v) => [
@@ -32,6 +40,8 @@ class VacancyController extends Controller
                 'status' => $v->status,
                 'seniority' => $v->seniority,
                 'applications_count' => $v->applications_count,
+                'new_count' => $v->new_count,
+                'top_match' => $v->top_match === null ? null : (int) $v->top_match,
                 'views_count' => $v->views_count,
                 'published_at' => $v->published_at?->toDateString(),
             ]);
@@ -41,8 +51,37 @@ class VacancyController extends Controller
                 'name' => $company->name,
                 'verification_status' => $company->verification_status,
             ] : null,
+            'summary' => $this->summary($company, $newSince),
             'vacancies' => $vacancies,
         ]);
+    }
+
+    /**
+     * Numbers behind the index tiles (spec 019): applications and views cover all of the company's
+     * vacancies; "new" is the last 7 days; excellent matches count published vacancies only.
+     *
+     * @return array<string, int>
+     */
+    private function summary(?Company $company, Carbon $newSince): array
+    {
+        if ($company === null) {
+            return ['published' => 0, 'applications' => 0, 'new_applications' => 0, 'excellent_matches' => 0, 'views' => 0];
+        }
+
+        $allIds = $company->vacancies()->select('vacancies.id');
+        $publishedIds = $company->vacancies()->where('status', 'published')->select('vacancies.id');
+        $applications = Application::query()->whereIn('vacancy_id', $allIds);
+
+        return [
+            'published' => $company->vacancies()->where('status', 'published')->count(),
+            'applications' => (clone $applications)->count(),
+            'new_applications' => (clone $applications)->where('created_at', '>=', $newSince)->count(),
+            'excellent_matches' => Application::query()
+                ->whereIn('vacancy_id', $publishedIds)
+                ->where('ai_category', 'excellent')
+                ->count(),
+            'views' => VacancyView::query()->whereIn('vacancy_id', $allIds)->count(),
+        ];
     }
 
     public function create(Request $request): Response

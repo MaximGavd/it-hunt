@@ -2,7 +2,7 @@
 
 ## Phase 1: Summary data
 **Goal**: the numbers behind the tiles.
-- [ ] T001 [tier: single] Add `summary` (published, applications, new in 7 days, excellent matches, views) and per-vacancy `new_count` and `top_match` to the index props, with a feature test.
+- [X] T001 [tier: single] Add `summary` (published, applications, new in 7 days, excellent matches, views) and per-vacancy `new_count` and `top_match` to the index props, with a feature test.
 
 ## Phase 2: Page
 **Goal**: the list and tiles.
