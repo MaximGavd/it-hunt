@@ -14,3 +14,5 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 01:56  BLOCKED 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3) (branch hunt/005-p6 kept)
 - 2026-11-26 01:56  OPEN_DECISION 005 Phase 7: Polish & Cross-Cutting (branch hunt/005-p7 kept)
 - 2026-11-26 02:00  MERGED BY HAND hunt/003-p4 (spec 003 Phase 4: T009-T011 done, T012 still waits on D10); phase 4 stays parked
+- 2026-11-26 09:14  GREEN 006 Phase 1: Tokens and utilities
+- 2026-11-26 09:16  GREEN 006 Phase 2: Button label size (merged by hand: the driver could not switch branches because the main checkout had the run branch checked out)

@@ -49,6 +49,12 @@
       "outcome": "OPEN_DECISION",
       "phase": 7,
       "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 09:14",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/006-redesign-foundations"
     }
   ],
   "redesign_done": [],
