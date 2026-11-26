@@ -8,7 +8,7 @@
 
 ## Phase 2: Preview and matching check
 **Goal**: the right column.
-- [ ] T004 [tier: single] Build the live preview card from the form values.
+- [X] T004 [tier: single] Build the live preview card from the form values.
 - [ ] T005 [tier: single] Build the Matching check with its three deterministic rules and run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
 ## Phase 3: Needs a person

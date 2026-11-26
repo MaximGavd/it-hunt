@@ -39,6 +39,7 @@ import {
 } from '@/lib/shell-nav';
 import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
+import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -857,5 +858,80 @@ describe('buildVacancyPayload (spec 020 phase 1)', () => {
                 'work_type',
             ].sort(),
         );
+    });
+});
+
+const previewEmpty: VacancyFormValues = {
+    title: '',
+    description: '',
+    required_skills: [],
+    technologies: [],
+    seniority: '',
+    languages: [],
+    salary_min: '',
+    salary_max: '',
+    currency: 'EUR',
+    work_type: '',
+    employment_type: '',
+    location: '',
+};
+
+const previewPassed = (form: VacancyFormValues) => Object.fromEntries(matchingChecks(form).map((c) => [c.id, c.passed]));
+
+describe('matchingChecks (spec 020 phase 2)', () => {
+    it('lists the three rules in a fixed order', () => {
+        expect(matchingChecks(previewEmpty).map((c) => c.id)).toEqual(['salary', 'languages', 'skills']);
+    });
+
+    it('fails every rule on an empty form', () => {
+        expect(previewPassed(previewEmpty)).toEqual({ salary: false, languages: false, skills: false });
+    });
+
+    it('passes the salary rule when both bounds are set and ordered', () => {
+        expect(previewPassed({ ...previewEmpty, salary_min: 2000, salary_max: 3000 }).salary).toBe(true);
+        expect(previewPassed({ ...previewEmpty, salary_min: 2000, salary_max: 2000 }).salary).toBe(true);
+    });
+
+    it('fails the salary rule when a bound is missing or the range is reversed', () => {
+        expect(previewPassed({ ...previewEmpty, salary_min: 2000 }).salary).toBe(false);
+        expect(previewPassed({ ...previewEmpty, salary_max: 3000 }).salary).toBe(false);
+        expect(previewPassed({ ...previewEmpty, salary_min: 3000, salary_max: 2000 }).salary).toBe(false);
+    });
+
+    it('passes the languages rule once one language is listed', () => {
+        expect(previewPassed({ ...previewEmpty, languages: ['English'] }).languages).toBe(true);
+    });
+
+    it('passes the skills rule when a skill also appears in the stack, ignoring case and spacing', () => {
+        const form = { ...previewEmpty, required_skills: ['React', 'Go'], technologies: [' react ', 'Docker'] };
+        expect(previewPassed(form).skills).toBe(true);
+    });
+
+    it('fails the skills rule when the lists share nothing or one is empty', () => {
+        expect(previewPassed({ ...previewEmpty, required_skills: ['React'], technologies: ['Docker'] }).skills).toBe(false);
+        expect(previewPassed({ ...previewEmpty, required_skills: ['React'] }).skills).toBe(false);
+        expect(previewPassed({ ...previewEmpty, technologies: ['React'] }).skills).toBe(false);
+    });
+});
+
+describe('previewSalary (spec 020 phase 2)', () => {
+    it('is null without any bound', () => {
+        expect(previewSalary(previewEmpty)).toBeNull();
+    });
+
+    it('keeps the original currency and handles one-sided ranges', () => {
+        expect(previewSalary({ ...previewEmpty, salary_min: 2000, salary_max: 3000, currency: 'USD' })).toEqual({
+            min: 2000,
+            max: 3000,
+            currency: 'USD',
+        });
+        expect(previewSalary({ ...previewEmpty, salary_min: 2000 })).toEqual({ min: 2000, max: null, currency: 'EUR' });
+    });
+});
+
+describe('previewTags (spec 020 phase 2)', () => {
+    it('shows seniority, work type, employment and the stack without repeats', () => {
+        const form = { ...previewEmpty, seniority: 'senior', work_type: 'remote', employment_type: 'full', technologies: ['docker', 'Docker', ' '] };
+        expect(previewTags(form, (key: string) => key)).toEqual(['Senior', 'Remote', 'Full', 'Docker']);
     });
 });
