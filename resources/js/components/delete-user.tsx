@@ -2,14 +2,18 @@ import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
 import InputError from '@/components/input-error';
+import SettingsCard from '@/components/settings-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import HeadingSmall from '@/components/heading-small';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+
+/** Outlined rose, tinted on hover: the danger colour is rose, never the brand red. */
+const roseButton =
+    'border-rose-500 bg-transparent text-rose-700 hover:bg-rose-50 hover:text-rose-800 focus-visible:ring-rose-500/30 dark:border-rose-400 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200';
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -35,17 +39,18 @@ export default function DeleteUser() {
     };
 
     return (
-        <div className="space-y-6">
-            <HeadingSmall title={t('Delete account')} description={t('Delete your account and all of its resources')} />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">{t('Warning')}</p>
-                    <p className="text-sm">{t('Please proceed with caution, this cannot be undone.')}</p>
+        <SettingsCard danger title={t('Delete account')} description={t('Delete your account and all of its resources')}>
+            <div className="space-y-4">
+                <div className="space-y-0.5">
+                    <p className="font-medium text-rose-700 dark:text-rose-300">{t('Warning')}</p>
+                    <p className="text-muted-foreground text-sm">{t('Please proceed with caution, this cannot be undone.')}</p>
                 </div>
 
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="destructive">{t('Delete account')}</Button>
+                        <Button variant="outline" className={roseButton}>
+                            {t('Delete account')}
+                        </Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>{t('Are you sure you want to delete your account?')}</DialogTitle>
@@ -81,7 +86,7 @@ export default function DeleteUser() {
                                     </Button>
                                 </DialogClose>
 
-                                <Button variant="destructive" disabled={processing} asChild>
+                                <Button variant="outline" className={roseButton} disabled={processing} asChild>
                                     <button type="submit">{t('Delete account')}</button>
                                 </Button>
                             </DialogFooter>
@@ -89,6 +94,6 @@ export default function DeleteUser() {
                     </DialogContent>
                 </Dialog>
             </div>
-        </div>
+        </SettingsCard>
     );
 }

@@ -26,6 +26,7 @@ import {
     parseSalaryFrom,
     resultTags,
 } from '@/lib/search-filters';
+import { activeSettingsTab, settingsTabs } from '@/lib/settings-tabs';
 import {
     footerGroups,
     headerAction,
@@ -749,5 +750,36 @@ describe('employer messages (spec 017 phase 2)', () => {
         expect(messageTypeLabel('application.something_new', t)).toBe('Message');
         expect(messageTypeLabel('', t)).toBe('Message');
         expect(messageTypeLabel(null, t)).toBe('Message');
+    });
+});
+
+describe('settingsTabs', () => {
+    const id = (key: string) => key;
+
+    it('lists Profile, Password and Language & currency in that order', () => {
+        expect(settingsTabs(id).map((tab) => tab.title)).toEqual(['Profile', 'Password', 'Language & currency']);
+    });
+
+    it('links the first two tabs to the existing routes and the third to the language card', () => {
+        expect(settingsTabs(id).map((tab) => tab.href)).toEqual(['/settings/profile', '/settings/password', '/settings/profile#language']);
+    });
+});
+
+describe('activeSettingsTab', () => {
+    it('follows the route', () => {
+        expect(activeSettingsTab('/settings/profile', '')).toBe('profile');
+        expect(activeSettingsTab('/settings/password', '')).toBe('password');
+    });
+
+    it('marks Language & currency when the language card is targeted', () => {
+        expect(activeSettingsTab('/settings/profile', '#language')).toBe('language');
+    });
+
+    it('ignores an unrelated hash and a trailing slash', () => {
+        expect(activeSettingsTab('/settings/profile/', '#other')).toBe('profile');
+    });
+
+    it('returns null outside the settings pages', () => {
+        expect(activeSettingsTab('/dashboard', '')).toBeNull();
     });
 });

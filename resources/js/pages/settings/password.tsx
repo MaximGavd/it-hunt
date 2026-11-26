@@ -7,7 +7,7 @@ import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
-import HeadingSmall from '@/components/heading-small';
+import SettingsCard from '@/components/settings-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -57,12 +57,7 @@ export default function Password() {
             <Head title={t('Password settings')} />
 
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('Update password')}
-                        description={t('Ensure your account is using a long, random password to stay secure')}
-                    />
-
+                <SettingsCard title={t('Update password')} description={t('Ensure your account is using a long, random password to stay secure')}>
                     <form onSubmit={updatePassword} className="space-y-6">
                         <div className="grid gap-2">
                             <Label htmlFor="current_password">{t('Current password')}</Label>
@@ -122,7 +117,7 @@ export default function Password() {
                             </Transition>
                         </div>
                     </form>
-                </div>
+                </SettingsCard>
             </SettingsLayout>
         </AppLayout>
     );
