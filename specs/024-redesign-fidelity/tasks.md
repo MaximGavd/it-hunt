@@ -10,7 +10,7 @@
 
 ## Phase 3: Home
 **Goal**: the code matches the board source.
-- [ ] T003 [tier: single] Compare resources/js/layouts/app/app-home-content.tsx with the board source `docs/design-reference/boards/Main.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Hero eyebrow 'AI matching . Free for candidates', headline, the search bar with region and 'Search jobs', the 'Try' chips, the 'Plain language works' parse demo; section eyebrows '01 - Your feed', '02 - How matching works', '03 - For employers'; the three-step cards with their mini mockups; the employer block and sample pipeline; 'Browse by role'; the sponsor block. Run the tier checks for the files you touched.
+- [X] T003 [tier: single] Compare resources/js/layouts/app/app-home-content.tsx with the board source `docs/design-reference/boards/Main.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Hero eyebrow 'AI matching . Free for candidates', headline, the search bar with region and 'Search jobs', the 'Try' chips, the 'Plain language works' parse demo; section eyebrows '01 - Your feed', '02 - How matching works', '03 - For employers'; the three-step cards with their mini mockups; the employer block and sample pipeline; 'Browse by role'; the sponsor block. Run the tier checks for the files you touched.
 
 ## Phase 4: Jobs
 **Goal**: the code matches the board source.

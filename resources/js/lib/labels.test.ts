@@ -1,7 +1,17 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
 import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
-import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
+import {
+    avatarTone,
+    employerBullets,
+    HOME_ROLES,
+    HOME_TRY_TERMS,
+    homeCopy,
+    homeSearchHref,
+    matchingSteps,
+    parseDemo,
+    samplePipeline,
+} from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
 import { addChips, nextSegmentIndex, removeLastChip } from '@/lib/input-logic';
 import {
@@ -495,7 +505,87 @@ describe('home content (spec 010 phase 1)', () => {
         const rows = samplePipeline(identity);
         expect(rows.length).toBeGreaterThanOrEqual(3);
         expect(rows.every((row) => row.score >= 0 && row.score <= 100)).toBe(true);
-        expect(rows.every((row) => row.name !== '' && row.stage !== '')).toBe(true);
+        expect(rows.every((row) => row.name !== '' && row.skills !== '')).toBe(true);
+    });
+});
+
+describe('home content matches the Main board (spec 024 phase 3)', () => {
+    const identity = (key: string) => key;
+
+    it('words the hero, the section eyebrows and headings as the board does', () => {
+        const copy = homeCopy(identity);
+        expect(copy.eyebrow).toBe('AI matching · Free for candidates');
+        expect(copy.lead).toBe('IT-Hunt reads your skills, stack and languages, then ranks every IT vacancy in Moldova by how well it fits you.');
+        expect(copy.region).toBe('All Moldova');
+        expect(copy.searchJobs).toBe('Search jobs');
+        expect(copy.feedEyebrow).toBe('01 — Your feed');
+        expect(copy.feedTitle).toBe('Every vacancy, ranked for you.');
+        expect(copy.howEyebrow).toBe('02 — How matching works');
+        expect(copy.howTitle).toBe('Three steps. One of them is optional.');
+        expect(copy.employersEyebrow).toBe('03 — For employers');
+        expect(copy.employersTitle).toBe('Hire with the shortlist already sorted.');
+        expect(copy.browseTitle).toBe('Browse by role');
+        expect(copy.supportTitle).toBe('Support us');
+        expect(copy.supportBody).toBe('IT-Hunt stays free for candidates. Sponsors keep it that way.');
+        expect(copy.sponsor).toBe('Become a sponsor / hero');
+    });
+
+    it('turns "senior react remote" into three tokens for the plain-language demo', () => {
+        expect(parseDemo(identity)).toEqual({
+            lead: 'Plain language works.',
+            example: '“senior react remote” becomes',
+            tokens: ['Senior', 'React', 'Remote'],
+        });
+    });
+
+    it('describes the three steps with the board copy and a mini mockup each', () => {
+        const steps = matchingSteps(identity);
+        expect(steps.map((step) => step.title)).toEqual(['Tell us what you do', 'See why a job fits', 'Apply in one step']);
+        expect(steps[0].body).toBe('Skills, stack, languages and seniority. Two minutes, and every search gets smarter.');
+        expect(steps[1].body).toBe('Each score breaks down into skills, stack, languages and seniority, so you know what to brush up on.');
+        expect(steps[2].body).toBe('No account needed — just your email and resume. Create a profile later if you want the match.');
+        expect(steps[0].mockup).toEqual({
+            kind: 'skills',
+            chips: [
+                { label: 'React', accent: true },
+                { label: 'TypeScript', accent: true },
+                { label: 'Node.js', accent: true },
+                { label: 'English', accent: false },
+                { label: 'Romanian', accent: false },
+            ],
+            add: '+ add skill',
+        });
+        expect(steps[1].mockup).toEqual({
+            kind: 'factors',
+            rows: [
+                { label: 'Skills', value: 90, good: true },
+                { label: 'Stack', value: 85, good: true },
+                { label: 'Languages', value: 100, good: true },
+                { label: 'Seniority', value: 70, good: false },
+            ],
+        });
+        expect(steps[2].mockup).toEqual({ kind: 'apply', email: 'you@example.com', file: 'resume.pdf', action: 'Apply' });
+    });
+
+    it('lists the three employer bullets and the sample pipeline of the board', () => {
+        expect(employerBullets(identity)).toEqual([
+            'AI-ranked pipeline with notes for your team',
+            'One-click invites, requests and declines',
+            'Verified company badge candidates can trust',
+        ]);
+        const rows = samplePipeline(identity);
+        expect(rows.map((row) => [row.name, row.skills, row.score, row.guest])).toEqual([
+            ['Mihai Ciobanu', 'React · TypeScript · 6 yrs', 96, false],
+            ['Elena Popescu', 'Vue · TypeScript · 5 yrs', 84, false],
+            ['Andrei Guțu', 'Angular · JavaScript · 3 yrs', 58, true],
+        ]);
+        expect(rows.map((row) => row.category)).toEqual(['excellent', 'strong', 'potential']);
+    });
+
+    it('picks the avatar tone by position and wraps around', () => {
+        expect(avatarTone(0)).not.toEqual(avatarTone(1));
+        expect(avatarTone(0)).toEqual(avatarTone(4));
+        expect(avatarTone(-1)).toEqual(avatarTone(3));
     });
 });
 
