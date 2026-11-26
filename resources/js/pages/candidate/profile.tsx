@@ -1,7 +1,6 @@
 import ChipInput from '@/components/chip-input';
 import InputError from '@/components/input-error';
 import NumberInput from '@/components/number-input';
-import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +9,7 @@ import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { addChips } from '@/lib/input-logic';
 import { matchFactorDescription, matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
-import { strengthChecklist, strengthSummary } from '@/lib/profile-board';
+import { strengthChecklist, strengthSummary, toggleWorkType, WORK_TYPES } from '@/lib/profile-board';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/settings-options';
 import { profileStrengthPercent } from '@/lib/shell-nav';
 import { cn } from '@/lib/utils';
@@ -33,7 +32,7 @@ interface ProfileData {
     portfolio_url: string | null;
     salary_min: number | null;
     salary_max: number | null;
-    work_type: string | null;
+    work_types: string[];
     preferred_locations: string[];
 }
 
@@ -45,7 +44,6 @@ interface ProfileProps {
     suggestions: string[];
 }
 
-const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
 const MATCH_FACTORS = ['skills', 'stack', 'languages', 'seniority'] as const;
 
 /** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
@@ -125,7 +123,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
         portfolio_url: profile?.portfolio_url ?? '',
         salary_min: profile?.salary_min ?? ('' as number | ''),
         salary_max: profile?.salary_max ?? ('' as number | ''),
-        work_type: profile?.work_type ?? '',
+        work_types: profile?.work_types ?? ([] as string[]),
         preferred_locations: profile?.preferred_locations ?? ([] as string[]),
     });
 
@@ -155,7 +153,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
             portfolio_url: formData.portfolio_url || null,
             salary_min: formData.salary_min === '' ? null : Number(formData.salary_min),
             salary_max: formData.salary_max === '' ? null : Number(formData.salary_max),
-            work_type: formData.work_type || null,
+            work_types: formData.work_types,
             preferred_locations: formData.preferred_locations,
         }));
 
@@ -227,19 +225,46 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                 </Field>
                             </div>
 
-                            <div className="flex flex-col gap-2">
-                                <span id="work-type-label" className={labelClass}>
-                                    {t('Work type')}
-                                </span>
-                                <SegmentedControl
-                                    variant="choice"
-                                    aria-labelledby="work-type-label"
-                                    value={data.work_type}
-                                    onChange={(v) => setData('work_type', v)}
-                                    options={WORK_TYPES.map((value) => ({ value, label: vacancyTagLabel(value, t) }))}
-                                />
-                                <InputError message={errorFor('work_type')} />
-                            </div>
+                            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                                <legend className={cn(labelClass, 'mb-2')}>{t('Work type')}</legend>
+                                <div className="flex flex-wrap gap-2">
+                                    {WORK_TYPES.map((value) => {
+                                        const pressed = data.work_types.includes(value);
+
+                                        return (
+                                            <button
+                                                key={value}
+                                                type="button"
+                                                aria-pressed={pressed}
+                                                onClick={() => setData('work_types', toggleWorkType(data.work_types, value))}
+                                                className={cn(
+                                                    'focus-visible:ring-accent-blue flex h-10 cursor-pointer items-center rounded-[9px] border px-[14px] text-sm font-medium transition-[background-color,border-color] duration-200 ease-in-out outline-none focus-visible:ring-2',
+                                                    pressed
+                                                        ? 'gap-2 border-[#FB3D46] bg-[rgba(251,61,70,0.08)] text-[#F4F4F6]'
+                                                        : 'border-[#2C2C36] bg-transparent text-[#B4B4BE] hover:border-[#45454F] hover:bg-[#1C1C25]',
+                                                )}
+                                            >
+                                                {pressed && (
+                                                    <svg
+                                                        width="14"
+                                                        height="14"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="#FB3D46"
+                                                        strokeWidth="3"
+                                                        strokeLinecap="round"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path d={checkMark} />
+                                                    </svg>
+                                                )}
+                                                {vacancyTagLabel(value, t)}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <InputError message={errorFor('work_types')} />
+                            </fieldset>
 
                             <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
                                 <Field htmlFor="salary_min" label={t('Salary from')} error={errorFor('salary_min')}>

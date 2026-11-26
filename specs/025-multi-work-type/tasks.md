@@ -19,7 +19,7 @@
 **Goal**: the board's multi-toggle.
 **Independent Test**: browser check in `quickstart.md` step 6.
 **Checkpoint**: three independent toggle buttons on `/profile`.
-- [ ] T006 [tier: single] Replace the `SegmentedControl` for work type in `resources/js/pages/candidate/profile.tsx` with three toggle buttons per FR-907, copying the exact classes and sizes from `docs/design-reference/boards/Profile.dc.html`; submit `work_types`; use existing translation keys (FR-907, SC-906).
+- [X] T006 [tier: single] Replace the `SegmentedControl` for work type in `resources/js/pages/candidate/profile.tsx` with three toggle buttons per FR-907, copying the exact classes and sizes from `docs/design-reference/boards/Profile.dc.html`; submit `work_types`; use existing translation keys (FR-907, SC-906).
 
 ## Phase 4: Checks
 **Goal**: nothing regressed.

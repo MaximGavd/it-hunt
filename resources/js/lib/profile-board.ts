@@ -20,6 +20,18 @@ export interface ChecklistRow {
     done: boolean;
 }
 
+/** The work types a candidate can prefer, in the order the server stores them. */
+export const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
+
+/** Flip one work type in the selection; the result keeps the stored order (remote, hybrid, office). */
+export function toggleWorkType(selected: readonly string[], value: string): string[] {
+    const next = new Set(selected);
+
+    if (!next.delete(value)) next.add(value);
+
+    return WORK_TYPES.filter((type) => next.has(type));
+}
+
 /** Number of fields the server counts for the profile strength (`ProfileStrength::FIELDS`). */
 const STRENGTH_FIELDS = 6;
 

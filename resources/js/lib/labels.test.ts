@@ -42,7 +42,7 @@ import {
     selectedApplicant,
     toggleCategory,
 } from '@/lib/pipeline';
-import { strengthChecklist, strengthSummary } from '@/lib/profile-board';
+import { strengthChecklist, strengthSummary, toggleWorkType } from '@/lib/profile-board';
 import {
     buildSearchParams,
     companyInitials,
@@ -1718,5 +1718,24 @@ describe('pipeline board (spec 024 phase 14)', () => {
 
     it('PIPELINE_SORTS lists the sorts the server understands, best match first', () => {
         expect([...PIPELINE_SORTS]).toEqual(['score_desc', 'date', 'stage']);
+    });
+});
+
+describe('toggleWorkType (the Profile work-type multi-toggle)', () => {
+    it('turns a work type on and keeps the order remote, hybrid, office', () => {
+        expect(toggleWorkType([], 'hybrid')).toEqual(['hybrid']);
+        expect(toggleWorkType(['hybrid'], 'remote')).toEqual(['remote', 'hybrid']);
+        expect(toggleWorkType(['remote', 'hybrid'], 'office')).toEqual(['remote', 'hybrid', 'office']);
+    });
+
+    it('turns a pressed work type off, down to none', () => {
+        expect(toggleWorkType(['remote', 'hybrid', 'office'], 'hybrid')).toEqual(['remote', 'office']);
+        expect(toggleWorkType(['office'], 'office')).toEqual([]);
+    });
+
+    it('does not mutate the previous selection', () => {
+        const before = ['remote'];
+        toggleWorkType(before, 'office');
+        expect(before).toEqual(['remote']);
     });
 });
