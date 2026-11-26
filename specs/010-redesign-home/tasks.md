@@ -7,8 +7,8 @@
 
 ## Phase 2: Ranked cards
 **Goal**: real vacancies in the "ranked for you" row.
-- [ ] T003 [tier: single] Pass `featured` from `HomePageController`: `TopMatches` with `match` for a candidate with a profile, otherwise the three newest published vacancies with `match: null`; add a feature test for both cases.
-- [ ] T004 [tier: single] Render the three cards with `MatchRing`, `MatchBadge`, the reason line and the salary through `VacancySalary`; guests get the sign-up hint instead of a ring.
+- [X] T003 [tier: single] Pass `featured` from `HomePageController`: `TopMatches` with `match` for a candidate with a profile, otherwise the three newest published vacancies with `match: null`; add a feature test for both cases.
+- [X] T004 [tier: single] Render the three cards with `MatchRing`, `MatchBadge`, the reason line and the salary through `VacancySalary`; guests get the sign-up hint instead of a ring.
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.

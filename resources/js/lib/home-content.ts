@@ -5,6 +5,7 @@
  */
 import { type TranslateFn } from '@/lib/i18n';
 import { categoryForScore, stageLabel, type MatchCategory } from '@/lib/labels';
+import { type SalaryOriginal } from '@/lib/use-display-salary';
 
 /** Search terms offered under the hero search bar. They are search terms, not translated. */
 export const HOME_TRY_TERMS = ['React', 'DevOps', 'QA', 'Data', 'Mobile'] as const;
@@ -61,6 +62,26 @@ function roleLabel(role: (typeof HOME_ROLES)[number], t: TranslateFn): string {
 
 export function roleChips(t: TranslateFn): RoleChip[] {
     return HOME_ROLES.map((role) => ({ term: role, label: roleLabel(role, t), href: homeSearchHref(role) }));
+}
+
+/** One card of the "ranked for you" row, as `HomePageController` sends it. `match` is null for a guest. */
+export interface FeaturedVacancy {
+    id: number;
+    slug: string;
+    title: string;
+    company: { name: string | null; slug: string | null };
+    seniority: string | null;
+    work_type: string | null;
+    location: string | null;
+    salary: { original: SalaryOriginal } | null;
+    match: FeaturedMatch | null;
+}
+
+export interface FeaturedMatch {
+    score: number;
+    category: string;
+    reason: string;
+    is_ai: boolean;
 }
 
 export interface MatchingStep {

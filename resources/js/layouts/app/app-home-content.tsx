@@ -4,8 +4,10 @@ import MatchBadge from '@/components/match-badge';
 import MatchRing from '@/components/match-ring';
 import ScopeBackdrop from '@/components/scope-backdrop';
 import { Button } from '@/components/ui/button';
-import { HOME_TRY_TERMS, homeSearchHref, matchingSteps, roleChips, samplePipeline } from '@/lib/home-content';
+import { VacancySalary } from '@/components/vacancy-salary';
+import { HOME_TRY_TERMS, homeSearchHref, matchingSteps, roleChips, samplePipeline, type FeaturedVacancy } from '@/lib/home-content';
 import { useT } from '@/lib/i18n';
+import { vacancyTagLabel } from '@/lib/labels';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -14,7 +16,7 @@ const chipClass =
     'text-muted-foreground hover:text-foreground hover:border-foreground/40 focus-visible:ring-ring/50 inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]';
 
 export default function AppHomeContent() {
-    const { filters } = usePage<{ filters?: { search?: string | null } }>().props;
+    const { filters, featured = [] } = usePage<{ filters?: { search?: string | null }; featured?: FeaturedVacancy[] }>().props;
     const [search, setSearch] = useState<string>(filters?.search ?? '');
     const { t } = useT();
 
@@ -74,6 +76,51 @@ export default function AppHomeContent() {
                     {t('Type a role, a skill or a few words. There are no filters to learn first.')}
                 </p>
             </ScopeBackdrop>
+
+            {/* Ranked for you */}
+            {featured.length > 0 && (
+                <section id="ranked" aria-labelledby="ranked-title" className="scroll-mt-24 py-[50px]">
+                    <h2 id="ranked-title" className="font-display text-3xl font-semibold">
+                        {t('Every vacancy, ranked for you')}
+                    </h2>
+                    <ul className="mt-8 grid gap-4 md:grid-cols-3">
+                        {featured.map((job) => (
+                            <li key={job.id} className="bg-card flex flex-col gap-3 rounded-xl border p-5" data-slot="featured-card">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg font-semibold">
+                                            <Link href={`/jobs/${job.slug}`} className="hover:underline">
+                                                {job.title}
+                                            </Link>
+                                        </h3>
+                                        <p className="text-muted-foreground text-sm">
+                                            {job.company.name}
+                                            {job.location ? ` · ${job.location}` : ''}
+                                            {job.work_type ? ` · ${vacancyTagLabel(job.work_type, t)}` : ''}
+                                        </p>
+                                    </div>
+                                    {job.match && <MatchRing score={job.match.score} category={job.match.category} aiScored={job.match.is_ai} />}
+                                </div>
+                                {job.match ? (
+                                    <>
+                                        <MatchBadge category={job.match.category} />
+                                        <p className="text-muted-foreground text-sm">{t(job.match.reason)}</p>
+                                    </>
+                                ) : (
+                                    <p className="text-muted-foreground text-sm">
+                                        <Link href="/register" className="hover:text-foreground underline">
+                                            {t('Sign up to see your match')}
+                                        </Link>
+                                    </p>
+                                )}
+                                <div className="mt-auto">
+                                    <VacancySalary original={job.salary?.original} variant="compact" />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {/* How matching works */}
             <section id="how-matching" aria-labelledby="how-matching-title" className="scroll-mt-24 py-[50px]">
