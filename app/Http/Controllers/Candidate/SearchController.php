@@ -91,7 +91,7 @@ class SearchController extends Controller
      * candidate's own profile signals plus the empty ones as `gaps`. `null` for
      * everyone except a candidate with a profile.
      *
-     * @return array{seniority: ?string, skills: list<string>, languages: list<string>, work_type: ?string, gaps: list<string>}|null
+     * @return array{seniority: ?string, skills: list<string>, languages: list<string>, work_types: list<string>, gaps: list<string>}|null
      */
     private function matchingOn(Request $request): ?array
     {
@@ -114,7 +114,7 @@ class SearchController extends Controller
             'seniority' => $seniority,
             'skills' => $skills,
             'languages' => $languages,
-            'work_type' => $profile->work_type ?: null,
+            'work_types' => array_values($profile->work_types ?? []),
             'gaps' => array_values(array_filter([
                 $skills === [] ? 'skills' : null,
                 $seniority === null ? 'seniority' : null,

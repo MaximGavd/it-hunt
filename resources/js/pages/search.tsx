@@ -28,6 +28,7 @@ import {
     resultTags,
     searchCopy,
     visiblePages,
+    workTypesLabel,
     type SortValue,
 } from '@/lib/search-filters';
 import { currencyDisplay } from '@/lib/settings-options';
@@ -49,7 +50,7 @@ interface MatchingOn {
     seniority: string | null;
     skills: string[];
     languages: string[];
-    work_type: string | null;
+    work_types: string[];
     gaps: ('skills' | 'seniority' | 'languages')[];
 }
 
@@ -237,7 +238,7 @@ function MatchingOnAside({ profile }: { profile: MatchingOn }) {
     const rows: { label: string; value: string }[] = [
         { label: t('Languages'), value: profile.languages.join(', ') },
         { label: t('Seniority'), value: profile.seniority ? vacancyTagLabel(profile.seniority, t) : '' },
-        { label: t('Work type'), value: profile.work_type ? vacancyTagLabel(profile.work_type, t) : '' },
+        { label: t('Work type'), value: workTypesLabel(profile.work_types, t) },
     ].filter((row) => row.value !== '');
 
     return (

@@ -56,6 +56,7 @@ import {
     resultTags,
     searchCopy,
     visiblePages,
+    workTypesLabel,
 } from '@/lib/search-filters';
 import { activeSettingsTab, settingsCopy, settingsTabs } from '@/lib/settings-tabs';
 import {
@@ -1463,6 +1464,14 @@ describe('job search matches the Jobs board (spec 024 phase 4)', () => {
         expect(resultMetaTags({ seniority: null, work_type: null, employment_type: null }, echo)).toEqual([]);
     });
 
+    it('joins the candidate work types with a comma and a space, in the order given', () => {
+        expect(workTypesLabel(['remote', 'hybrid'], echo)).toBe('Remote, Hybrid');
+        expect(workTypesLabel(['remote', 'hybrid', 'office'], echo)).toBe('Remote, Hybrid, Office');
+        expect(workTypesLabel(['office'], echo)).toBe('Office');
+        expect(workTypesLabel([], echo)).toBe('');
+        expect(workTypesLabel(undefined, echo)).toBe('');
+    });
+
     it('lists the page numbers around the current page, with gaps as null', () => {
         expect(visiblePages(1, 1)).toEqual([1]);
         expect(visiblePages(2, 3)).toEqual([1, 2, 3]);
@@ -1555,7 +1564,7 @@ describe('My profile board helpers (spec 024 phase 9)', () => {
         technologies: ['Vite'],
         salary_min: 2800,
         salary_max: null,
-        work_type: 'remote',
+        work_types: ['remote', 'hybrid'],
         github_url: null,
         linkedin_url: null,
         portfolio_url: 'https://example.com',
@@ -1575,7 +1584,9 @@ describe('My profile board helpers (spec 024 phase 9)', () => {
         expect(strengthChecklist({ ...full, bio: ' ' }, echo)[0].done).toBe(false);
         expect(strengthChecklist({ ...full, technologies: [] }, echo)[1].done).toBe(false);
         expect(strengthChecklist({ ...full, salary_min: null }, echo)[2].done).toBe(false);
-        expect(strengthChecklist({ ...full, work_type: null }, echo)[2].done).toBe(false);
+        expect(strengthChecklist({ ...full, work_types: [] }, echo)[2].done).toBe(false);
+        expect(strengthChecklist({ ...full, work_types: null }, echo)[2].done).toBe(false);
+        expect(strengthChecklist({ ...full, work_types: ['office'] }, echo)[2].done).toBe(true);
         expect(strengthChecklist({ ...full, portfolio_url: null, github_url: 'https://github.com/a' }, echo)[3].done).toBe(true);
         expect(strengthChecklist({ ...full, portfolio_url: '' }, echo)[3].done).toBe(false);
     });

@@ -92,7 +92,7 @@ class ProfileStrengthTest extends TestCase
             'seniority' => 'senior',
             'technologies' => ['Docker'],
             'languages' => ['English'],
-            'work_type' => 'remote',
+            'work_types' => ['remote', 'hybrid'],
         ]));
     }
 }

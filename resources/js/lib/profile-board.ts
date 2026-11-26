@@ -8,7 +8,7 @@ export interface ChecklistSource {
     technologies?: string[] | null;
     salary_min?: number | null;
     salary_max?: number | null;
-    work_type?: string | null;
+    work_types?: string[] | null;
     github_url?: string | null;
     linkedin_url?: string | null;
     portfolio_url?: string | null;
@@ -35,7 +35,7 @@ export function strengthChecklist(profile: ChecklistSource | null | undefined, t
         {
             id: 'pay',
             label: t('Salary and work type'),
-            done: ((p.salary_min ?? 0) > 0 || (p.salary_max ?? 0) > 0) && filled(p.work_type),
+            done: ((p.salary_min ?? 0) > 0 || (p.salary_max ?? 0) > 0) && (p.work_types ?? []).length > 0,
         },
         { id: 'link', label: t('Portfolio link'), done: [p.portfolio_url, p.github_url, p.linkedin_url].some(filled) },
     ];

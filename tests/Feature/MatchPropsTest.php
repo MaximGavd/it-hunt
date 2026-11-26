@@ -121,7 +121,7 @@ class MatchPropsTest extends TestCase
             'skills' => ['React', 'TypeScript'],
             'technologies' => ['React', 'Next.js'],
             'languages' => ['English', 'Romanian'],
-            'work_type' => 'remote',
+            'work_types' => ['remote', 'hybrid'],
         ]);
 
         $matchingOn = $this->actingAs($candidate)->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on'];
@@ -129,8 +129,31 @@ class MatchPropsTest extends TestCase
         $this->assertSame('senior', $matchingOn['seniority']);
         $this->assertSame(['React', 'TypeScript', 'Next.js'], $matchingOn['skills']);
         $this->assertSame(['English', 'Romanian'], $matchingOn['languages']);
-        $this->assertSame('remote', $matchingOn['work_type']);
         $this->assertSame([], $matchingOn['gaps']);
+    }
+
+    /** SC-905 (FR-905) */
+    public function test_matching_on_carries_work_types_and_no_work_type_key(): void
+    {
+        $this->makeVacancy($this->makeCompany());
+        $candidate = $this->makeCandidate(['work_type' => 'office', 'work_types' => ['remote', 'hybrid']]);
+
+        $matchingOn = $this->actingAs($candidate)->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on'];
+
+        $this->assertSame(['remote', 'hybrid'], $matchingOn['work_types']);
+        $this->assertArrayNotHasKey('work_type', $matchingOn);
+    }
+
+    /** SC-905 (FR-905): a profile with no work types carries an empty array, never null. */
+    public function test_matching_on_work_types_is_an_empty_array_when_none_are_set(): void
+    {
+        $this->makeVacancy($this->makeCompany());
+        $candidate = $this->makeCandidate();
+
+        $matchingOn = $this->actingAs($candidate)->get('/jobs')->assertOk()->inertiaPage()['props']['matching_on'];
+
+        $this->assertSame([], $matchingOn['work_types']);
+        $this->assertArrayNotHasKey('work_type', $matchingOn);
     }
 
     public function test_matching_on_lists_the_profile_gaps(): void

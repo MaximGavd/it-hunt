@@ -134,6 +134,11 @@ export function resultMetaTags(
     ].filter((tag): tag is string => tag !== null);
 }
 
+/** The candidate's work types for the "Matching on" aside: translated, joined by a comma and a space ("Remote, Hybrid"). */
+export function workTypesLabel(workTypes: string[] | null | undefined, t: TranslateFn): string {
+    return (workTypes ?? []).map((value) => vacancyTagLabel(value, t)).join(', ');
+}
+
 /** Page numbers to draw: first, last and a window of three around the current page; `null` marks a gap of two or more. */
 export function visiblePages(page: number, pages: number): (number | null)[] {
     if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
