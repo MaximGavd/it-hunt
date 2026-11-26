@@ -1,7 +1,7 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
 import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
 import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
-import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
+import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSegments, totalApplications, updateChip } from '@/lib/dashboard';
 import {
     avatarTone,
     employerBullets,
@@ -884,6 +884,27 @@ describe('dashboard helpers (spec 015)', () => {
         expect(relativeTime('2026-11-24T12:00:00Z', now, 'en')).toBe('2 days ago');
         expect(relativeTime('2026-11-26T11:59:30Z', now, 'en')).toBe('now');
         expect(relativeTime('not a date', now, 'en')).toBe('');
+    });
+});
+
+describe('dashboard board copy (spec 024 phase 8)', () => {
+    const echo = (key: string, replacements?: Record<string, string | number>) =>
+        Object.entries(replacements ?? {}).reduce((text, [name, value]) => text.replace(`:${name}`, String(value)), key);
+
+    it('greets by the hour: morning until noon, afternoon until six, evening after', () => {
+        expect(dashboardGreeting(5, 'Ana', echo)).toBe('Good morning, Ana');
+        expect(dashboardGreeting(11, 'Ana', echo)).toBe('Good morning, Ana');
+        expect(dashboardGreeting(12, 'Ana', echo)).toBe('Good afternoon, Ana');
+        expect(dashboardGreeting(17, 'Ana', echo)).toBe('Good afternoon, Ana');
+        expect(dashboardGreeting(18, 'Ana', echo)).toBe('Good evening, Ana');
+        expect(dashboardGreeting(2, 'Ana', echo)).toBe('Good evening, Ana');
+    });
+
+    it('draws an invite as the green chip, a rejection as the red one and anything else as the blue one', () => {
+        expect(updateChip('application.invite', echo)).toEqual({ label: 'Invite to interview', tone: 'success' });
+        expect(updateChip('application.reject', echo)).toEqual({ label: 'Rejected', tone: 'destructive' });
+        expect(updateChip('stage_changed', echo)).toEqual({ label: 'Message', tone: 'info' });
+        expect(updateChip(null, echo)).toEqual({ label: 'Message', tone: 'info' });
     });
 });
 

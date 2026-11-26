@@ -30,7 +30,7 @@
 
 ## Phase 8: Dashboard
 **Goal**: the code matches the board source.
-- [ ] T008 [tier: single] Compare resources/js/pages/dashboard.tsx with the board source `docs/design-reference/boards/Dashboard.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The notifications bell was dropped by decision; keep it dropped. Run the tier checks for the files you touched.
+- [X] T008 [tier: single] Compare resources/js/pages/dashboard.tsx with the board source `docs/design-reference/boards/Dashboard.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The notifications bell was dropped by decision; keep it dropped. Run the tier checks for the files you touched.
 
 ## Phase 9: Profile
 **Goal**: the code matches the board source.

@@ -3,14 +3,15 @@ import { currencyLabel, formatSalaryRangeLabel } from '@/lib/salary-format';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
 import { memo, useId } from 'react';
 
-export type VacancySalaryVariant = 'detail' | 'compact' | 'card' | 'hero' | 'line';
+export type VacancySalaryVariant = 'detail' | 'compact' | 'card' | 'hero' | 'line' | 'row';
 
 type VacancySalaryProps = {
     original: SalaryOriginal | null | undefined;
     /**
      * `detail` is the vacancy page; `compact` is wishlist/recommendation rows; `card` is the Jobs board result
      * card: display font, with "/ month" after the range. `hero` is the salary row of the Vacancy board header
-     * (large range, "/ month", the display currency); `line` is the plain range inside a similar-job card.
+     * (large range, "/ month", the display currency); `line` is the plain range inside a similar-job card;
+     * `row` is the display-font range of a Dashboard top-match row.
      */
     variant?: VacancySalaryVariant;
 };
@@ -58,6 +59,8 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
                 </div>
             ) : variant === 'line' ? (
                 <div className="text-sm">{display.label}</div>
+            ) : variant === 'row' ? (
+                <div className="font-display text-sm font-semibold whitespace-nowrap text-[#c9c9d1]">{display.label}</div>
             ) : (
                 <div className={compact ? 'text-sm font-semibold' : 'text-xl font-semibold'}>{display.label}</div>
             )}

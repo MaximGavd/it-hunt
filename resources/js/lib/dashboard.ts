@@ -1,4 +1,4 @@
-import { intlLocale } from '@/lib/i18n';
+import { intlLocale, type TranslateFn } from '@/lib/i18n';
 
 /** Pipeline stages in the order the dashboard bar draws them. */
 export const DASHBOARD_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'] as const;
@@ -66,4 +66,29 @@ export function relativeTime(value: string | Date, now: Date, locale: string | u
     }
 
     return formatter.format(0, 'second');
+}
+
+/** "Good morning, Ana" (board greeting): morning before noon, afternoon before six, evening after. */
+export function dashboardGreeting(hour: number, name: string, t: TranslateFn): string {
+    if (hour >= 5 && hour < 12) return t('Good morning, :name', { name });
+    if (hour >= 12 && hour < 18) return t('Good afternoon, :name', { name });
+
+    return t('Good evening, :name', { name });
+}
+
+export interface UpdateChip {
+    label: string;
+    tone: 'success' | 'destructive' | 'info';
+}
+
+/** Chip of an employer message on the dashboard: invite green, rejection red, anything else blue. */
+export function updateChip(type: string | null | undefined, t: TranslateFn): UpdateChip {
+    switch (type) {
+        case 'application.invite':
+            return { label: t('Invite to interview'), tone: 'success' };
+        case 'application.reject':
+            return { label: t('Rejected'), tone: 'destructive' };
+        default:
+            return { label: t('Message'), tone: 'info' };
+    }
 }
