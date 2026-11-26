@@ -30,6 +30,7 @@ class CompanyController extends Controller
                 'mail' => $company->mail,
                 'tel' => $company->tel,
                 'verification_status' => $company->verification_status,
+                'verified_at' => $company->verified_at?->toIso8601String(),
             ] : null,
         ]);
     }

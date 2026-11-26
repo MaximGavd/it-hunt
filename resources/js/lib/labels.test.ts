@@ -1,4 +1,5 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication } from '@/lib/applications';
+import { companyPreview, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, firstName, relativeTime, stageSegments, totalApplications } from '@/lib/dashboard';
 import { HOME_ROLES, HOME_TRY_TERMS, homeSearchHref, matchingSteps, samplePipeline } from '@/lib/home-content';
 import { translate, type Translations } from '@/lib/i18n';
@@ -1018,5 +1019,67 @@ describe('previewTags (spec 020 phase 2)', () => {
     it('shows seniority, work type, employment and the stack without repeats', () => {
         const form = { ...previewEmpty, seniority: 'senior', work_type: 'remote', employment_type: 'full', technologies: ['docker', 'Docker', ' '] };
         expect(previewTags(form, (key: string) => key)).toEqual(['Senior', 'Remote', 'Full', 'Docker']);
+    });
+});
+
+describe('verificationTimeline (spec 022)', () => {
+    it('pending: submitted is done, review is current, verification is upcoming, no dates', () => {
+        const steps = verificationTimeline('pending', null);
+        expect(steps.map((s) => [s.id, s.state, s.date])).toEqual([
+            ['submitted', 'done', null],
+            ['review', 'current', null],
+            ['outcome', 'upcoming', null],
+        ]);
+        expect(steps[2].outcome).toBe('verified');
+    });
+
+    it('verified: every step is done and the verified date sits on the last step only', () => {
+        const steps = verificationTimeline('verified', '2026-05-04T09:00:00+00:00');
+        expect(steps.map((s) => [s.id, s.state, s.date])).toEqual([
+            ['submitted', 'done', null],
+            ['review', 'done', null],
+            ['outcome', 'done', '2026-05-04T09:00:00+00:00'],
+        ]);
+        expect(steps[2].outcome).toBe('verified');
+    });
+
+    it('verified without a stored date still shows done and no date', () => {
+        const steps = verificationTimeline('verified', null);
+        expect(steps[2]).toMatchObject({ state: 'done', date: null });
+    });
+
+    it('rejected: review is done and the last step is the rejected outcome with no date', () => {
+        const steps = verificationTimeline('rejected', '2026-05-04T09:00:00+00:00');
+        expect(steps.map((s) => [s.id, s.state, s.date])).toEqual([
+            ['submitted', 'done', null],
+            ['review', 'done', null],
+            ['outcome', 'rejected', null],
+        ]);
+        expect(steps[2].outcome).toBe('rejected');
+    });
+
+    it('an unknown status is treated as pending', () => {
+        expect(verificationTimeline('weird', null)[1].state).toBe('current');
+    });
+});
+
+describe('companyPreview (spec 022)', () => {
+    const empty = { name: '', description: '', size: '', website: '', mail: '', tel: '' };
+
+    it('omits empty parts', () => {
+        expect(companyPreview(empty)).toEqual({ name: null, description: null, size: null, website: null, mail: null, tel: null });
+    });
+
+    it('trims values and keeps what is typed', () => {
+        expect(
+            companyPreview({
+                name: '  Acme  ',
+                description: ' We build. ',
+                size: '11-50',
+                website: ' https://acme.test ',
+                mail: 'hr@acme.test',
+                tel: ' +373 600 ',
+            }),
+        ).toEqual({ name: 'Acme', description: 'We build.', size: '11-50', website: 'https://acme.test', mail: 'hr@acme.test', tel: '+373 600' });
     });
 });
