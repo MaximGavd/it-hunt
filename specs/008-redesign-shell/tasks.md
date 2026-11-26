@@ -7,9 +7,9 @@
 
 ## Phase 2: Sidebar and popup
 **Goal**: dashboard shell and settings popup.
-- [ ] T003 [tier: single] Restyle `app-sidebar.tsx` and `nav-main.tsx`: group label, 42 px items, active item with the red bar, role-aware item lists, collapsed cross-only mark.
-- [ ] T004 [tier: single] Add the optional profile-strength card to the sidebar footer, rendered only when `profileStrength` is passed.
-- [ ] T005 [tier: single] Restyle the settings popup (`popups-layout/settings.tsx`): two tabs, radio list rows with code chip and checked dot.
+- [X] T003 [tier: single] Restyle `app-sidebar.tsx` and `nav-main.tsx`: group label, 42 px items, active item with the red bar, role-aware item lists, collapsed cross-only mark.
+- [X] T004 [tier: single] Add the optional profile-strength card to the sidebar footer, rendered only when `profileStrength` is passed.
+- [X] T005 [tier: single] Restyle the settings popup (`popups-layout/settings.tsx`): two tabs, radio list rows with code chip and checked dot.
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.

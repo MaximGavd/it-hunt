@@ -12,7 +12,16 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
-import { footerGroups, headerAction, headerNav, settingsChipText } from '@/lib/shell-nav';
+import {
+    footerGroups,
+    headerAction,
+    headerNav,
+    isNavActive,
+    profileStrengthPercent,
+    settingsChipText,
+    settingsRows,
+    sidebarGroups,
+} from '@/lib/shell-nav';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -239,5 +248,113 @@ describe('shell header and footer (spec 008 phase 1)', () => {
     it('shows language and currency on the settings chip, defaulting to English and EUR', () => {
         expect(settingsChipText({ language: 'ro', currency: 'USD' }, identity)).toBe('Romanian · $ USD');
         expect(settingsChipText(undefined, identity)).toBe('English · € EUR');
+    });
+});
+
+describe('shell sidebar and popup helpers (spec 008 phase 2)', () => {
+    const identity = (key: string) => key;
+
+    describe('sidebarGroups', () => {
+        const titles = (role: string | undefined) =>
+            sidebarGroups(role, identity).map((group) => [group.label, group.items.map((item) => item.title)]);
+
+        it('gives a candidate one "Job search" group, Dashboard first', () => {
+            expect(titles('candidate')).toEqual([['Job search', ['Dashboard', 'Browse jobs', 'My profile', 'My applications']]]);
+        });
+
+        it('gives an employer one "Hiring" group, Dashboard first', () => {
+            expect(titles('employer')).toEqual([['Hiring', ['Dashboard', 'Vacancies', 'Company', 'Response templates']]]);
+        });
+
+        it('gives an admin the employer items first, then the candidate items, with a single Dashboard', () => {
+            const groups = sidebarGroups('admin', identity);
+            expect(groups.map((group) => group.label)).toEqual(['Hiring', 'Job search']);
+            const all = groups.flatMap((group) => group.items.map((item) => item.title));
+            expect(all.filter((title) => title === 'Dashboard')).toHaveLength(1);
+            expect(all[0]).toBe('Dashboard');
+        });
+
+        it('treats a missing role as candidate and any other role as employer (as before the redesign)', () => {
+            expect(titles(undefined)).toEqual(titles('candidate'));
+            expect(titles('recruiter')).toEqual(titles('employer'));
+        });
+
+        it('translates every label and title through t()', () => {
+            const groups = sidebarGroups('admin', () => 'X');
+            expect(groups.every((group) => group.label === 'X' && group.items.every((item) => item.title === 'X'))).toBe(true);
+        });
+
+        it('points every item at a path on this site, unique within the sidebar', () => {
+            for (const role of ['candidate', 'employer', 'admin']) {
+                const hrefs = sidebarGroups(role, identity).flatMap((group) => group.items.map((item) => item.href));
+                expect(hrefs.every((href) => href.startsWith('/'))).toBe(true);
+                expect(new Set(hrefs).size).toBe(hrefs.length);
+            }
+        });
+    });
+
+    describe('isNavActive', () => {
+        it('matches the exact path', () => {
+            expect(isNavActive('/jobs', '/jobs')).toBe(true);
+        });
+
+        it('ignores the query string and hash of the current url', () => {
+            expect(isNavActive('/jobs', '/jobs?page=2')).toBe(true);
+            expect(isNavActive('/jobs', '/jobs#top')).toBe(true);
+        });
+
+        it('matches nested paths under the item', () => {
+            expect(isNavActive('/employer/vacancies', '/employer/vacancies/12/edit')).toBe(true);
+        });
+
+        it('does not match a sibling that only shares a prefix', () => {
+            expect(isNavActive('/jobs', '/jobsite')).toBe(false);
+            expect(isNavActive('/employer/company', '/employer/vacancies')).toBe(false);
+        });
+    });
+
+    describe('profileStrengthPercent', () => {
+        it('rounds and clamps to 0–100', () => {
+            expect(profileStrengthPercent(72.4)).toBe(72);
+            expect(profileStrengthPercent(140)).toBe(100);
+            expect(profileStrengthPercent(-3)).toBe(0);
+            expect(profileStrengthPercent(0)).toBe(0);
+        });
+
+        it('returns null when there is no usable value, so the card is not rendered', () => {
+            expect(profileStrengthPercent(undefined)).toBeNull();
+            expect(profileStrengthPercent(null)).toBeNull();
+            expect(profileStrengthPercent(Number.NaN)).toBeNull();
+            expect(profileStrengthPercent('80')).toBeNull();
+        });
+    });
+
+    describe('settingsRows', () => {
+        it('lists the three languages with a code chip and marks the active one', () => {
+            const rows = settingsRows('language', { language: 'ro', currency: 'EUR' }, identity);
+            expect(rows.map((row) => [row.code, row.chip, row.label, row.checked])).toEqual([
+                ['en', 'EN', 'English', false],
+                ['ro', 'RO', 'Romanian', true],
+                ['ru', 'RU', 'Russian', false],
+            ]);
+        });
+
+        it('lists the three currencies with a code chip and marks the active one', () => {
+            const rows = settingsRows('currency', { language: 'en', currency: 'USD' }, identity);
+            expect(rows.map((row) => [row.code, row.chip, row.label, row.checked])).toEqual([
+                ['EUR', 'EUR', 'Euro', false],
+                ['USD', 'USD', 'US Dollar', true],
+                ['MDL', 'MDL', 'Moldovan Leu', false],
+            ]);
+        });
+
+        it('falls back to English and EUR as active when the settings are missing', () => {
+            expect(settingsRows('language', undefined, identity).find((row) => row.checked)?.code).toBe('en');
+            expect(settingsRows('currency', undefined, identity).find((row) => row.checked)?.code).toBe('EUR');
+        });
+
+        it('translates the labels through t()', () => {
+            expect(settingsRows('language', undefined, () => 'X').every((row) => row.label === 'X')).toBe(true);
+        });
     });
 });

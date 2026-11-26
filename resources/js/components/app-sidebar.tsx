@@ -3,31 +3,23 @@ import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useT } from '@/lib/i18n';
-import { type NavItem, type SharedData } from '@/types';
+import { profileStrengthPercent, sidebarGroups } from '@/lib/shell-nav';
+import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Briefcase, Building2, FileText, LayoutGrid, MessageSquareText, Search, UserRound } from 'lucide-react';
 import AppLogo from './app-logo';
 
-export function AppSidebar() {
+interface AppSidebarProps {
+    /** Profile completeness, 0 to 100. The card renders only when this is a number; slice 016 supplies it. */
+    profileStrength?: number;
+}
+
+export function AppSidebar({ profileStrength }: AppSidebarProps) {
     const { auth } = usePage<SharedData>().props;
     const { t } = useT();
 
-    const candidateNavItems: NavItem[] = [
-        { title: t('Browse jobs'), href: '/jobs', icon: Search },
-        { title: t('My profile'), href: '/profile', icon: UserRound },
-        { title: t('My applications'), href: '/applications', icon: FileText },
-    ];
-
-    const employerNavItems: NavItem[] = [
-        { title: t('Vacancies'), href: '/employer/vacancies', icon: Briefcase },
-        { title: t('Company'), href: '/employer/company', icon: Building2 },
-        { title: t('Response templates'), href: '/employer/templates', icon: MessageSquareText },
-    ];
-    const role = (auth.user as unknown as { role?: string })?.role ?? 'candidate';
-
-    const roleItems = role === 'candidate' ? candidateNavItems : role === 'admin' ? [...employerNavItems, ...candidateNavItems] : employerNavItems;
-
-    const mainNavItems: NavItem[] = [{ title: t('Dashboard'), href: '/dashboard', icon: LayoutGrid }, ...roleItems];
+    const role = (auth.user as unknown as { role?: string })?.role;
+    const groups = sidebarGroups(role, t);
+    const strength = profileStrengthPercent(profileStrength);
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -35,8 +27,8 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            {/* Logo targets the homepage, not the dashboard. */}
-                            <Link href="/" prefetch>
+                            {/* Logo targets the homepage, not the dashboard. Collapsed, AppLogo shows the cross mark only. */}
+                            <Link href="/" prefetch aria-label="IT-Hunt">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -45,10 +37,28 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain groups={groups} />
             </SidebarContent>
 
             <SidebarFooter>
+                {strength !== null && (
+                    <div className="border-sidebar-border bg-background/60 mx-2 rounded-lg border p-3 group-data-[collapsible=icon]:hidden">
+                        <div className="flex items-baseline justify-between gap-2 text-sm">
+                            <span className="text-foreground font-medium">{t('Profile strength')}</span>
+                            <span className="num text-muted-foreground text-xs">{strength}%</span>
+                        </div>
+                        <div
+                            role="progressbar"
+                            aria-label={t('Profile strength')}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={strength}
+                            className="bg-border mt-2 h-1.5 w-full overflow-hidden rounded-full"
+                        >
+                            <div className="bg-brand h-full rounded-full" style={{ width: `${strength}%` }} />
+                        </div>
+                    </div>
+                )}
                 {/* Language only (spec 005 FR-441): the same live-switch drop-up as the footer and auth pages.
                     Hidden in the icon-only state, where a labelled chip does not fit; expand the sidebar to use it. */}
                 <div className="px-2 group-data-[collapsible=icon]:hidden">
