@@ -796,6 +796,11 @@ def main(argv=None):
     os.makedirs(HUNT, exist_ok=True)
 
     if args.command == "status":
+        # The run's real state lives in its worktree; your checkout only holds an old copy.
+        planned = os.path.abspath(args.worktree or default_worktree())
+        if not args.in_place and os.path.exists(os.path.join(planned, ".git")):
+            set_root(planned)
+            print("worktree: %s" % planned)
         status()
         return 0
     if args.command == "lock":
