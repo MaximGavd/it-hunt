@@ -45,7 +45,7 @@ import {
     searchCopy,
     visiblePages,
 } from '@/lib/search-filters';
-import { activeSettingsTab, settingsTabs } from '@/lib/settings-tabs';
+import { activeSettingsTab, settingsCopy, settingsTabs } from '@/lib/settings-tabs';
 import {
     footerGroups,
     footerLegal,
@@ -976,6 +976,22 @@ describe('settingsTabs', () => {
 
     it('links the first two tabs to the existing routes and the third to the language card', () => {
         expect(settingsTabs(id).map((tab) => tab.href)).toEqual(['/settings/profile', '/settings/password', '/settings/profile#language']);
+    });
+});
+
+describe('settingsCopy', () => {
+    const id = (key: string) => key;
+
+    it('words the section help texts and the delete card as on the Account board', () => {
+        const copy = settingsCopy(id);
+        expect(copy.passwordHelp).toBe('Use a long, random password to stay secure');
+        expect(copy.languageHelp).toBe('Applies everywhere, including salaries');
+        expect(copy.deleteHelp).toBe('Deletes your profile, resume and application history. This can’t be undone.');
+    });
+
+    it('passes every line through the translator', () => {
+        const copy = settingsCopy((key) => `<${key}>`);
+        expect(Object.values(copy).every((line) => line.startsWith('<') && line.endsWith('>'))).toBe(true);
     });
 });
 

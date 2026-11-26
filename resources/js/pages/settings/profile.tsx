@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { SETTINGS_BUTTON, SETTINGS_FIELD, SETTINGS_LABEL } from '@/lib/settings-tabs';
 
 type ProfileForm = {
     name: string;
@@ -31,10 +32,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
     useResetErrorsOnLocaleChange({ clearErrors });
 
     const breadcrumbs: BreadcrumbItem[] = [
-        {
-            title: t('Profile settings'),
-            href: '/settings/profile',
-        },
+        { title: t('Dashboard'), href: '/dashboard' },
+        { title: t('Settings'), href: '/settings/profile' },
     ];
 
     const submit: FormEventHandler = (e) => {
@@ -50,34 +49,36 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 
             <SettingsLayout>
                 <SettingsCard title={t('Profile information')} description={t('Update your name and email address')}>
-                    <form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">{t('Name')}</Label>
+                    <form onSubmit={submit} className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="name" className={SETTINGS_LABEL}>
+                                {t('Name')}
+                            </Label>
                             <Input
                                 id="name"
-                                className="mt-1 block w-full"
+                                className={SETTINGS_FIELD}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 required
                                 autoComplete="name"
-                                placeholder={t('Full name')}
                             />
-                            <InputError className="mt-2" message={errors.name} />
+                            <InputError message={errors.name} />
                         </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">{t('Email address')}</Label>
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="email" className={SETTINGS_LABEL}>
+                                {t('Email address')}
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
-                                className="mt-1 block w-full"
+                                className={SETTINGS_FIELD}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 required
                                 autoComplete="username"
-                                placeholder={t('Email address')}
                             />
-                            <InputError className="mt-2" message={errors.email} />
+                            <InputError message={errors.email} />
                         </div>
 
                         {mustVerifyEmail && auth.user.email_verified_at === null && (
@@ -102,8 +103,10 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                             </div>
                         )}
 
-                        <div className="flex items-center gap-4">
-                            <Button disabled={processing}>{t('Save')}</Button>
+                        <div className="flex items-center gap-3.5">
+                            <Button type="submit" variant="cta" className={SETTINGS_BUTTON} disabled={processing}>
+                                {t('Save')}
+                            </Button>
 
                             <Transition
                                 show={recentlySuccessful}
@@ -112,7 +115,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                                 leave="transition ease-in-out"
                                 leaveTo="opacity-0"
                             >
-                                <p className="text-sm text-neutral-600">{t('Saved')}</p>
+                                <p className="text-success text-sm">{t('Saved')}</p>
                             </Transition>
                         </div>
                     </form>

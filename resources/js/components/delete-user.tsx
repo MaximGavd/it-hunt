@@ -8,12 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { SETTINGS_BUTTON, settingsCopy } from '@/lib/settings-tabs';
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-/** Outlined rose, tinted on hover: the danger colour is rose, never the brand red. */
-const roseButton =
-    'border-rose-500 bg-transparent text-rose-700 hover:bg-rose-50 hover:text-rose-800 focus-visible:ring-rose-500/30 dark:border-rose-400 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200';
+/** Outlined red-rose, tinted on hover, as the Account board draws it: the danger colour is never the brand red. */
+const roseButton = `${SETTINGS_BUTTON} border-[#7f2a33] bg-transparent text-[#f87171] shadow-none hover:border-[#f87171] hover:bg-[rgba(220,38,38,0.12)] hover:text-[#f87171] focus-visible:ring-[#f87171]/40`;
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -39,13 +39,8 @@ export default function DeleteUser() {
     };
 
     return (
-        <SettingsCard danger title={t('Delete account')} description={t('Delete your account and all of its resources')}>
-            <div className="space-y-4">
-                <div className="space-y-0.5">
-                    <p className="font-medium text-rose-700 dark:text-rose-300">{t('Warning')}</p>
-                    <p className="text-muted-foreground text-sm">{t('Please proceed with caution, this cannot be undone.')}</p>
-                </div>
-
+        <SettingsCard danger title={t('Delete account')} description={settingsCopy(t).deleteHelp}>
+            <div>
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button variant="outline" className={roseButton}>

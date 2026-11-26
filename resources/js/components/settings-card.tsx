@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 interface SettingsCardProps {
     title: string;
@@ -7,13 +7,14 @@ interface SettingsCardProps {
     children: ReactNode;
     /** Anchor target, e.g. the language card the third tab links to. */
     id?: string;
-    /** Rose border for the danger card; never the brand red. */
+    /** The danger card: rose-tinted, with its action on the right; never the brand red. */
     danger?: boolean;
 }
 
-/** One settings section: title and help text on the left, the form on the right (stacked on small screens). */
+/** One settings section of the Account board: title and help text on the left, the form on the right (stacked when narrow). */
 export default function SettingsCard({ title, description, children, id, danger = false }: SettingsCardProps) {
-    const headingId = id ? `${id}-title` : undefined;
+    const generatedId = useId();
+    const headingId = `${id ?? generatedId}-title`;
 
     return (
         <section
@@ -21,18 +22,18 @@ export default function SettingsCard({ title, description, children, id, danger 
             aria-labelledby={headingId}
             data-slot="settings-card"
             className={cn(
-                'bg-card text-card-foreground grid scroll-mt-6 gap-6 rounded-xl border p-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10',
-                danger && 'border-rose-300 dark:border-rose-500/40',
+                'text-card-foreground flex scroll-mt-6 flex-wrap gap-7 rounded-[18px] border p-7',
+                danger ? 'items-center gap-5 border-[#3a1d22] bg-[#140e10]' : 'bg-card border-[#23232c]',
             )}
         >
-            <header className="space-y-1">
-                <h3 id={headingId} className={cn('text-base font-medium', danger && 'text-rose-700 dark:text-rose-300')}>
+            <header className={cn('flex flex-col gap-1.5', danger ? 'flex-[1_1_320px]' : 'flex-[1_1_220px]')}>
+                <h2 id={headingId} className="font-display text-lg font-semibold">
                     {title}
-                </h3>
-                {description && <p className="text-muted-foreground text-sm">{description}</p>}
+                </h2>
+                {description && <p className={cn('text-sm', danger ? 'text-[#b4b4be]' : 'text-[#9a9aa6]')}>{description}</p>}
             </header>
 
-            <div className="max-w-xl min-w-0">{children}</div>
+            <div className={cn('min-w-0', danger ? 'flex-none' : 'flex-[2_1_360px]')}>{children}</div>
         </section>
     );
 }
