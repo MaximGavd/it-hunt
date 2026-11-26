@@ -13,7 +13,7 @@ export function companyWording(t: TranslateFn) {
     };
 }
 
-export type TimelineState ='done' | 'current' | 'upcoming' | 'rejected';
+export type TimelineState = 'done' | 'current' | 'upcoming' | 'rejected';
 
 export interface TimelineStep {
     id: 'submitted' | 'review' | 'outcome';
@@ -51,6 +51,17 @@ export function verificationTimeline(status: string | null | undefined, verified
         { id: 'review', state: 'current', date: null },
         { id: 'outcome', state: 'upcoming', date: null, outcome: 'verified' },
     ];
+}
+
+/** The website as the preview line shows it: no scheme, no leading `www.`, no trailing slash. */
+export function companyWebsiteHost(website: string | null): string | null {
+    const host = (website ?? '')
+        .trim()
+        .replace(/^https?:\/\//i, '')
+        .replace(/^www\./i, '')
+        .replace(/\/+$/, '');
+
+    return host === '' ? null : host;
 }
 
 export interface CompanyFormValues {

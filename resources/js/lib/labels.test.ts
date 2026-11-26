@@ -1,6 +1,6 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication, progressSteps, stageChipTone } from '@/lib/applications';
 import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
-import { companyPreview, companyWording, verificationTimeline } from '@/lib/company-form';
+import { companyPreview, companyWebsiteHost, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSegments, totalApplications, updateChip } from '@/lib/dashboard';
 import {
     avatarTone,
@@ -1386,6 +1386,19 @@ describe('companyWording (spec 022, board wording)', () => {
 
     it('names the middle timeline step after the administrator review', () => {
         expect(companyWording(echo).review).toBe('Reviewed by an administrator');
+    });
+});
+
+describe('companyWebsiteHost (spec 024 phase 15)', () => {
+    it('shows the site as the board does: no scheme, no www, no trailing slash', () => {
+        expect(companyWebsiteHost('https://nordlane.example')).toBe('nordlane.example');
+        expect(companyWebsiteHost('http://www.nordlane.example/')).toBe('nordlane.example');
+        expect(companyWebsiteHost('nordlane.example/about')).toBe('nordlane.example/about');
+    });
+
+    it('keeps null for an empty value', () => {
+        expect(companyWebsiteHost(null)).toBeNull();
+        expect(companyWebsiteHost('  ')).toBeNull();
     });
 });
 

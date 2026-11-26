@@ -58,7 +58,7 @@
 
 ## Phase 15: Company
 **Goal**: the code matches the board source.
-- [ ] T015 [tier: single] Compare resources/js/pages/employer/company.tsx with the board source `docs/design-reference/boards/Company.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T015 [tier: single] Compare resources/js/pages/employer/company.tsx with the board source `docs/design-reference/boards/Company.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 16: Templates
 **Goal**: the code matches the board source.

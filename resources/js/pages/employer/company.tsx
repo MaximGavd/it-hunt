@@ -1,18 +1,24 @@
 import InputError from '@/components/input-error';
 import SimpleSelect from '@/components/simple-select';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { companyPreview, companyWording, verificationTimeline, type CompanyFormValues, type TimelineState } from '@/lib/company-form';
+import {
+    companyPreview,
+    companyWebsiteHost,
+    companyWording,
+    verificationTimeline,
+    type CompanyFormValues,
+    type TimelineState,
+} from '@/lib/company-form';
 import { useFormat, useResetErrorsOnLocaleChange, useT, type TranslateFn } from '@/lib/i18n';
-import { verificationStatusLabel } from '@/lib/labels';
 import { companyInitials } from '@/lib/search-filters';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, router, useForm } from '@inertiajs/react';
+import { Check } from 'lucide-react';
 import { FormEventHandler, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 
 interface CompanyData {
@@ -28,11 +34,18 @@ interface CompanyData {
     verified_at: string | null;
 }
 
+/** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
+const fieldClass =
+    'h-12 w-full rounded-[10px] border-[#262630] bg-field px-4 text-[15px] shadow-none hover:border-[#3a3a46] md:text-[15px] focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
 const textareaClass =
-    'border-input bg-field placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 ease-in-out outline-none focus-visible:ring-[3px] aria-invalid:border-destructive';
+    'placeholder:text-muted-foreground focus-visible:ring-accent-blue aria-invalid:border-destructive bg-field block w-full resize-y rounded-[10px] border border-[#262630] px-4 py-3 text-[15px] leading-[1.6] transition-[border-color] duration-200 ease-in-out outline-none hover:border-[#3a3a46] focus-visible:ring-2';
+const labelClass = 'text-sm font-medium text-[#c9c9d1]';
+const cardClass = 'flex flex-col rounded-[18px] border border-[#23232c] bg-[#131319] text-card-foreground';
+/** The board's company mark: a blue-tinted tile with the initials. */
+const markClass = 'font-display flex shrink-0 items-center justify-center bg-[#1f2a44] font-semibold text-[#8db5ff]';
 
 const dotClass: Record<TimelineState, string> = {
-    done: 'bg-success border-success text-background',
+    done: 'bg-success border-success text-[#0b0b0f]',
     current: 'bg-brand border-brand text-brand-foreground',
     rejected: 'bg-destructive border-destructive text-background',
     upcoming: 'bg-card border-border text-text-secondary',
@@ -40,7 +53,7 @@ const dotClass: Record<TimelineState, string> = {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
     return (
-        <section aria-labelledby={id} className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
+        <section aria-labelledby={id} className={cn(cardClass, 'gap-[18px] p-7')}>
             <h2 id={id} className="font-display text-lg font-semibold">
                 {title}
             </h2>
@@ -51,12 +64,19 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function Field({ htmlFor, label, error, children }: { htmlFor: string; label: string; error?: string; children: ReactNode }) {
     return (
-        <div className="grid gap-2">
-            <Label htmlFor={htmlFor}>{label}</Label>
+        <div className="flex flex-col gap-2">
+            <Label htmlFor={htmlFor} className={labelClass}>
+                {label}
+            </Label>
             {children}
             <InputError message={error} />
         </div>
     );
+}
+
+/** The company size as the board writes it: "51–200 people". */
+function sizeLabel(size: string, t: TranslateFn): string {
+    return t(':size people', { size: size.replace('-', '–') });
 }
 
 /** Where the company stands in verification, from `verification_status` and `verified_at`. */
@@ -66,26 +86,21 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
     const steps = verificationTimeline(company.verification_status, company.verified_at);
 
     return (
-        <section aria-labelledby="company-verification-title" className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
-            <div className="flex items-center justify-between gap-3">
-                <h2 id="company-verification-title" className="font-display text-lg font-semibold">
-                    {words.verification}
-                </h2>
-                <Badge variant={company.verification_status === 'verified' ? 'default' : 'secondary'}>
-                    {verificationStatusLabel(company.verification_status, t)}
-                </Badge>
-            </div>
-            <ol className="grid gap-4">
+        <section aria-labelledby="company-verification-title" className={cn(cardClass, 'gap-[18px] p-6')}>
+            <h2 id="company-verification-title" className="font-display text-[17px] font-semibold">
+                {words.verification}
+            </h2>
+            <ol className="flex flex-col">
                 {steps.map((step, index) => {
                     const label =
                         step.id === 'submitted'
-                            ? t('Company')
+                            ? t('Company created')
                             : step.id === 'review'
                               ? words.review
                               : step.outcome === 'rejected'
                                 ? t('Rejected')
                                 : t('Verified');
-                    const date = step.date !== null ? format.date(step.date, { dateStyle: 'medium' }) : '';
+                    const date = step.date !== null ? format.date(step.date, { day: 'numeric', month: 'short' }) : '';
                     const status =
                         step.state === 'done'
                             ? t('Completed')
@@ -95,9 +110,10 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
                                 ? t('Rejected')
                                 : '';
                     const last = index === steps.length - 1;
+                    const outcomeDone = step.id === 'outcome' && step.state === 'done';
 
                     return (
-                        <li key={step.id} aria-current={step.state === 'current' ? 'step' : undefined} className="flex gap-3">
+                        <li key={step.id} aria-current={step.state === 'current' ? 'step' : undefined} className="flex gap-3.5">
                             <div className="flex flex-col items-center">
                                 <span
                                     aria-hidden="true"
@@ -106,18 +122,30 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
                                         dotClass[step.state],
                                     )}
                                 >
-                                    {step.state === 'rejected' ? '×' : index + 1}
+                                    {step.state === 'done' ? (
+                                        <Check className="size-3" strokeWidth={3.5} />
+                                    ) : step.state === 'rejected' ? (
+                                        '×'
+                                    ) : (
+                                        index + 1
+                                    )}
                                 </span>
                                 {last ? null : (
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn('mt-1 w-0.5 flex-1 rounded-full', step.state === 'done' ? 'bg-success' : 'bg-border')}
-                                    />
+                                    <span aria-hidden="true" className={cn('h-7 w-0.5', step.state === 'done' ? 'bg-success' : 'bg-border')} />
                                 )}
                             </div>
-                            <div className="min-w-0 pb-1">
-                                <p className={cn('text-sm font-medium', step.state === 'upcoming' && 'text-text-secondary')}>{label}</p>
-                                {date !== '' && <p className="text-text-secondary num text-xs">{date}</p>}
+                            <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+                                <p
+                                    className={cn(
+                                        'text-sm font-medium',
+                                        outcomeDone && 'text-success font-semibold',
+                                        step.state === 'upcoming' && 'text-text-secondary',
+                                    )}
+                                >
+                                    {label}
+                                </p>
+                                {date !== '' && <p className="num text-xs text-[#8b8b96]">{date}</p>}
+                                {outcomeDone && <p className="text-xs text-[#8b8b96]">{t('Publishing unlocked')}</p>}
                                 {status !== '' && <span className="sr-only">{status}</span>}
                             </div>
                         </li>
@@ -129,18 +157,14 @@ function VerificationTimeline({ company, t }: { company: CompanyData; t: Transla
 }
 
 /** Logo upload: png, jpg or webp up to 2 MB. Sent on its own as soon as a file is chosen; the server checks type and size. */
-function LogoUpload({ company, t }: { company: CompanyData | null; t: TranslateFn }) {
+function LogoUpload({ company, name, t }: { company: CompanyData | null; name: string; t: TranslateFn }) {
     const input = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | undefined>();
 
-    if (company === null) {
-        return <p className="text-text-secondary text-sm">{t('Create the company first, then add a logo.')}</p>;
-    }
-
     const choose = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (!file || company === null) return;
         setError(undefined);
         router.post(
             `/employer/company/${company.id}/logo`,
@@ -159,76 +183,85 @@ function LogoUpload({ company, t }: { company: CompanyData | null; t: TranslateF
     };
 
     return (
-        <div className="grid gap-2">
-            <Label htmlFor="logo">{t('Logo')}</Label>
-            <div className="flex items-center gap-3">
-                {company.logo_url ? (
-                    <img src={company.logo_url} alt="" className="bg-muted size-11 shrink-0 rounded-lg object-cover" />
+        <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-[18px]">
+                {company?.logo_url ? (
+                    <img src={company.logo_url} alt="" className="bg-muted size-20 shrink-0 rounded-[18px] object-cover" />
                 ) : (
-                    <div
-                        aria-hidden
-                        className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                    >
-                        {companyInitials(company.name)}
-                    </div>
+                    <span aria-hidden className={cn(markClass, 'size-20 rounded-[18px] text-[26px]')}>
+                        {companyInitials(company?.name ?? name)}
+                    </span>
                 )}
-                <Input
-                    ref={input}
-                    id="logo"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    disabled={uploading}
-                    onChange={choose}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby="logo-hint"
-                />
+                <div className="flex flex-col gap-2">
+                    {company === null ? (
+                        <p className="text-[13px] text-[#8b8b96]">{t('Create the company first, then add a logo.')}</p>
+                    ) : (
+                        <>
+                            <input
+                                ref={input}
+                                id="logo"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="hidden"
+                                disabled={uploading}
+                                onChange={choose}
+                            />
+                            <button
+                                type="button"
+                                disabled={uploading}
+                                onClick={() => input.current?.click()}
+                                aria-describedby="logo-hint"
+                                className="focus-visible:ring-accent-blue inline-flex h-10 items-center self-start rounded-[9px] border border-[#2c2c36] bg-transparent px-3.5 text-sm font-medium text-[#f4f4f6] transition-[background-color,border-color] duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
+                            >
+                                {t('Upload logo')}
+                            </button>
+                            <span id="logo-hint" className="text-[13px] text-[#8b8b96]">
+                                {t('PNG, JPG or WebP, up to 2 MB.')}
+                            </span>
+                        </>
+                    )}
+                </div>
             </div>
-            <p id="logo-hint" className="text-text-secondary text-xs">
-                {t('PNG, JPG or WebP, up to 2 MB.')}
-            </p>
             <InputError message={error} />
         </div>
     );
 }
 
 /** The company as candidates see it, drawn from the form values as they are typed. */
-function PreviewCard({ form, logoUrl, t }: { form: CompanyFormValues; logoUrl: string | null; t: TranslateFn }) {
+function PreviewCard({ form, logoUrl, verified, t }: { form: CompanyFormValues; logoUrl: string | null; verified: boolean; t: TranslateFn }) {
     const preview = companyPreview(form);
     const words = companyWording(t);
-    const meta = [preview.size ? t('Company size: :size', { size: preview.size }) : null, preview.website].filter(Boolean);
-    const contact = [preview.mail, preview.tel].filter(Boolean);
+    const meta = [preview.size ? sizeLabel(preview.size, t) : null, companyWebsiteHost(preview.website)].filter(Boolean);
 
     return (
-        <section aria-labelledby="company-preview-title" className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
-            <h2 id="company-preview-title" className="font-display text-lg font-semibold">
+        <section aria-labelledby="company-preview-title" className="flex flex-col gap-2.5">
+            <h2 id="company-preview-title" className="font-mono text-xs font-medium tracking-[0.08em] text-[#8b8b96] uppercase">
                 {words.preview}
             </h2>
-            <div className="flex gap-3">
-                {logoUrl ? (
-                    <img src={logoUrl} alt="" className="bg-muted size-11 shrink-0 rounded-lg object-cover" />
-                ) : (
-                    <div
-                        aria-hidden
-                        className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                    >
-                        {companyInitials(preview.name)}
-                    </div>
-                )}
-                <div className="min-w-0 flex-1">
-                    <p className="font-semibold break-words">{preview.name ?? t('Company name')}</p>
-                    {meta.length > 0 && <p className="text-muted-foreground mt-0.5 text-sm break-words">{meta.join(' · ')}</p>}
+            <div className="flex flex-col gap-3.5 rounded-2xl border border-[#2c2c36] bg-[#131319] p-[22px]">
+                <div className="flex items-center gap-3">
+                    {logoUrl ? (
+                        <img src={logoUrl} alt="" className="bg-muted size-12 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                        <span aria-hidden className={cn(markClass, 'size-12 rounded-xl text-base')}>
+                            {companyInitials(preview.name)}
+                        </span>
+                    )}
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="font-display text-[17px] font-semibold break-words">{preview.name ?? t('Company name')}</span>
+                        {verified && (
+                            <span className="text-success inline-flex items-center gap-1 text-xs">
+                                <Check aria-hidden className="size-[11px]" strokeWidth={3} />
+                                {t('Verified company')}
+                            </span>
+                        )}
+                    </span>
                 </div>
+                {preview.description && (
+                    <p className="line-clamp-3 text-sm leading-[1.6] whitespace-pre-line text-[#b4b4be]">{preview.description}</p>
+                )}
+                {meta.length > 0 && <span className="text-[13px] break-words text-[#8b8b96]">{meta.join(' · ')}</span>}
             </div>
-            {preview.description && <p className="text-muted-foreground line-clamp-6 text-sm whitespace-pre-line">{preview.description}</p>}
-            {contact.length > 0 && (
-                <ul className="text-muted-foreground grid gap-1 text-sm" aria-label={t('Contact')}>
-                    {contact.map((item) => (
-                        <li key={item} className="break-words">
-                            {item}
-                        </li>
-                    ))}
-                </ul>
-            )}
         </section>
     );
 }
@@ -257,10 +290,10 @@ export default function Company({ company }: { company: CompanyData | null }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('Company profile')} />
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
-                <header className="space-y-1">
-                    <h1 className="font-display text-2xl font-semibold">{t('Company profile')}</h1>
-                    <p className="text-text-secondary text-sm">{t('Your company page and hiring identity')}</p>
+            <div className="flex w-full max-w-[1180px] flex-1 flex-col gap-7 px-6 py-[50px] md:px-10">
+                <header className="flex flex-col gap-2">
+                    <h1 className="font-display text-4xl font-semibold tracking-[-0.025em]">{t('Company profile')}</h1>
+                    <p className="text-base text-[#9a9aa6]">{t('Your company page and hiring identity.')}</p>
                 </header>
 
                 {company && company.verification_status !== 'verified' && (
@@ -271,20 +304,49 @@ export default function Company({ company }: { company: CompanyData | null }) {
                     </p>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-                    <form onSubmit={submit} className="grid min-w-0 gap-6" aria-busy={processing}>
+                <div className="flex flex-wrap items-start gap-6">
+                    <form onSubmit={submit} className="flex min-w-0 flex-[999_1_520px] flex-col gap-5" aria-busy={processing}>
                         <Section id="company-identity" title={words.identity}>
-                            <LogoUpload company={company} t={t} />
+                            <LogoUpload company={company} name={data.name} t={t} />
 
-                            <Field htmlFor="name" label={t('Company name')} error={errors.name}>
-                                <Input
-                                    id="name"
-                                    required
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    aria-invalid={errors.name ? true : undefined}
-                                />
-                            </Field>
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
+                                <Field htmlFor="name" label={t('Company name')} error={errors.name}>
+                                    <Input
+                                        id="name"
+                                        required
+                                        className={fieldClass}
+                                        value={data.name}
+                                        onChange={(e) => setData('name', e.target.value)}
+                                        aria-invalid={errors.name ? true : undefined}
+                                    />
+                                </Field>
+                                <Field htmlFor="website" label={t('Website')} error={errors.website}>
+                                    <Input
+                                        id="website"
+                                        className={fieldClass}
+                                        value={data.website}
+                                        onChange={(e) => setData('website', e.target.value)}
+                                        placeholder="https://…"
+                                        aria-invalid={errors.website ? true : undefined}
+                                    />
+                                </Field>
+                                <Field htmlFor="size" label={t('Company size')} error={errors.size}>
+                                    <SimpleSelect
+                                        id="size"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.size}
+                                        onChange={(v) => setData('size', v)}
+                                        placeholder="—"
+                                        options={[
+                                            { value: '', label: '—' },
+                                            ...['1-10', '11-50', '51-200', '201-500', '500+'].map((size) => ({
+                                                value: size,
+                                                label: sizeLabel(size, t),
+                                            })),
+                                        ]}
+                                    />
+                                </Field>
+                            </div>
 
                             <Field htmlFor="description" label={t('Description')} error={errors.description}>
                                 <textarea
@@ -296,43 +358,15 @@ export default function Company({ company }: { company: CompanyData | null }) {
                                     aria-invalid={errors.description ? true : undefined}
                                 />
                             </Field>
-
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Field htmlFor="size" label={t('Company size')} error={errors.size}>
-                                    <SimpleSelect
-                                        id="size"
-                                        className="w-full"
-                                        value={data.size}
-                                        onChange={(v) => setData('size', v)}
-                                        placeholder="—"
-                                        options={[
-                                            { value: '', label: '—' },
-                                            { value: '1-10', label: '1–10' },
-                                            { value: '11-50', label: '11–50' },
-                                            { value: '51-200', label: '51–200' },
-                                            { value: '201-500', label: '201–500' },
-                                            { value: '500+', label: '500+' },
-                                        ]}
-                                    />
-                                </Field>
-                                <Field htmlFor="website" label={t('Website')} error={errors.website}>
-                                    <Input
-                                        id="website"
-                                        value={data.website}
-                                        onChange={(e) => setData('website', e.target.value)}
-                                        placeholder="https://…"
-                                        aria-invalid={errors.website ? true : undefined}
-                                    />
-                                </Field>
-                            </div>
                         </Section>
 
                         <Section id="company-contact" title={words.contact}>
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
                                 <Field htmlFor="mail" label={t('Contact email')} error={errors.mail}>
                                     <Input
                                         id="mail"
                                         type="email"
+                                        className={fieldClass}
                                         value={data.mail}
                                         onChange={(e) => setData('mail', e.target.value)}
                                         aria-invalid={errors.mail ? true : undefined}
@@ -341,9 +375,11 @@ export default function Company({ company }: { company: CompanyData | null }) {
                                 <Field htmlFor="tel" label={t('Phone')} error={errors.tel}>
                                     <Input
                                         id="tel"
+                                        type="tel"
+                                        className={fieldClass}
                                         value={data.tel}
                                         onChange={(e) => setData('tel', e.target.value)}
-                                        placeholder="+373 …"
+                                        placeholder="+373"
                                         aria-invalid={errors.tel ? true : undefined}
                                     />
                                 </Field>
@@ -351,7 +387,7 @@ export default function Company({ company }: { company: CompanyData | null }) {
                         </Section>
 
                         <div className="flex items-center gap-4">
-                            <Button type="submit" variant="cta" disabled={processing}>
+                            <Button type="submit" variant="cta" size="xl" disabled={processing}>
                                 {company ? t('Save company') : t('Create company')}
                             </Button>
                             <Transition
@@ -361,14 +397,17 @@ export default function Company({ company }: { company: CompanyData | null }) {
                                 leave="transition ease-in-out"
                                 leaveTo="opacity-0"
                             >
-                                <p className="text-sm text-neutral-600">{t('Saved')}</p>
+                                <p className="text-success inline-flex items-center gap-1.5 text-sm">
+                                    <Check aria-hidden className="size-3.5" strokeWidth={3} />
+                                    {t('Saved')}
+                                </p>
                             </Transition>
                         </div>
                     </form>
 
-                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={words.preview}>
+                    <aside className="flex flex-[1_1_320px] flex-col gap-4" aria-label={words.preview}>
                         {company && <VerificationTimeline company={company} t={t} />}
-                        <PreviewCard form={data} logoUrl={company?.logo_url ?? null} t={t} />
+                        <PreviewCard form={data} logoUrl={company?.logo_url ?? null} verified={company?.verification_status === 'verified'} t={t} />
                     </aside>
                 </div>
             </div>
