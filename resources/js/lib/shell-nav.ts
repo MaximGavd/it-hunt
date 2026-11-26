@@ -171,12 +171,50 @@ export interface SettingsRow {
     checked: boolean;
 }
 
+/** Language names as the SettingsPopup board shows them: each in its own language, so never translated. */
+const NATIVE_LANGUAGE_NAMES: Record<string, string> = { en: 'English', ro: 'Română', ru: 'Русский' };
+
+/** Chip glyph of each currency on the SettingsPopup board (the Moldovan leu reads "L"). */
+const CURRENCY_CHIPS: Record<string, string> = { EUR: '€', USD: '$', MDL: 'L' };
+
 /** Rows of the settings popup list for one tab; the active value comes from the shared `settings` prop. */
 export function settingsRows(group: 'language' | 'currency', settings: SettingsState | undefined, t: TranslateFn): SettingsRow[] {
     if (group === 'language') {
         const active = settings?.language ?? DEFAULT_LANGUAGE;
-        return LANGUAGES.map((l) => ({ code: l.code, chip: l.code.toUpperCase(), label: languageLabel(l.code, t), checked: l.code === active }));
+        return LANGUAGES.map((l) => ({
+            code: l.code,
+            chip: l.code.toUpperCase(),
+            label: NATIVE_LANGUAGE_NAMES[l.code] ?? languageLabel(l.code, t),
+            checked: l.code === active,
+        }));
     }
     const active = settings?.currency ?? DEFAULT_CURRENCY;
-    return CURRENCIES.map((c) => ({ code: c.code, chip: c.code, label: currencyLabel(c.code, t), checked: c.code === active }));
+    return CURRENCIES.map((c) => {
+        const chip = CURRENCY_CHIPS[c.code] ?? c.code;
+        return { code: c.code, chip, label: `(${chip}) ${currencyLabel(c.code, t)}`, checked: c.code === active };
+    });
+}
+
+/** Line under the settings list: what the tab changes and that the choice is remembered. */
+export function settingsHint(group: 'language' | 'currency', t: TranslateFn): string {
+    return group === 'language'
+        ? t('Interface and job titles switch instantly. Saved for next time.')
+        : t('Salaries convert live at today’s rate. Saved for next time.');
+}
+
+/** Line under the user's name in the sidebar: Candidate, HR for employer accounts, Admin. */
+export function sidebarRoleLabel(role: string | undefined, t: TranslateFn): string {
+    switch (role ?? 'candidate') {
+        case 'candidate':
+            return t('Candidate');
+        case 'admin':
+            return t('Admin');
+        default:
+            return t('HR');
+    }
+}
+
+/** Sidebar avatar colours: blue for candidates, warm for employer-side accounts (AppSidebar board). */
+export function sidebarAvatarTone(role: string | undefined): 'candidate' | 'employer' {
+    return (role ?? 'candidate') === 'candidate' ? 'candidate' : 'employer';
 }

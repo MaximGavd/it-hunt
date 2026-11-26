@@ -39,8 +39,11 @@ import {
     isNavActive,
     profileStrengthPercent,
     settingsChipText,
+    settingsHint,
     settingsRows,
+    sidebarAvatarTone,
     sidebarGroups,
+    sidebarRoleLabel,
     userInitials,
 } from '@/lib/shell-nav';
 import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording } from '@/lib/templates';
@@ -396,21 +399,21 @@ describe('shell sidebar and popup helpers (spec 008 phase 2)', () => {
     });
 
     describe('settingsRows', () => {
-        it('lists the three languages with a code chip and marks the active one', () => {
+        it('lists the three languages by their own names with a code chip and marks the active one (SettingsPopup board)', () => {
             const rows = settingsRows('language', { language: 'ro', currency: 'EUR' }, identity);
             expect(rows.map((row) => [row.code, row.chip, row.label, row.checked])).toEqual([
                 ['en', 'EN', 'English', false],
-                ['ro', 'RO', 'Romanian', true],
-                ['ru', 'RU', 'Russian', false],
+                ['ro', 'RO', 'Română', true],
+                ['ru', 'RU', 'Русский', false],
             ]);
         });
 
-        it('lists the three currencies with a code chip and marks the active one', () => {
+        it('lists the three currencies with a symbol chip and "(symbol) name" labels, marking the active one', () => {
             const rows = settingsRows('currency', { language: 'en', currency: 'USD' }, identity);
             expect(rows.map((row) => [row.code, row.chip, row.label, row.checked])).toEqual([
-                ['EUR', 'EUR', 'Euro', false],
-                ['USD', 'USD', 'US Dollar', true],
-                ['MDL', 'MDL', 'Moldovan Leu', false],
+                ['EUR', '€', '(€) Euro', false],
+                ['USD', '$', '($) US Dollar', true],
+                ['MDL', 'L', '(L) Moldovan Leu', false],
             ]);
         });
 
@@ -419,8 +422,32 @@ describe('shell sidebar and popup helpers (spec 008 phase 2)', () => {
             expect(settingsRows('currency', undefined, identity).find((row) => row.checked)?.code).toBe('EUR');
         });
 
-        it('translates the labels through t()', () => {
-            expect(settingsRows('language', undefined, () => 'X').every((row) => row.label === 'X')).toBe(true);
+        it('translates the currency names through t() and leaves language names in their own language', () => {
+            expect(settingsRows('currency', undefined, () => 'X').every((row) => row.label.endsWith(' X'))).toBe(true);
+            expect(settingsRows('language', undefined, () => 'X').map((row) => row.label)).toEqual(['English', 'Română', 'Русский']);
+        });
+    });
+
+    describe('settingsHint', () => {
+        it('words the line under each tab as on the SettingsPopup board', () => {
+            expect(settingsHint('language', identity)).toBe('Interface and job titles switch instantly. Saved for next time.');
+            expect(settingsHint('currency', identity)).toBe('Salaries convert live at today’s rate. Saved for next time.');
+        });
+    });
+
+    describe('sidebar user block (AppSidebar board)', () => {
+        it('labels the role under the name: Candidate, HR for employers, Admin', () => {
+            expect(sidebarRoleLabel('candidate', identity)).toBe('Candidate');
+            expect(sidebarRoleLabel(undefined, identity)).toBe('Candidate');
+            expect(sidebarRoleLabel('employer', identity)).toBe('HR');
+            expect(sidebarRoleLabel('admin', identity)).toBe('Admin');
+        });
+
+        it('uses the blue avatar for candidates and the warm one for everyone else', () => {
+            expect(sidebarAvatarTone('candidate')).toBe('candidate');
+            expect(sidebarAvatarTone(undefined)).toBe('candidate');
+            expect(sidebarAvatarTone('employer')).toBe('employer');
+            expect(sidebarAvatarTone('admin')).toBe('employer');
         });
     });
 });

@@ -14,3 +14,4 @@ existing rule or schema; it never silently presents the old design as the new on
 | C7 | Buttons: white on `#FB3D46` is about 3.7:1 | WCAG 2.2 AA for text under 18.66 px bold; design-rules fixes the red | 56 px label enlarged; smaller buttons queued (006 T008) |
 | C8 | Boards use Space Grotesk and JetBrains Mono | `tokens.md` lists Inter and Playfair | fonts added; `tokens.md` is not edited by a run |
 | C9 | Footer: About, Privacy, Become a sponsor | no About, Privacy or sponsor page exists | the three links point home (024) |
+| C10 | App sidebar: "2 new" and "12 new" badges, employer company card (initials, name, Verified), "HR · Company" role line, profile hint naming a portfolio link | no unread counts, company or missing-field data reaches the shared page props; adding them is a backend change | badges and company card not drawn; role line reads "HR"; the profile hint is the board's static copy, shown while strength is under 100 (024) |

@@ -6,7 +6,7 @@
 
 ## Phase 2: Shell: sidebar and settings popup
 **Goal**: the code matches the board source.
-- [ ] T002 [tier: single] Compare resources/js/components/app-sidebar.tsx, nav-main.tsx, popups-layout/settings.tsx with the board source `docs/design-reference/boards/AppSidebar.dc.html` and `docs/design-reference/boards/SettingsPopup.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T002 [tier: single] Compare resources/js/components/app-sidebar.tsx, nav-main.tsx, popups-layout/settings.tsx with the board source `docs/design-reference/boards/AppSidebar.dc.html` and `docs/design-reference/boards/SettingsPopup.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 3: Home
 **Goal**: the code matches the board source.
