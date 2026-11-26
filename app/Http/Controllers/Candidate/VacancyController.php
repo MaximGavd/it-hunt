@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Candidate;
 use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
 use App\Models\VacancyView;
+use App\Services\Ai\AiMatchingService;
 use App\Services\Translation\ContentTranslator;
 use App\Services\Translation\TranslatableField;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 /**
  * Public vacancy page: GET /jobs/{vacancy:slug} (spec 001 T023).
@@ -26,13 +29,18 @@ use Inertia\Response;
  */
 class VacancyController extends Controller
 {
-    public function show(Request $request, Vacancy $vacancy, ContentTranslator $translator): Response
-    {
+    public function show(
+        Request $request,
+        Vacancy $vacancy,
+        ContentTranslator $translator,
+        AiMatchingService $matcher,
+    ): Response {
         abort_unless(in_array($vacancy->status, ['published', 'closed'], true), 404);
 
         $this->recordView($request, $vacancy);
 
         $profile = $request->user()?->candidateProfile;
+        $match = $this->matchFor($request, $matcher, $vacancy);
         $alreadyApplied = $profile !== null
             && $vacancy->applications()->where('candidate_profile_id', $profile->id)->exists();
 
@@ -72,10 +80,36 @@ class VacancyController extends Controller
                 'description' => $hits[$fields[1]->key()] ?? null,
             ],
             ...$translator->deferredProp($request, $fields, $hits, $locale, $client),
+            'match' => $match,
             'alreadyApplied' => $alreadyApplied,
             'canApply' => $vacancy->status === 'published' && ! $alreadyApplied,
             'isCandidate' => $request->user() === null || $request->user()->isCandidate(),
         ]);
+    }
+
+    /**
+     * The signed-in candidate's match for this vacancy (spec 009 FR-804), or
+     * `null` for guests, employers and candidates without a profile. A scoring
+     * error is logged and never breaks the page (FR-807).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function matchFor(Request $request, AiMatchingService $matcher, Vacancy $vacancy): ?array
+    {
+        $user = $request->user();
+        $profile = $user?->isCandidate() ? $user->candidateProfile : null;
+
+        if ($profile === null) {
+            return null;
+        }
+
+        try {
+            return $matcher->score($vacancy, $profile)->toProps();
+        } catch (Throwable $e) {
+            Log::error('Match scoring failed on vacancy page', ['vacancy_id' => $vacancy->id, 'exception' => $e]);
+
+            return null;
+        }
     }
 
     /** Session-deduplicated view recording for analytics (FR-029, spec 002 T037b groundwork). */

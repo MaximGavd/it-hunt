@@ -12,10 +12,10 @@
 **Goal**: scores with reasons on the pages a candidate sees.
 **Independent Test**: `php artisan test --filter=MatchProps` and `--filter=TopMatches` pass.
 **Checkpoint**: `/jobs` and `/jobs/{slug}` return `match`; `TopMatches` works.
-- [ ] T004 [tier: full] Write `tests/Feature/MatchPropsTest.php` and `tests/Feature/TopMatchesTest.php` for SC-803, SC-804, SC-805, SC-807.
-- [ ] T005 [tier: full] Pass `match` from `SearchController` for at most the 20 results on the page, `null` unless the user is a candidate with a profile (FR-803, NFR-801, FR-807).
-- [ ] T006 [tier: full] Pass `match` from `VacancyController@show` the same way (FR-804, FR-807).
-- [ ] T007 [tier: full] Build `TopMatches` (3 results, 500 candidates, score then newest) (FR-805, SC-805).
+- [X] T004 [tier: full] Write `tests/Feature/MatchPropsTest.php` and `tests/Feature/TopMatchesTest.php` for SC-803, SC-804, SC-805, SC-807.
+- [X] T005 [tier: full] Pass `match` from `SearchController` for at most the 20 results on the page, `null` unless the user is a candidate with a profile (FR-803, NFR-801, FR-807).
+- [X] T006 [tier: full] Pass `match` from `VacancyController@show` the same way (FR-804, FR-807).
+- [X] T007 [tier: full] Build `TopMatches` (3 results, 500 candidates, score then newest) (FR-805, SC-805).
 
 ## Phase 3: HR side and checks
 **Goal**: the pipeline reads reasons; everything passes.

@@ -20,6 +20,27 @@ class MatchResult
     ) {
     }
 
+    /**
+     * The `match` prop a candidate-facing page receives (spec 009 FR-803): the
+     * result plus the structured reason parts next to the sentence.
+     *
+     * @return array<string, mixed>
+     */
+    public function toProps(): array
+    {
+        return [
+            'score' => $this->score,
+            'category' => $this->category,
+            'factors' => $this->factors,
+            'reason' => $this->reason,
+            'matched' => $this->matched,
+            'missing' => $this->missing,
+            'is_ai' => $this->isAiScored,
+            'strong' => $this->reasonParts['strong'],
+            'gap' => $this->reasonParts['gap'],
+        ];
+    }
+
     /** Map a 0-100 score to its category band (spec 002 FR-140 bands). */
     public static function categoryFor(int $score): string
     {

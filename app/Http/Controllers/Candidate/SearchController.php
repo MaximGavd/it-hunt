@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
+use App\Models\Vacancy;
+use App\Services\Ai\AiMatchingService;
 use App\Services\Search\SemanticSearch;
 use App\Services\Translation\ContentTranslator;
 use App\Services\Translation\TranslatableField;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 /**
  * Canonical public job search: GET /jobs (spec 001 T021, contracts/search.md).
@@ -18,10 +22,21 @@ use Inertia\Response;
  * uncached title is resolved by one batched deferred `contentTranslations`
  * prop after first paint (FR-420, FR-422, FR-432); with no provider
  * configured the prop is left out altogether.
+ *
+ * Spec 009: a signed-in candidate with a profile gets `match` on each of the
+ * page's results; everyone else gets `null`.
  */
 class SearchController extends Controller
 {
-    public function __invoke(Request $request, SemanticSearch $search, ContentTranslator $translator): Response
+    /** A search page scores at most this many vacancies (spec 009 NFR-801). */
+    private const MAX_SCORED = 20;
+
+    public function __invoke(
+        Request $request,
+        SemanticSearch $search,
+        ContentTranslator $translator,
+        AiMatchingService $matcher,
+    ): Response
     {
         // `q` is canonical; `search` kept for legacy links (/services?search=...).
         $query = $request->input('q', $request->input('search'));
@@ -49,9 +64,12 @@ class SearchController extends Controller
         $hits = $translator->lookup($fields, $locale);
         $client = $request->session()->getId() ?: (string) $request->ip();
 
+        $matches = $this->matchesFor($request, $matcher, $result['results']->pluck('id')->all());
+
         return Inertia::render('search', [
             'results' => $result['results']->map(fn (array $card) => $card + [
                 'translated' => ['title' => $hits["vacancy:{$card['id']}:title"] ?? null],
+                'match' => $matches[$card['id']] ?? null,
             ]),
             ...$translator->deferredProp($request, $fields, $hits, $locale, $client),
             'meta' => [
@@ -63,5 +81,36 @@ class SearchController extends Controller
             'suggestions' => $result['suggestions'],
             'applied_filters' => array_merge(['q' => $query], $filters),
         ]);
+    }
+
+    /**
+     * `match` per vacancy id for the page's results (spec 009 FR-803), scored
+     * in-process with the bound matcher. Empty unless the user is a candidate
+     * with a profile, so everyone else gets `null`. One query loads the page's
+     * vacancies (NFR-801); a vacancy that fails to score is logged and left
+     * out, so that card shows `null` and the page still renders (FR-807).
+     *
+     * @param  list<int>  $ids  the page's results; only the first MAX_SCORED are scored
+     * @return array<int, array<string, mixed>>
+     */
+    private function matchesFor(Request $request, AiMatchingService $matcher, array $ids): array
+    {
+        $user = $request->user();
+        $profile = $user?->isCandidate() ? $user->candidateProfile : null;
+
+        if ($profile === null || $ids === []) {
+            return [];
+        }
+
+        $matches = [];
+        foreach (Vacancy::query()->whereIn('id', array_slice($ids, 0, self::MAX_SCORED))->get() as $vacancy) {
+            try {
+                $matches[$vacancy->id] = $matcher->score($vacancy, $profile)->toProps();
+            } catch (Throwable $e) {
+                Log::error('Match scoring failed on search', ['vacancy_id' => $vacancy->id, 'exception' => $e]);
+            }
+        }
+
+        return $matches;
     }
 }
