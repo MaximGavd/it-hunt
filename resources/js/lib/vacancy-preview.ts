@@ -32,6 +32,25 @@ export function matchingChecks(form: VacancyFormValues): MatchingCheck[] {
     ];
 }
 
+/**
+ * One row of the Matching check card (Vacancy editor board): the bold lead, which names the state, and a plain
+ * sentence after it. The sentence is kept for the met salary and language rules only; the shared translation
+ * catalogue is size-limited (NFR-400), so every extra sentence costs room other pages need.
+ */
+export function matchingCheckCopy(id: MatchingCheckId, passed: boolean, t: TranslateFn): { lead: string; rest: string } {
+    switch (id) {
+        case 'salary':
+            return { lead: passed ? t('Salary range set.') : t('Add a salary range.'), rest: '' };
+        case 'languages':
+            return { lead: passed ? t('Languages listed.') : t('List the languages.'), rest: '' };
+        case 'skills':
+            return {
+                lead: passed ? t('Required skill in stack.') : t('No required skill in stack.'),
+                rest: '',
+            };
+    }
+}
+
 /** The salary as candidates see it: original bounds and currency, or null when none is set. */
 export function previewSalary(form: VacancyFormValues): SalaryOriginal | null {
     const min = form.salary_min === '' ? null : Number(form.salary_min);

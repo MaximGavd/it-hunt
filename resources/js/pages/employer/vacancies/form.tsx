@@ -1,9 +1,9 @@
+import AppLogoMark from '@/components/app-logo-mark';
 import ChipInput from '@/components/chip-input';
 import InputError from '@/components/input-error';
 import NumberInput from '@/components/number-input';
 import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,10 +12,12 @@ import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT, type TranslateFn } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
 import { companyInitials } from '@/lib/search-filters';
+import { CURRENCIES, currencyDisplay } from '@/lib/settings-options';
+import { cn } from '@/lib/utils';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
-import { previewSalary, previewTags } from '@/lib/vacancy-preview';
+import { matchingCheckCopy, matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, type ReactNode } from 'react';
 
 interface VacancyData {
@@ -43,8 +45,13 @@ interface Props {
 const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
 const EMPLOYMENT_TYPES = ['full', 'part', 'contract', 'intern'] as const;
 
-const textareaClass =
-    'border-input bg-field placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 ease-in-out outline-none focus-visible:ring-[3px] aria-invalid:border-destructive';
+/** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
+const fieldClass =
+    'h-12 w-full rounded-[10px] border-[#262630] bg-field px-4 text-[15px] shadow-none hover:border-[#3a3a46] md:text-[15px] focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
+const labelClass = 'text-sm font-medium text-[#c9c9d1]';
+const cardClass = 'flex flex-col rounded-[18px] border border-[#23232c] bg-[#131319]';
+/** Segmented well of the board: equal columns, 38 px segments. */
+const segmentWellClass = 'grid w-full rounded-[11px] border-[#22222b] bg-field [&_button]:h-[38px] [&_button]:rounded-lg [&_button]:text-sm';
 
 /** First message for `field` or any of its array items (`required_skills.0`). */
 function fieldError(errors: Partial<Record<string, string>>, field: string): string | undefined {
@@ -52,9 +59,9 @@ function fieldError(errors: Partial<Record<string, string>>, field: string): str
     return key ? errors[key] : undefined;
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ id, title, gap = 'gap-[18px]', children }: { id: string; title: ReactNode; gap?: string; children: ReactNode }) {
     return (
-        <section aria-labelledby={id} className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
+        <section aria-labelledby={id} className={cn(cardClass, 'p-7', gap)}>
             <h2 id={id} className="font-display text-lg font-semibold">
                 {title}
             </h2>
@@ -65,8 +72,10 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function Field({ htmlFor, label, error, children }: { htmlFor: string; label: string; error?: string; children: ReactNode }) {
     return (
-        <div className="grid gap-2">
-            <Label htmlFor={htmlFor}>{label}</Label>
+        <div className="flex flex-col gap-2">
+            <Label htmlFor={htmlFor} className={labelClass}>
+                {label}
+            </Label>
             {children}
             <InputError message={error} />
         </div>
@@ -74,54 +83,98 @@ function Field({ htmlFor, label, error, children }: { htmlFor: string; label: st
 }
 
 /** The vacancy as candidates see it, drawn from the form values as they are typed. */
-function PreviewCard({ form, companyName, t }: { form: VacancyFormValues; companyName: string | null; t: TranslateFn }) {
+function PreviewCard({ form, company, t }: { form: VacancyFormValues; company: Props['company']; t: TranslateFn }) {
     const tags = previewTags(form, t);
     const salary = previewSalary(form);
     const skills = form.required_skills.filter((skill) => skill.trim() !== '');
     const languages = form.languages.filter((language) => language.trim() !== '');
+    const companyName = company?.name ?? null;
 
     return (
-        <section aria-labelledby="vacancy-preview-title" className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
-            <h2 id="vacancy-preview-title" className="font-display text-lg font-semibold">
-                {t('Preview')}
+        <section aria-labelledby="vacancy-preview-title" className="flex flex-col gap-2.5">
+            <h2 id="vacancy-preview-title" className="font-mono text-xs font-medium tracking-[0.08em] text-[#8b8b96] uppercase">
+                {t('How candidates see it')}
             </h2>
-            <div className="flex gap-3">
-                <div
-                    aria-hidden
-                    className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
-                >
-                    {companyInitials(companyName)}
+            <div className="flex flex-col gap-3.5 rounded-2xl border border-[#2c2c36] bg-[#131319] p-5">
+                <div className="flex items-center gap-3">
+                    <span
+                        aria-hidden
+                        className="font-display flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[#1f2a44] text-sm font-semibold text-[#8db5ff]"
+                    >
+                        {companyInitials(companyName)}
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="text-[13px] font-medium break-words">
+                            {[companyName, form.location.trim() !== '' ? form.location : null].filter(Boolean).join(' · ')}
+                        </span>
+                        {company?.verification_status === 'verified' ? <span className="text-success text-xs">{t('Verified company')}</span> : null}
+                    </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                    <p className="font-semibold break-words">{form.title.trim() !== '' ? form.title : t('Title')}</p>
-                    <p className="text-muted-foreground mt-0.5 text-sm">
-                        {[companyName, form.location.trim() !== '' ? form.location : null].filter(Boolean).join(' · ')}
-                    </p>
-                </div>
+                <span className="font-display text-lg font-semibold break-words">{form.title.trim() !== '' ? form.title : t('Title')}</span>
+                {tags.length > 0 && (
+                    <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
+                        {tags.map((tag) => (
+                            <li key={tag} className="inline-flex h-6 items-center rounded-md bg-[#1c1c25] px-[9px] text-xs text-[#c9c9d1]">
+                                {tag}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {salary && <VacancySalary original={salary} variant="card" />}
+                {skills.length > 0 && (
+                    <ul className="flex flex-wrap gap-1.5" aria-label={t('Required skills')}>
+                        {skills.map((skill) => (
+                            <li key={skill} className="inline-flex h-6 items-center rounded-md bg-[#1c1c25] px-[9px] text-xs text-[#c9c9d1]">
+                                {skill}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {languages.length > 0 && (
+                    <p className="text-[13px] text-[#8b8b96]">{t('Languages: :languages', { languages: languages.join(', ') })}</p>
+                )}
             </div>
-            {salary && <VacancySalary original={salary} variant="compact" />}
-            {tags.length > 0 && (
-                <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
-                    {tags.map((tag) => (
-                        <li key={tag}>
-                            <Badge variant="outline">{tag}</Badge>
+        </section>
+    );
+}
+
+/** Advice only: three client-side rules from the form values. They never block saving. */
+function MatchingCheckCard({ form, t }: { form: VacancyFormValues; t: TranslateFn }) {
+    return (
+        <section
+            aria-labelledby="matching-check-title"
+            className="flex flex-col gap-3.5 rounded-[18px] border border-[rgba(62,130,255,0.22)] bg-[rgba(62,130,255,0.06)] p-[22px]"
+        >
+            <h2 id="matching-check-title" className="font-display flex items-center gap-2.5 text-base font-semibold">
+                <AppLogoMark aria-hidden className="[&_path]:fill-accent-blue h-[17px] w-3.5" />
+                {t('Matching check')}
+            </h2>
+            <ul className="flex flex-col gap-3 text-sm leading-normal">
+                {matchingChecks(form).map((check) => {
+                    const copy = matchingCheckCopy(check.id, check.passed, t);
+
+                    return (
+                        <li key={check.id} className="flex gap-2.5" data-passed={check.passed}>
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke={check.passed ? '#2dd4a4' : '#f5b544'}
+                                strokeWidth={check.passed ? 3 : 2.5}
+                                strokeLinecap="round"
+                                aria-hidden="true"
+                                className="mt-[3px] shrink-0"
+                            >
+                                <path d={check.passed ? 'M5 12l5 5l9-10' : 'M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20z M12 8v4 M12 16h.01'} />
+                            </svg>
+                            <span className="text-[#c9c9d1]">
+                                <strong className="font-semibold text-[#f4f4f6]">{copy.lead}</strong> {copy.rest}
+                            </span>
                         </li>
-                    ))}
-                </ul>
-            )}
-            {skills.length > 0 && (
-                <ul className="flex flex-wrap gap-1.5" aria-label={t('Required skills')}>
-                    {skills.map((skill) => (
-                        <li key={skill}>
-                            <Badge variant="secondary">{skill}</Badge>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {languages.length > 0 && (
-                <p className="text-muted-foreground text-sm">{t('Languages: :languages', { languages: languages.join(', ') })}</p>
-            )}
-            {form.description.trim() !== '' && <p className="text-muted-foreground line-clamp-4 text-sm whitespace-pre-line">{form.description}</p>}
+                    );
+                })}
+            </ul>
         </section>
     );
 }
@@ -173,24 +226,29 @@ export default function VacancyForm({ company, vacancy }: Props) {
         }
     };
 
+    const chipGroups = [
+        { id: 'skills', field: 'required_skills' as const, label: t('Required skills'), placeholder: t('Add a skill') },
+        { id: 'tech', field: 'technologies' as const, label: t('Technologies'), placeholder: t('Add a technology') },
+        { id: 'languages', field: 'languages' as const, label: t('Languages'), placeholder: t('Add a language') },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={editing ? t('Edit vacancy') : t('New vacancy')} />
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
-                <header className="space-y-1">
-                    <h1 className="font-display text-2xl font-semibold">{editing ? t('Edit vacancy') : t('Post a vacancy')}</h1>
-                    <p className="text-text-secondary text-sm">
-                        {company ? t('For :company', { company: company.name }) : t('Create your company first')}
-                    </p>
+            <div className="flex w-full max-w-[1180px] flex-1 flex-col gap-7 px-6 py-[50px] md:px-10">
+                <header className="flex flex-col gap-2">
+                    <h1 className="font-display text-4xl font-semibold tracking-[-0.025em]">{editing ? t('Edit vacancy') : t('Post a vacancy')}</h1>
+                    {company ? <p className="text-base text-[#9a9aa6]">{company.name}</p> : null}
                 </header>
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-                    <form onSubmit={submit} className="grid min-w-0 gap-6" aria-busy={processing}>
+                <div className="flex flex-wrap items-start gap-6">
+                    <form onSubmit={submit} className="flex min-w-0 flex-[999_1_520px] flex-col gap-5" aria-busy={processing}>
                         <Section id="vacancy-role" title={t('The role')}>
                             <Field htmlFor="title" label={t('Title')} error={errorFor('title')}>
                                 <Input
                                     id="title"
                                     required
+                                    className={fieldClass}
                                     value={data.title}
                                     onChange={(e) => setData('title', e.target.value)}
                                     placeholder={t('e.g. Senior Frontend Engineer')}
@@ -198,11 +256,20 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                 />
                             </Field>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
+                                <Field htmlFor="location" label={t('Location')} error={errorFor('location')}>
+                                    <Input
+                                        id="location"
+                                        className={fieldClass}
+                                        value={data.location}
+                                        onChange={(e) => setData('location', e.target.value)}
+                                        placeholder={t('Chișinău')}
+                                    />
+                                </Field>
                                 <Field htmlFor="seniority" label={t('Seniority')} error={errorFor('seniority')}>
                                     <SimpleSelect
                                         id="seniority"
-                                        className="w-full"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
                                         value={data.seniority}
                                         onChange={(v) => setData('seniority', v)}
                                         placeholder="—"
@@ -215,53 +282,51 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                         ]}
                                     />
                                 </Field>
-                                <Field htmlFor="location" label={t('Location')} error={errorFor('location')}>
-                                    <Input
-                                        id="location"
-                                        value={data.location}
-                                        onChange={(e) => setData('location', e.target.value)}
-                                        placeholder={t('Chișinău')}
+                            </div>
+
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))] gap-4">
+                                <div className="flex flex-col gap-2">
+                                    <span id="work-type-label" className={labelClass}>
+                                        {t('Work type')}
+                                    </span>
+                                    <SegmentedControl
+                                        variant="quiet"
+                                        className={cn(segmentWellClass, 'grid-cols-3')}
+                                        aria-labelledby="work-type-label"
+                                        value={data.work_type}
+                                        onChange={(v) => setData('work_type', v)}
+                                        options={WORK_TYPES.map((value) => ({ value, label: vacancyTagLabel(value, t) }))}
                                     />
-                                </Field>
-                            </div>
+                                    <InputError message={errorFor('work_type')} />
+                                </div>
 
-                            <div className="grid gap-2">
-                                <span id="work-type-label" className="text-sm leading-none font-medium">
-                                    {t('Work type')}
-                                </span>
-                                <SegmentedControl
-                                    aria-labelledby="work-type-label"
-                                    value={data.work_type}
-                                    onChange={(v) => setData('work_type', v)}
-                                    options={WORK_TYPES.map((value) => ({ value, label: vacancyTagLabel(value, t) }))}
-                                />
-                                <InputError message={errorFor('work_type')} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <span id="employment-type-label" className="text-sm leading-none font-medium">
-                                    {t('Employment')}
-                                </span>
-                                <SegmentedControl
-                                    aria-labelledby="employment-type-label"
-                                    value={data.employment_type}
-                                    onChange={(v) => setData('employment_type', v)}
-                                    options={EMPLOYMENT_TYPES.map((value) => ({ value, label: employmentLabels[value] }))}
-                                />
-                                <InputError message={errorFor('employment_type')} />
+                                <div className="flex flex-col gap-2">
+                                    <span id="employment-type-label" className={labelClass}>
+                                        {t('Employment')}
+                                    </span>
+                                    <SegmentedControl
+                                        variant="quiet"
+                                        className={cn(segmentWellClass, 'grid-cols-4 [&_button]:text-[13px]')}
+                                        aria-labelledby="employment-type-label"
+                                        value={data.employment_type}
+                                        onChange={(v) => setData('employment_type', v)}
+                                        options={EMPLOYMENT_TYPES.map((value) => ({ value, label: employmentLabels[value] }))}
+                                    />
+                                    <InputError message={errorFor('employment_type')} />
+                                </div>
                             </div>
                         </Section>
 
                         <Section id="vacancy-salary" title={t('Salary')}>
-                            <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))] gap-4">
                                 <Field htmlFor="salary_min" label={t('Salary from')} error={errorFor('salary_min')}>
                                     <NumberInput
                                         id="salary_min"
                                         min={0}
                                         step={100}
-                                        prefix={data.currency}
                                         value={data.salary_min}
                                         onChange={(v) => setData('salary_min', v)}
+                                        inputClassName={fieldClass}
                                     />
                                 </Field>
                                 <Field htmlFor="salary_max" label={t('Salary to')} error={errorFor('salary_max')}>
@@ -269,80 +334,79 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                         id="salary_max"
                                         min={0}
                                         step={100}
-                                        prefix={data.currency}
                                         value={data.salary_max}
                                         onChange={(v) => setData('salary_max', v)}
+                                        inputClassName={fieldClass}
                                     />
                                 </Field>
                                 <Field htmlFor="currency" label={t('Currency')} error={errorFor('currency')}>
                                     <SimpleSelect
                                         id="currency"
-                                        className="w-full"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
                                         value={data.currency}
                                         onChange={(v) => setData('currency', v)}
-                                        options={[
-                                            { value: 'EUR', label: 'EUR' },
-                                            { value: 'USD', label: 'USD' },
-                                            { value: 'MDL', label: 'MDL' },
-                                        ]}
+                                        options={CURRENCIES.map((option) => ({ value: option.code, label: currencyDisplay(option.code) }))}
                                     />
                                 </Field>
                             </div>
                         </Section>
 
                         <Section id="vacancy-needs" title={t('What you need')}>
-                            <Field htmlFor="skills" label={t('Required skills')} error={errorFor('required_skills')}>
-                                <ChipInput
-                                    id="skills"
-                                    value={data.required_skills}
-                                    onChange={(v) => setData('required_skills', v)}
-                                    placeholder="React, TypeScript"
-                                />
-                            </Field>
-                            <Field htmlFor="tech" label={t('Technologies')} error={errorFor('technologies')}>
-                                <ChipInput
-                                    id="tech"
-                                    value={data.technologies}
-                                    onChange={(v) => setData('technologies', v)}
-                                    placeholder="Next.js, Docker"
-                                />
-                            </Field>
-                            <Field htmlFor="languages" label={t('Languages')} error={errorFor('languages')}>
-                                <ChipInput
-                                    id="languages"
-                                    value={data.languages}
-                                    onChange={(v) => setData('languages', v)}
-                                    placeholder={t('English, Romanian')}
-                                />
-                            </Field>
+                            {chipGroups.map((group) => (
+                                <Field key={group.id} htmlFor={group.id} label={group.label} error={errorFor(group.field)}>
+                                    <ChipInput
+                                        id={group.id}
+                                        variant="board"
+                                        value={data[group.field]}
+                                        onChange={(v) => setData(group.field, v)}
+                                        placeholder={group.placeholder}
+                                    />
+                                </Field>
+                            ))}
                         </Section>
 
-                        <Section id="vacancy-description" title={t('Description')}>
-                            <Field htmlFor="description" label={t('Description')} error={errorFor('description')}>
-                                <textarea
-                                    id="description"
-                                    required
-                                    rows={10}
-                                    className={textareaClass}
-                                    value={data.description}
-                                    onChange={(e) => setData('description', e.target.value)}
-                                    aria-invalid={errorFor('description') ? true : undefined}
-                                />
-                            </Field>
+                        <Section
+                            id="vacancy-description"
+                            gap="gap-3.5"
+                            title={
+                                <label htmlFor="description" className="cursor-text">
+                                    {t('Description')}
+                                </label>
+                            }
+                        >
+                            <textarea
+                                id="description"
+                                required
+                                rows={7}
+                                className="placeholder:text-muted-foreground focus-visible:ring-accent-blue aria-invalid:border-destructive bg-field block w-full resize-y rounded-[10px] border border-[#262630] px-4 py-3.5 text-[15px] leading-[1.65] transition-[border-color] duration-200 ease-in-out outline-none hover:border-[#3a3a46] focus-visible:ring-2"
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                aria-invalid={errorFor('description') ? true : undefined}
+                            />
+                            <InputError message={errorFor('description')} />
                         </Section>
 
-                        <div className="flex items-center gap-3">
-                            <Button type="submit" variant="cta" disabled={processing || !company}>
+                        <div className="flex flex-wrap items-center gap-3.5">
+                            <Button type="submit" variant="cta" size="xl" disabled={processing || !company}>
                                 {editing ? t('Save changes') : t('Create draft')}
                             </Button>
-                            {!editing && (
-                                <p className="text-muted-foreground text-sm">{t('Created as a draft — publish from the vacancies list.')}</p>
-                            )}
+                            <Link
+                                href="/employer/vacancies"
+                                className="focus-visible:ring-accent-blue inline-flex h-14 items-center rounded-xl border border-transparent px-[22px] text-base font-medium text-[#c9c9d1] transition-[background-color,border-color] duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-2"
+                            >
+                                {t('Cancel')}
+                            </Link>
+                            {!company ? (
+                                <span className="text-sm text-[#8b8b96]">{t('Create your company first')}</span>
+                            ) : !editing ? (
+                                <span className="text-sm text-[#8b8b96]">{t('Created as a draft — publish from the vacancies list.')}</span>
+                            ) : null}
                         </div>
                     </form>
 
-                    <aside className="grid gap-6 lg:sticky lg:top-24" aria-label={t('Preview')}>
-                        <PreviewCard form={data} companyName={company?.name ?? null} t={t} />
+                    <aside className="flex flex-[1_1_320px] flex-col gap-4" aria-label={t('Preview')}>
+                        <PreviewCard form={data} company={company} t={t} />
+                        <MatchingCheckCard form={data} t={t} />
                     </aside>
                 </div>
             </div>

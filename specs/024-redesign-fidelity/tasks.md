@@ -50,7 +50,7 @@
 
 ## Phase 13: Vacancy editor
 **Goal**: the code matches the board source.
-- [ ] T013 [tier: single] Compare resources/js/pages/employer/vacancies/form.tsx with the board source `docs/design-reference/boards/VacancyEditor.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The description toolbar and the AI draft were dropped by decision. Also build the Matching check component (spec 020 T005): the three rules already exist as `matchingChecks` in `resources/js/lib/vacancy-preview.ts`; the translation budget now allows its labels. Run the tier checks for the files you touched.
+- [X] T013 [tier: single] Compare resources/js/pages/employer/vacancies/form.tsx with the board source `docs/design-reference/boards/VacancyEditor.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. The description toolbar and the AI draft were dropped by decision. Also build the Matching check component (spec 020 T005): the three rules already exist as `matchingChecks` in `resources/js/lib/vacancy-preview.ts`; the translation budget now allows its labels. Run the tier checks for the files you touched.
 
 ## Phase 14: Pipeline
 **Goal**: the code matches the board source.

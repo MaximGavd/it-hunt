@@ -66,7 +66,7 @@ import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templ
 import { countCell, metaLine, rowActions, topMatchColor, vacancyStatusTone } from '@/lib/vacancies-board';
 import { applyPanelState, boardTags, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
-import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
+import { matchingCheckCopy, matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -1140,6 +1140,29 @@ describe('matchingChecks (spec 020 phase 2)', () => {
         expect(previewPassed({ ...previewEmpty, required_skills: ['React'], technologies: ['Docker'] }).skills).toBe(false);
         expect(previewPassed({ ...previewEmpty, required_skills: ['React'] }).skills).toBe(false);
         expect(previewPassed({ ...previewEmpty, technologies: ['React'] }).skills).toBe(false);
+    });
+});
+
+describe('matchingCheckCopy (spec 024 phase 13)', () => {
+    const id = (key: string) => key;
+
+    it('gives every rule a bold lead, for both states', () => {
+        for (const rule of ['salary', 'languages', 'skills'] as const) {
+            for (const passed of [true, false]) {
+                expect(matchingCheckCopy(rule, passed, id).lead.trim()).not.toBe('');
+            }
+        }
+    });
+
+    it('uses the board lead for the met salary and language rules', () => {
+        expect(matchingCheckCopy('salary', true, id).lead).toBe('Salary range set.');
+        expect(matchingCheckCopy('languages', true, id).lead).toBe('Languages listed.');
+    });
+
+    it('words an unmet rule differently from a met one', () => {
+        for (const rule of ['salary', 'languages', 'skills'] as const) {
+            expect(matchingCheckCopy(rule, false, id).lead).not.toBe(matchingCheckCopy(rule, true, id).lead);
+        }
     });
 });
 
