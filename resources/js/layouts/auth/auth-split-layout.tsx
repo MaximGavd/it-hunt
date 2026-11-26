@@ -9,17 +9,19 @@ import { type PropsWithChildren } from 'react';
 interface AuthLayoutProps {
     title?: string;
     description?: string;
+    /** Form column width: `sm` (default) for single-column forms, `md` when two fields sit side by side. */
+    width?: 'sm' | 'md';
 }
 
 /** Split auth layout: the form column on the left, the brand panel (hidden below `lg`) on the right. */
-export default function AuthSplitLayout({ children, title, description }: PropsWithChildren<AuthLayoutProps>) {
+export default function AuthSplitLayout({ children, title, description, width = 'sm' }: PropsWithChildren<AuthLayoutProps>) {
     const { name } = usePage<{ name: string }>().props;
     const { t } = useT();
 
     return (
         <div className="bg-background text-foreground grid min-h-dvh lg:grid-cols-2">
             <div className="flex w-full items-center justify-center px-6 py-10 sm:px-10">
-                <div className="flex w-full max-w-sm flex-col justify-center gap-6">
+                <div className={`flex w-full flex-col justify-center gap-6 ${width === 'md' ? 'max-w-md' : 'max-w-sm'}`}>
                     <Link
                         href={route('home')}
                         className="focus-visible:ring-ring/50 flex items-center justify-center self-center rounded-md outline-none focus-visible:ring-[3px]"

@@ -7,7 +7,7 @@ import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AuthLayout from '@/layouts/auth-layout';
+import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
 type RegisterForm = {
@@ -36,7 +36,7 @@ export default function Register() {
     };
 
     return (
-        <AuthLayout title={t('Create an account')} description={t('Enter your details below to create your account')}>
+        <AuthSplitLayout width="md" title={t('Create an account')} description={t('Enter your details below to create your account')}>
             <Head title={t('Register')} />
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
@@ -54,7 +54,7 @@ export default function Register() {
                             disabled={processing}
                             placeholder={t('Full name')}
                         />
-                        <InputError message={errors.name} className="mt-2" />
+                        <InputError message={errors.name} />
                     </div>
 
                     <div className="grid gap-2">
@@ -73,42 +73,44 @@ export default function Register() {
                         <InputError message={errors.email} />
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="password">{t('Password')}</Label>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={3}
-                            autoComplete="new-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            disabled={processing}
-                            placeholder={t('Password')}
-                        />
-                        <InputError message={errors.password} />
-                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        <div className="grid content-start gap-2">
+                            <Label htmlFor="password">{t('Password')}</Label>
+                            <Input
+                                id="password"
+                                type="password"
+                                required
+                                tabIndex={3}
+                                autoComplete="new-password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                disabled={processing}
+                                placeholder={t('Password')}
+                            />
+                            <InputError message={errors.password} />
+                        </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">{t('Confirm password')}</Label>
-                        <Input
-                            id="password_confirmation"
-                            type="password"
-                            required
-                            tabIndex={4}
-                            autoComplete="new-password"
-                            value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
-                            disabled={processing}
-                            placeholder={t('Confirm password')}
-                        />
-                        <InputError message={errors.password_confirmation} />
+                        <div className="grid content-start gap-2">
+                            <Label htmlFor="password_confirmation">{t('Confirm password')}</Label>
+                            <Input
+                                id="password_confirmation"
+                                type="password"
+                                required
+                                tabIndex={4}
+                                autoComplete="new-password"
+                                value={data.password_confirmation}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                disabled={processing}
+                                placeholder={t('Confirm password')}
+                            />
+                            <InputError message={errors.password_confirmation} />
+                        </div>
                     </div>
 
                     <Button
                         type="submit"
                         variant="cta"
-                        className="mt-2 h-auto min-h-9 w-full py-2 whitespace-normal"
+                        className="mt-4 h-auto min-h-9 w-full py-2 whitespace-normal"
                         tabIndex={5}
                         disabled={processing}
                     >
@@ -117,13 +119,13 @@ export default function Register() {
                     </Button>
                 </div>
 
-                <div className="text-center text-sm text-muted-foreground">
+                <div className="text-muted-foreground text-center text-sm">
                     {t('Already have an account?')}{' '}
                     <TextLink href={route('login')} tabIndex={6}>
                         {t('Log in')}
                     </TextLink>
                 </div>
             </form>
-        </AuthLayout>
+        </AuthSplitLayout>
     );
 }
