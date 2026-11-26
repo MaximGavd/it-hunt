@@ -13,10 +13,22 @@ interface ChipInputProps {
     disabled?: boolean;
     id?: string;
     className?: string;
+    /** `board` is the My profile field: a 52 px well, square-ish chips and a placeholder that stays visible. */
+    variant?: 'default' | 'board';
 }
 
 /** Tag field: Enter or comma adds, Backspace on an empty field removes the last, every tag has a labelled remove button. */
-export default function ChipInput({ value, onChange, 'aria-label': ariaLabel, placeholder, disabled = false, id, className }: ChipInputProps) {
+export default function ChipInput({
+    value,
+    onChange,
+    'aria-label': ariaLabel,
+    placeholder,
+    disabled = false,
+    id,
+    className,
+    variant = 'default',
+}: ChipInputProps) {
+    const board = variant === 'board';
     const { t } = useT();
     const [draft, setDraft] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -62,7 +74,10 @@ export default function ChipInput({ value, onChange, 'aria-label': ariaLabel, pl
         <div
             data-slot="chip-input"
             className={cn(
-                'border-input bg-field focus-within:border-ring focus-within:ring-ring/50 flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-1.5 transition-[color,box-shadow] duration-200 ease-in-out focus-within:ring-[3px]',
+                'border-input bg-field flex w-full flex-wrap items-center gap-1.5 border transition-[color,box-shadow,border-color] duration-200 ease-in-out',
+                board
+                    ? 'focus-within:ring-accent-blue min-h-[52px] rounded-[10px] border-[#262630] p-2 focus-within:ring-2 hover:border-[#3a3a46]'
+                    : 'focus-within:border-ring focus-within:ring-ring/50 min-h-9 rounded-md px-2 py-1.5 focus-within:ring-[3px]',
                 disabled && 'cursor-not-allowed opacity-50',
                 className,
             )}
@@ -71,7 +86,11 @@ export default function ChipInput({ value, onChange, 'aria-label': ariaLabel, pl
             {value.map((tag, index) => (
                 <span
                     key={tag}
-                    className="bg-secondary text-secondary-foreground inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs font-medium"
+                    className={
+                        board
+                            ? 'inline-flex h-8 items-center gap-1 rounded-[7px] border border-[#2c2c36] bg-[#1f1f28] pr-1.5 pl-3 text-sm text-[#e4e4e9]'
+                            : 'bg-secondary text-secondary-foreground inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-xs font-medium'
+                    }
                 >
                     {tag}
                     <button
@@ -82,9 +101,14 @@ export default function ChipInput({ value, onChange, 'aria-label': ariaLabel, pl
                             event.stopPropagation();
                             remove(index);
                         }}
-                        className="text-text-secondary hover:text-foreground focus-visible:ring-ring/50 inline-flex size-4 items-center justify-center rounded-full outline-none focus-visible:ring-[3px]"
+                        className={cn(
+                            'focus-visible:ring-ring/50 inline-flex items-center justify-center outline-none focus-visible:ring-[3px]',
+                            board
+                                ? 'size-[22px] rounded-md text-[#8b8b96] transition-colors duration-200 ease-in-out hover:text-white'
+                                : 'text-text-secondary hover:text-foreground size-4 rounded-full',
+                        )}
                     >
-                        <X aria-hidden="true" className="size-3" />
+                        <X aria-hidden="true" className={board ? 'size-3 stroke-[2.5]' : 'size-3'} />
                     </button>
                 </span>
             ))}
@@ -95,11 +119,14 @@ export default function ChipInput({ value, onChange, 'aria-label': ariaLabel, pl
                 value={draft}
                 disabled={disabled}
                 aria-label={ariaLabel}
-                placeholder={value.length === 0 ? placeholder : undefined}
+                placeholder={board || value.length === 0 ? placeholder : undefined}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
                 onBlur={commit}
-                className="placeholder:text-muted-foreground min-w-24 flex-1 bg-transparent py-0.5 text-sm outline-none"
+                className={cn(
+                    'placeholder:text-muted-foreground flex-1 bg-transparent text-sm outline-none',
+                    board ? 'h-8 min-w-[120px] basis-[120px] px-2' : 'min-w-24 py-0.5',
+                )}
             />
         </div>
     );

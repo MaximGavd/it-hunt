@@ -30,6 +30,7 @@ import {
     verificationStatusLabel,
 } from '@/lib/labels';
 import { canAct, categoryChips, funnelTiles, pipelineParams, reasonText, selectedApplicant, toggleCategory } from '@/lib/pipeline';
+import { strengthChecklist, strengthSummary } from '@/lib/profile-board';
 import {
     buildSearchParams,
     companyInitials,
@@ -1454,5 +1455,60 @@ describe('Register board wording (spec 024 phase 7)', () => {
         expect(form.hasAccount.startsWith('x:')).toBe(true);
         expect(brand.steps.every((step) => step.label.startsWith('x:'))).toBe(true);
         expect(brand.headlineAccent.startsWith('x:')).toBe(true);
+    });
+});
+
+describe('My profile board helpers (spec 024 phase 9)', () => {
+    const echo = (key: string, replacements?: Record<string, string | number>) =>
+        Object.entries(replacements ?? {}).reduce((text, [name, value]) => text.replace(`:${name}`, String(value)), key);
+    const full = {
+        headline: 'Frontend Developer',
+        bio: 'Six years in React.',
+        skills: ['React'],
+        technologies: ['Vite'],
+        salary_min: 2800,
+        salary_max: null,
+        work_type: 'remote',
+        github_url: null,
+        linkedin_url: null,
+        portfolio_url: 'https://example.com',
+    };
+
+    it('lists the four checklist rows of the board in order', () => {
+        expect(strengthChecklist(full, echo).map((row) => row.label)).toEqual([
+            'Headline and about',
+            'Skills and stack',
+            'Salary and work type',
+            'Portfolio link',
+        ]);
+    });
+
+    it('ticks a row only when everything it names is filled in', () => {
+        expect(strengthChecklist(full, echo).map((row) => row.done)).toEqual([true, true, true, true]);
+        expect(strengthChecklist({ ...full, bio: ' ' }, echo)[0].done).toBe(false);
+        expect(strengthChecklist({ ...full, technologies: [] }, echo)[1].done).toBe(false);
+        expect(strengthChecklist({ ...full, salary_min: null }, echo)[2].done).toBe(false);
+        expect(strengthChecklist({ ...full, work_type: null }, echo)[2].done).toBe(false);
+        expect(strengthChecklist({ ...full, portfolio_url: null, github_url: 'https://github.com/a' }, echo)[3].done).toBe(true);
+        expect(strengthChecklist({ ...full, portfolio_url: '' }, echo)[3].done).toBe(false);
+    });
+
+    it('leaves every row open without a saved profile', () => {
+        expect(strengthChecklist(null, echo).map((row) => row.done)).toEqual([false, false, false, false]);
+    });
+
+    it('counts the steps left from the six strength fields', () => {
+        expect(strengthSummary(100, echo)).toBe('Profile complete');
+        expect(strengthSummary(83, echo)).toBe('One step from complete');
+        expect(strengthSummary(80, echo)).toBe('One step from complete');
+        expect(strengthSummary(50, echo)).toBe('3 steps from complete');
+        expect(strengthSummary(0, echo)).toBe('6 steps from complete');
+    });
+
+    it('gives each match factor the board sentence', () => {
+        expect(matchFactorDescription('skills', echo)).toBe('Compared with the vacancy’s required skills.');
+        expect(matchFactorDescription('stack', echo)).toBe('Technologies you use against the team’s stack.');
+        expect(matchFactorDescription('languages', echo)).toBe('Languages the employer asks for.');
+        expect(matchFactorDescription('seniority', echo)).toBe('Your level and years against the role.');
     });
 });

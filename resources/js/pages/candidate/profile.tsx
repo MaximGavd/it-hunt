@@ -10,11 +10,14 @@ import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { addChips } from '@/lib/input-logic';
 import { matchFactorDescription, matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
+import { strengthChecklist, strengthSummary } from '@/lib/profile-board';
+import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/settings-options';
 import { profileStrengthPercent } from '@/lib/shell-nav';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { FormEventHandler, type ReactNode } from 'react';
 
 interface ProfileData {
@@ -45,8 +48,14 @@ interface ProfileProps {
 const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
 const MATCH_FACTORS = ['skills', 'stack', 'languages', 'seniority'] as const;
 
+/** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
+const fieldClass =
+    'h-12 w-full rounded-[10px] border-[#262630] bg-field px-4 text-[15px] shadow-none hover:border-[#3a3a46] md:text-[15px] focus-visible:border-[#262630] focus-visible:ring-2 focus-visible:ring-accent-blue';
 const textareaClass =
-    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] duration-200 ease-in-out outline-none focus-visible:ring-[3px] aria-invalid:border-destructive';
+    'placeholder:text-muted-foreground focus-visible:ring-accent-blue aria-invalid:border-destructive bg-field w-full resize-y rounded-[10px] border border-[#262630] px-4 py-3 text-[15px] leading-[1.6] transition-[border-color] duration-200 ease-in-out outline-none hover:border-[#3a3a46] focus-visible:ring-2';
+const labelClass = 'text-sm font-medium text-[#c9c9d1]';
+const cardClass = 'flex flex-col rounded-[18px] border border-[#23232c] bg-[#131319]';
+const checkMark = 'M5 12l5 5l9-10';
 
 /** First message for `field` or any of its array items (`skills.0`). */
 function fieldError(errors: Partial<Record<string, string>>, field: string): string | undefined {
@@ -54,12 +63,33 @@ function fieldError(errors: Partial<Record<string, string>>, field: string): str
     return key ? errors[key] : undefined;
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+    id,
+    title,
+    aside,
+    gap = 'gap-[18px]',
+    children,
+}: {
+    id: string;
+    title: string;
+    aside?: string;
+    gap?: string;
+    children: ReactNode;
+}) {
     return (
-        <section aria-labelledby={id} className="bg-card text-card-foreground grid gap-4 rounded-xl border p-5">
-            <h2 id={id} className="font-display text-lg font-semibold">
-                {title}
-            </h2>
+        <section aria-labelledby={id} className={cn(cardClass, 'p-7', gap)}>
+            {aside ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id={id} className="font-display text-lg font-semibold">
+                        {title}
+                    </h2>
+                    <span className="text-[13px] text-[#8b8b96]">{aside}</span>
+                </div>
+            ) : (
+                <h2 id={id} className="font-display text-lg font-semibold">
+                    {title}
+                </h2>
+            )}
             {children}
         </section>
     );
@@ -67,8 +97,10 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 function Field({ htmlFor, label, error, children }: { htmlFor: string; label: string; error?: string; children: ReactNode }) {
     return (
-        <div className="grid gap-2">
-            <Label htmlFor={htmlFor}>{label}</Label>
+        <div className="flex flex-col gap-2">
+            <Label htmlFor={htmlFor} className={labelClass}>
+                {label}
+            </Label>
             {children}
             <InputError message={error} />
         </div>
@@ -77,7 +109,9 @@ function Field({ htmlFor, label, error, children }: { htmlFor: string; label: st
 
 export default function CandidateProfile({ profile, strength, suggestions }: ProfileProps) {
     const { t } = useT();
-    const currency = (usePage<{ settings?: { currency?: string } }>().props.settings?.currency ?? 'EUR').toUpperCase();
+    const currency = (usePage<{ settings?: { currency?: string } }>().props.settings?.currency ?? DEFAULT_CURRENCY).toUpperCase();
+    const symbol = CURRENCIES.find((option) => option.code === currency)?.symbol ?? currency;
+    const salaryPrefixClass = symbol.length > 1 ? 'pl-14' : 'pl-9';
     const { data, setData, put, processing, errors, recentlySuccessful, transform, clearErrors } = useForm({
         headline: profile?.headline ?? '',
         bio: profile?.bio ?? '',
@@ -96,6 +130,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
     });
 
     const strengthPercent = profileStrengthPercent(strength) ?? 0;
+    const checklist = strengthChecklist(profile, t);
     const taken = new Set(data.skills.map((skill) => skill.toLowerCase()));
     const visibleSuggestions = suggestions.filter((skill) => !taken.has(skill.toLowerCase()));
 
@@ -130,18 +165,20 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('My profile')} />
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
-                <header className="space-y-1">
-                    <h1 className="font-display text-2xl font-semibold">{t('My profile')}</h1>
-                    <p className="text-text-secondary text-sm">{t('Your skills and preferences power job matching and your personalized feed')}</p>
+            <div className="flex w-full max-w-[1180px] flex-1 flex-col gap-7 px-6 py-[50px] md:px-10">
+                <header className="flex flex-col gap-2">
+                    <span className="font-mono text-xs font-medium tracking-[0.08em] text-[#8b8b96] uppercase">{t('Candidate profile')}</span>
+                    <h1 className="font-display text-4xl font-semibold tracking-[-0.025em]">{t('My profile')}</h1>
+                    <p className="text-base text-[#9a9aa6]">{t('Your skills and preferences power job matching and your personalized feed.')}</p>
                 </header>
 
-                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                    <form onSubmit={submit} className="grid gap-6" aria-busy={processing}>
+                <div className="flex flex-wrap items-start gap-6">
+                    <form onSubmit={submit} className="flex min-w-0 flex-[999_1_520px] flex-col gap-5" aria-busy={processing}>
                         <Section id="profile-about" title={t('About you')}>
                             <Field htmlFor="headline" label={t('Headline')} error={errorFor('headline')}>
                                 <Input
                                     id="headline"
+                                    className={fieldClass}
                                     value={data.headline}
                                     onChange={(e) => setData('headline', e.target.value)}
                                     placeholder={t('e.g. Frontend Developer (React/TypeScript)')}
@@ -160,12 +197,12 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                             </Field>
                         </Section>
 
-                        <Section id="profile-experience" title={t('Experience and preferences')}>
-                            <div className="grid gap-4 sm:grid-cols-2">
+                        <Section id="profile-experience" title={t('Experience & preferences')}>
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
                                 <Field htmlFor="seniority" label={t('Seniority')} error={errorFor('seniority')}>
                                     <SimpleSelect
                                         id="seniority"
-                                        className="w-full"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
                                         value={data.seniority}
                                         onChange={(v) => setData('seniority', v)}
                                         placeholder="—"
@@ -185,24 +222,17 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                         max={60}
                                         value={data.years_experience}
                                         onChange={(v) => setData('years_experience', v)}
+                                        inputClassName={fieldClass}
                                     />
                                 </Field>
                             </div>
 
-                            <Field htmlFor="preferred_locations" label={t('Location')} error={errorFor('preferred_locations')}>
-                                <ChipInput
-                                    id="preferred_locations"
-                                    value={data.preferred_locations}
-                                    onChange={(v) => setData('preferred_locations', v)}
-                                    placeholder="Chișinău, Remote"
-                                />
-                            </Field>
-
-                            <div className="grid gap-2">
-                                <span id="work-type-label" className="text-sm leading-none font-medium">
+                            <div className="flex flex-col gap-2">
+                                <span id="work-type-label" className={labelClass}>
                                     {t('Work type')}
                                 </span>
                                 <SegmentedControl
+                                    variant="choice"
                                     aria-labelledby="work-type-label"
                                     value={data.work_type}
                                     onChange={(v) => setData('work_type', v)}
@@ -211,117 +241,139 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                 <InputError message={errorFor('work_type')} />
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
                                 <Field htmlFor="salary_min" label={t('Salary from')} error={errorFor('salary_min')}>
                                     <NumberInput
                                         id="salary_min"
                                         min={0}
                                         step={100}
-                                        prefix={currency}
+                                        prefix={symbol}
+                                        suffix={t('/ month')}
                                         value={data.salary_min}
                                         onChange={(v) => setData('salary_min', v)}
+                                        inputClassName={cn(fieldClass, salaryPrefixClass)}
                                     />
-                                    <p className="text-text-secondary text-xs">/ {t('per month')}</p>
                                 </Field>
                                 <Field htmlFor="salary_max" label={t('Salary to')} error={errorFor('salary_max')}>
                                     <NumberInput
                                         id="salary_max"
                                         min={0}
                                         step={100}
-                                        prefix={currency}
+                                        prefix={symbol}
+                                        suffix={t('/ month')}
                                         value={data.salary_max}
                                         onChange={(v) => setData('salary_max', v)}
+                                        inputClassName={cn(fieldClass, salaryPrefixClass)}
                                     />
-                                    <p className="text-text-secondary text-xs">/ {t('per month')}</p>
                                 </Field>
                             </div>
+
+                            <Field htmlFor="preferred_locations" label={t('Location')} error={errorFor('preferred_locations')}>
+                                <ChipInput
+                                    variant="board"
+                                    id="preferred_locations"
+                                    value={data.preferred_locations}
+                                    onChange={(v) => setData('preferred_locations', v)}
+                                    placeholder="Chișinău, Remote"
+                                />
+                            </Field>
                         </Section>
 
-                        <Section id="profile-skills" title={t('Skills, stack and languages')}>
+                        <Section id="profile-skills" title={t('Skills, stack & languages')} aside={t('These weigh most in your match')} gap="gap-5">
                             <Field htmlFor="skills" label={t('Skills')} error={errorFor('skills')}>
                                 <ChipInput
+                                    variant="board"
                                     id="skills"
                                     value={data.skills}
                                     onChange={(v) => setData('skills', v)}
-                                    placeholder="React, TypeScript, CSS"
+                                    placeholder={t('Add a skill')}
                                 />
                             </Field>
-                            {visibleSuggestions.length > 0 && (
-                                <div className="grid gap-2" role="group" aria-labelledby="skill-suggestions-label">
-                                    <span id="skill-suggestions-label" className="text-text-secondary text-sm">
-                                        {t('Suggested skills')}
-                                    </span>
-                                    <ul className="flex flex-wrap gap-2">
-                                        {visibleSuggestions.map((skill) => (
-                                            <li key={skill}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setData('skills', addChips(data.skills, skill))}
-                                                    className="border-input hover:bg-accent focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm outline-none focus-visible:ring-[3px]"
-                                                >
-                                                    <Plus aria-hidden className="size-3.5" />
-                                                    <span className="sr-only">{t('Add')} </span>
-                                                    {skill}
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                            <Field htmlFor="technologies" label={t('Stack')} error={errorFor('technologies')}>
+                            <Field htmlFor="technologies" label={t('Technologies')} error={errorFor('technologies')}>
                                 <ChipInput
+                                    variant="board"
                                     id="technologies"
                                     value={data.technologies}
                                     onChange={(v) => setData('technologies', v)}
-                                    placeholder="Next.js, Vite, Docker"
+                                    placeholder={t('Add a technology')}
                                 />
                             </Field>
                             <Field htmlFor="languages" label={t('Languages')} error={errorFor('languages')}>
                                 <ChipInput
+                                    variant="board"
                                     id="languages"
                                     value={data.languages}
                                     onChange={(v) => setData('languages', v)}
-                                    placeholder={t('Romanian, English')}
+                                    placeholder={t('Add a language')}
+                                />
+                            </Field>
+                            {visibleSuggestions.length > 0 && (
+                                <div
+                                    role="group"
+                                    aria-labelledby="skill-suggestions-label"
+                                    className="flex flex-wrap items-center gap-2 rounded-xl border border-[rgba(62,130,255,0.22)] bg-[rgba(62,130,255,0.07)] px-4 py-3.5"
+                                >
+                                    <svg width="14" height="17" viewBox="0 0 37 45" fill="#3E82FF" aria-hidden="true">
+                                        <path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z" />
+                                    </svg>
+                                    <span id="skill-suggestions-label" className="mr-1.5 text-sm text-[#c9c9d1]">
+                                        {t('Often required in jobs you match:')}
+                                    </span>
+                                    {visibleSuggestions.map((skill) => (
+                                        <button
+                                            key={skill}
+                                            type="button"
+                                            onClick={() => setData('skills', addChips(data.skills, skill))}
+                                            className="focus-visible:ring-accent-blue inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-[7px] bg-[rgba(62,130,255,0.14)] px-2.5 text-[13px] font-medium text-[#b9d1ff] transition-colors duration-200 ease-in-out outline-none hover:bg-[rgba(62,130,255,0.22)] focus-visible:ring-2"
+                                        >
+                                            <span aria-hidden>+</span>
+                                            <span className="sr-only">{t('Add')} </span>
+                                            {skill}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </Section>
+
+                        <Section id="profile-portfolio" title={t('Portfolio')}>
+                            <Field htmlFor="portfolio" label={t('Portfolio')} error={errorFor('portfolio_url')}>
+                                <Input
+                                    id="portfolio"
+                                    inputMode="url"
+                                    className={cn(fieldClass, 'border-dashed border-[#34343f]')}
+                                    value={data.portfolio_url}
+                                    onChange={(e) => setData('portfolio_url', e.target.value)}
+                                    placeholder="https://"
+                                    aria-invalid={errorFor('portfolio_url') ? true : undefined}
+                                />
+                            </Field>
+                            <Field htmlFor="github" label="GitHub" error={errorFor('github_url')}>
+                                <Input
+                                    id="github"
+                                    className={fieldClass}
+                                    value={data.github_url}
+                                    onChange={(e) => setData('github_url', e.target.value)}
+                                    placeholder="https://github.com/…"
+                                    aria-invalid={errorFor('github_url') ? true : undefined}
+                                />
+                            </Field>
+                            <Field htmlFor="linkedin" label="LinkedIn" error={errorFor('linkedin_url')}>
+                                <Input
+                                    id="linkedin"
+                                    className={fieldClass}
+                                    value={data.linkedin_url}
+                                    onChange={(e) => setData('linkedin_url', e.target.value)}
+                                    placeholder="https://linkedin.com/in/…"
+                                    aria-invalid={errorFor('linkedin_url') ? true : undefined}
                                 />
                             </Field>
                         </Section>
 
-                        <Section id="profile-portfolio" title={t('Portfolio')}>
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <Field htmlFor="github" label="GitHub" error={errorFor('github_url')}>
-                                    <Input
-                                        id="github"
-                                        value={data.github_url}
-                                        onChange={(e) => setData('github_url', e.target.value)}
-                                        placeholder="https://github.com/…"
-                                        aria-invalid={errorFor('github_url') ? true : undefined}
-                                    />
-                                </Field>
-                                <Field htmlFor="linkedin" label="LinkedIn" error={errorFor('linkedin_url')}>
-                                    <Input
-                                        id="linkedin"
-                                        value={data.linkedin_url}
-                                        onChange={(e) => setData('linkedin_url', e.target.value)}
-                                        placeholder="https://linkedin.com/in/…"
-                                        aria-invalid={errorFor('linkedin_url') ? true : undefined}
-                                    />
-                                </Field>
-                                <Field htmlFor="portfolio" label={t('Portfolio')} error={errorFor('portfolio_url')}>
-                                    <Input
-                                        id="portfolio"
-                                        value={data.portfolio_url}
-                                        onChange={(e) => setData('portfolio_url', e.target.value)}
-                                        placeholder="https://…"
-                                        aria-invalid={errorFor('portfolio_url') ? true : undefined}
-                                    />
-                                </Field>
-                            </div>
-                        </Section>
-
-                        <div className="flex items-center gap-4">
-                            <Button type="submit" variant="cta" disabled={processing}>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <Button type="submit" variant="cta" size="xl" disabled={processing}>
                                 {t('Save profile')}
                             </Button>
+                            <span className="text-sm text-[#8b8b96]">{t('Your feed re-ranks right after saving.')}</span>
                             <div role="status" aria-live="polite">
                                 <Transition
                                     show={recentlySuccessful}
@@ -330,46 +382,77 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                     leave="transition ease-in-out"
                                     leaveTo="opacity-0"
                                 >
-                                    <p className="text-text-secondary text-sm">{t('Saved')}</p>
+                                    <p className="inline-flex items-center gap-2 text-[13px] text-[#2dd4a4]">
+                                        <svg
+                                            width="14"
+                                            height="14"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="3"
+                                            strokeLinecap="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d={checkMark} />
+                                        </svg>
+                                        {t('Saved')}
+                                    </p>
                                 </Transition>
                             </div>
                         </div>
                     </form>
 
-                    <div className="grid gap-6 lg:sticky lg:top-24">
-                        <section aria-labelledby="profile-strength-heading" className="bg-card text-card-foreground rounded-xl border p-5">
-                            <div className="flex items-baseline justify-between gap-2">
-                                <h2 id="profile-strength-heading" className="font-display text-lg font-semibold">
-                                    {t('Profile strength')}
-                                </h2>
-                                <span className="num text-text-secondary text-sm">{strengthPercent}%</span>
+                    <aside className="flex flex-[1_1_280px] flex-col gap-4">
+                        <section aria-labelledby="profile-strength-heading" className={cn(cardClass, 'gap-[18px] p-6')}>
+                            <div className="flex items-center gap-4">
+                                <div
+                                    role="img"
+                                    aria-label={`${t('Profile strength')} ${strengthPercent}%`}
+                                    className="flex size-[72px] shrink-0 items-center justify-center rounded-full"
+                                    style={{ background: `conic-gradient(#3e82ff 0 ${strengthPercent}%, #262630 0)` }}
+                                >
+                                    <span className="num flex size-[60px] items-center justify-center rounded-full bg-[#131319] font-mono text-lg font-semibold">
+                                        {strengthPercent}
+                                    </span>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <h2 id="profile-strength-heading" className="font-display text-[17px] font-semibold">
+                                        {t('Profile strength')}
+                                    </h2>
+                                    <span className="text-[13px] text-[#9a9aa6]">{strengthSummary(strengthPercent, t)}</span>
+                                </div>
                             </div>
-                            <div
-                                role="progressbar"
-                                aria-labelledby="profile-strength-heading"
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={strengthPercent}
-                                className="bg-border mt-3 h-1.5 w-full overflow-hidden rounded-full"
-                            >
-                                <div className="bg-brand h-full rounded-full" style={{ width: `${strengthPercent}%` }} />
-                            </div>
-                        </section>
-
-                        <aside aria-labelledby="match-scored-heading" className="bg-card text-card-foreground rounded-xl border p-5">
-                            <h2 id="match-scored-heading" className="font-display text-lg font-semibold">
-                                {t('How your match is scored')}
-                            </h2>
-                            <ul className="mt-4 grid gap-3">
-                                {MATCH_FACTORS.map((factor) => (
-                                    <li key={factor} className="grid gap-0.5 text-sm">
-                                        <span className="font-medium">{matchFactorLabel(factor, t)}</span>
-                                        <span className="text-text-secondary">{matchFactorDescription(factor, t)}</span>
+                            <ul className="flex flex-col gap-2.5 text-sm">
+                                {checklist.map((row) => (
+                                    <li key={row.id} className={cn('flex items-center gap-2.5', row.done ? 'text-[#c9c9d1]' : 'text-foreground')}>
+                                        {row.done ? (
+                                            <Check aria-hidden className="size-4 stroke-[3] text-[#2dd4a4]" />
+                                        ) : (
+                                            <span aria-hidden className="size-4 rounded-full border-2 border-[#45454f]" />
+                                        )}
+                                        {row.label}
                                     </li>
                                 ))}
                             </ul>
-                        </aside>
-                    </div>
+                        </section>
+
+                        <section
+                            aria-labelledby="match-scored-heading"
+                            className="bg-field flex flex-col gap-3.5 rounded-[18px] border border-[#1f1f28] p-6"
+                        >
+                            <h2 id="match-scored-heading" className="font-display text-base font-semibold">
+                                {t('How your match is scored')}
+                            </h2>
+                            <dl className="flex flex-col gap-3 text-sm leading-normal">
+                                {MATCH_FACTORS.map((factor) => (
+                                    <div key={factor}>
+                                        <dt className="font-semibold text-[#e4e4e9]">{matchFactorLabel(factor, t)}</dt>
+                                        <dd className="text-[#9a9aa6]">{matchFactorDescription(factor, t)}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+                    </aside>
                 </div>
             </div>
         </AppLayout>

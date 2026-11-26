@@ -17,11 +17,13 @@ interface NumberInputProps {
     placeholder?: string;
     /** Short fixed text inside the field's left edge, e.g. the currency code. */
     prefix?: string;
+    /** Short fixed text left of the arrows, e.g. "/ month". */
+    suffix?: string;
     /** Extra classes for the field itself (height, radius, fill). */
     inputClassName?: string;
 }
 
-export default function NumberInput({ id, value, onChange, min, max, step = 1, placeholder, prefix, inputClassName }: NumberInputProps) {
+export default function NumberInput({ id, value, onChange, min, max, step = 1, placeholder, prefix, suffix, inputClassName }: NumberInputProps) {
     const { t } = useT();
     const clamp = (n: number) => Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.max(min ?? 0, n));
     const bump = (delta: number) => onChange(clamp((value === '' ? (min ?? 0) : Number(value)) + delta));
@@ -36,6 +38,14 @@ export default function NumberInput({ id, value, onChange, min, max, step = 1, p
                     {prefix}
                 </span>
             ) : null}
+            {suffix ? (
+                <span
+                    className="text-text-secondary pointer-events-none absolute top-0 right-9 flex h-full items-center text-[13px]"
+                    data-slot="number-input-suffix"
+                >
+                    {suffix}
+                </span>
+            ) : null}
             <Input
                 id={id}
                 type="number"
@@ -46,7 +56,7 @@ export default function NumberInput({ id, value, onChange, min, max, step = 1, p
                 value={value}
                 placeholder={placeholder}
                 onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-                className={cn(prefix ? 'pr-8 pl-12' : 'pr-8', inputClassName)}
+                className={cn(prefix ? 'pr-8 pl-12' : 'pr-8', suffix && 'pr-24', inputClassName)}
             />
             <div className="absolute top-0 right-1 flex h-full flex-col justify-center">
                 <button

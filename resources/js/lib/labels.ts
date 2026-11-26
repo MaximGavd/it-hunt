@@ -153,13 +153,13 @@ export function matchFactorLabel(value: string, t: TranslateFn): string {
 export function matchFactorDescription(value: string, t: TranslateFn): string {
     switch (value) {
         case 'skills':
-            return t('Skills you list that a vacancy requires.');
+            return t('Compared with the vacancy’s required skills.');
         case 'stack':
-            return t('Technologies you work with that the vacancy uses.');
+            return t('Technologies you use against the team’s stack.');
         case 'languages':
-            return t('Languages you speak that the vacancy asks for.');
+            return t('Languages the employer asks for.');
         case 'seniority':
-            return t('How close your level is to the one the vacancy wants.');
+            return t('Your level and years against the role.');
         default:
             return '';
     }
