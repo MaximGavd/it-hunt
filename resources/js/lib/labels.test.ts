@@ -39,6 +39,7 @@ import {
     settingsRows,
     sidebarGroups,
 } from '@/lib/shell-nav';
+import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview } from '@/lib/templates';
 import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
@@ -1081,5 +1082,32 @@ describe('companyPreview (spec 022)', () => {
                 tel: ' +373 600 ',
             }),
         ).toEqual({ name: 'Acme', description: 'We build.', size: '11-50', website: 'https://acme.test', mail: 'hr@acme.test', tel: '+373 600' });
+    });
+});
+
+describe('response templates helpers (spec 023)', () => {
+    it('orders the four templates invite, advance, request_info, reject whatever order they arrive in', () => {
+        const rows = [{ type: 'advance' }, { type: 'invite' }, { type: 'reject' }, { type: 'request_info' }];
+
+        expect(templateOrder(rows).map((i) => rows[i].type)).toEqual(['invite', 'advance', 'request_info', 'reject']);
+    });
+
+    it('keeps unknown types last and stable', () => {
+        const rows = [{ type: 'x' }, { type: 'reject' }, { type: 'y' }, { type: 'invite' }];
+
+        expect(templateOrder(rows)).toEqual([3, 1, 0, 2]);
+    });
+
+    it('fills every vacancy and company placeholder', () => {
+        expect(fillPlaceholders('{vacancy} at {company}, {vacancy}', { vacancy: 'Dev', company: 'Acme' })).toBe('Dev at Acme, Dev');
+    });
+
+    it('builds a preview that updates with the typed text', () => {
+        const values = { vacancy: SAMPLE_VACANCY, company: 'Acme' };
+        const preview = templatePreview({ subject: ' Hello — {vacancy} ', body: 'Hi at {company}.\n\n\nSecond part\n' }, values);
+
+        expect(preview.subject).toBe(`Hello — ${SAMPLE_VACANCY}`);
+        expect(preview.paragraphs).toEqual(['Hi at Acme.', 'Second part']);
+        expect(templatePreview({ subject: '', body: '' }, values)).toEqual({ subject: '', paragraphs: [] });
     });
 });

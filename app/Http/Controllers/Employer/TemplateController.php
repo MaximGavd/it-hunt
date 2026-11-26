@@ -23,6 +23,7 @@ class TemplateController extends Controller
                 ->orderBy('type')
                 ->get(['id', 'type', 'subject', 'body', 'is_default']) ?? [],
             'hasCompany' => $company !== null,
+            'companyName' => $company?->name,
         ]);
     }
 
