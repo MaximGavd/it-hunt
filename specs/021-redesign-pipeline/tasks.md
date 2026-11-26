@@ -2,8 +2,8 @@
 
 ## Phase 1: Header, analytics and filters
 **Goal**: the top of the page.
-- [ ] T001 [tier: single] Rebuild the header, the analytics tiles and the funnel from `analytics.funnel` with `StatTile`.
-- [ ] T002 [tier: single] Rebuild the category filter chips with counts from `meta.grouped`, keeping the existing query params.
+- [X] T001 [tier: single] Rebuild the header, the analytics tiles and the funnel from `analytics.funnel` with `StatTile`.
+- [X] T002 [tier: single] Rebuild the category filter chips with counts from `meta.grouped`, keeping the existing query params.
 
 ## Phase 2: List and detail
 **Goal**: the master-detail layout.

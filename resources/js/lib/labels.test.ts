@@ -16,6 +16,7 @@ import {
     vacancyStatusLabel,
     verificationStatusLabel,
 } from '@/lib/labels';
+import { categoryChips, funnelTiles, pipelineParams, toggleCategory } from '@/lib/pipeline';
 import {
     buildSearchParams,
     companyInitials,
@@ -926,6 +927,51 @@ describe('previewSalary (spec 020 phase 2)', () => {
             currency: 'USD',
         });
         expect(previewSalary({ ...previewEmpty, salary_min: 2000 })).toEqual({ min: 2000, max: null, currency: 'EUR' });
+    });
+});
+
+describe('pipeline header, funnel and filters (spec 021 phase 1)', () => {
+    it('funnelTiles lists the six stages in order and fills the missing ones with zero', () => {
+        expect(funnelTiles({ applied: 4, interview: 2 })).toEqual([
+            { stage: 'applied', count: 4 },
+            { stage: 'screening', count: 0 },
+            { stage: 'interview', count: 2 },
+            { stage: 'offer', count: 0 },
+            { stage: 'hired', count: 0 },
+            { stage: 'rejected', count: 0 },
+        ]);
+        expect(funnelTiles({}).map((tile) => tile.count)).toEqual([0, 0, 0, 0, 0, 0]);
+    });
+
+    it('funnelTiles ignores unknown stages and non-numeric counts', () => {
+        expect(funnelTiles({ mystery: 9, applied: Number.NaN }).map((tile) => tile.count)).toEqual([0, 0, 0, 0, 0, 0]);
+    });
+
+    it('categoryChips lists the six categories best first with their counts and the active ones', () => {
+        const chips = categoryChips({ excellent: 3, weak: 1, '': 5 }, ['weak']);
+
+        expect(chips.map((chip) => chip.category)).toEqual(['excellent', 'strong', 'good', 'potential', 'weak', 'not_suitable']);
+        expect(chips.map((chip) => chip.count)).toEqual([3, 0, 0, 0, 1, 0]);
+        expect(chips.map((chip) => chip.active)).toEqual([false, false, false, false, true, false]);
+    });
+
+    it('categoryChips copes with missing data', () => {
+        expect(categoryChips(undefined, undefined).every((chip) => chip.count === 0 && !chip.active)).toBe(true);
+    });
+
+    it('toggleCategory adds a missing category and removes a selected one without mutating', () => {
+        const current = ['good'];
+
+        expect(toggleCategory(current, 'weak')).toEqual(['good', 'weak']);
+        expect(toggleCategory(current, 'good')).toEqual([]);
+        expect(toggleCategory(undefined, 'good')).toEqual(['good']);
+        expect(current).toEqual(['good']);
+    });
+
+    it('pipelineParams keeps the existing query params: category[] and sort, dropping empties', () => {
+        expect(pipelineParams(['good', 'weak'], 'date')).toEqual({ category: ['good', 'weak'], sort: 'date' });
+        expect(pipelineParams([], 'score_desc')).toEqual({ sort: 'score_desc' });
+        expect(pipelineParams(undefined, '')).toEqual({});
     });
 });
 

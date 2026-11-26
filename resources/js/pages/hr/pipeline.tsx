@@ -1,10 +1,12 @@
 import HeadingSmall from '@/components/heading-small';
+import StatTile from '@/components/stat-tile';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { useFormat, useT, type Formatter } from '@/lib/i18n';
-import { matchCategoryLabel, matchFactorLabel, stageLabel, vacancyTagLabel } from '@/lib/labels';
+import { categoryColor, matchCategoryLabel, matchFactorLabel, stageLabel, vacancyStatusLabel, vacancyTagLabel } from '@/lib/labels';
+import { categoryChips, funnelTiles, pipelineParams, toggleCategory } from '@/lib/pipeline';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -42,8 +44,6 @@ interface Props {
     analytics: { views: number; applications: number; funnel: Record<string, number> };
     filters: { category: string[]; stage: string[]; sort: string };
 }
-
-const CATEGORIES = ['excellent', 'strong', 'good', 'potential', 'weak', 'not_suitable'] as const;
 
 const categoryStyle: Record<string, string> = {
     excellent: 'bg-green-600 text-white',
@@ -143,14 +143,13 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
         router.post(`/applications/${applicationId}/action`, { action }, { preserveScroll: true });
     };
 
-    const toggleCategory = (category: string) => {
-        const current = filters.category ?? [];
-        const next = current.includes(category) ? current.filter((c) => c !== category) : [...current, category];
-        router.get(
-            `/employer/vacancies/${vacancy.id}/pipeline`,
-            { category: next.length ? next : undefined, sort: filters.sort },
-            { preserveScroll: true, preserveState: true },
-        );
+    const selectedCategories = filters.category ?? [];
+
+    const applyCategories = (next: string[]) => {
+        router.get(`/employer/vacancies/${vacancy.id}/pipeline`, pipelineParams(next, filters.sort), {
+            preserveScroll: true,
+            preserveState: true,
+        });
     };
 
     return (
@@ -158,54 +157,52 @@ export default function Pipeline({ vacancy, applicants, meta, analytics, filters
             <Head title={t('Pipeline — :title', { title: vacancy.title })} />
             <div className="space-y-6 px-4 py-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <HeadingSmall
-                        title={vacancy.title}
-                        description={t(':count applicants · sorted by match score', { count: format.number(meta.total) })}
-                    />
-                    <Link href={`/jobs/${vacancy.slug}`} className="text-sm underline underline-offset-4">
-                        {t('View public page')}
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <HeadingSmall
+                            title={vacancy.title}
+                            description={t(':count applicants · sorted by match score', { count: format.number(meta.total) })}
+                        />
+                        <Badge variant={vacancy.status === 'published' ? 'default' : vacancy.status === 'closed' ? 'destructive' : 'secondary'}>
+                            {vacancyStatusLabel(vacancy.status, t)}
+                        </Badge>
+                    </div>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={`/jobs/${vacancy.slug}`}>{t('View public page')}</Link>
+                    </Button>
                 </div>
 
-                {/* Analytics (FR-029) */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-                    <div className="rounded-xl border p-3">
-                        <p className="text-muted-foreground text-xs">{t('Views')}</p>
-                        <p className="text-xl font-semibold">{format.number(analytics.views)}</p>
+                {/* Analytics (FR-029): views and applications, then the six-column funnel */}
+                <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                        <StatTile label={t('Views')} value={format.number(analytics.views)} />
+                        <StatTile label={t('Applications')} value={format.number(analytics.applications)} />
                     </div>
-                    <div className="rounded-xl border p-3">
-                        <p className="text-muted-foreground text-xs">{t('Applications')}</p>
-                        <p className="text-xl font-semibold">{format.number(analytics.applications)}</p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        {funnelTiles(analytics.funnel).map(({ stage, count }) => (
+                            <StatTile key={stage} label={stageLabel(stage, t)} value={format.number(count)} />
+                        ))}
                     </div>
-                    {Object.entries(analytics.funnel).map(([stage, n]) => (
-                        <div key={stage} className="rounded-xl border p-3">
-                            <p className="text-muted-foreground text-xs">{stageLabel(stage, t)}</p>
-                            <p className="text-xl font-semibold">{format.number(n)}</p>
-                        </div>
-                    ))}
                 </div>
 
                 {/* Category filter (FR-024) */}
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('Filter by AI category')}>
-                    <span className="text-muted-foreground text-sm">{t('Filter:')}</span>
-                    {CATEGORIES.map((c) => {
-                        const active = (filters.category ?? []).includes(c);
-                        const count = meta.grouped?.[c] ?? 0;
-                        return (
-                            <button
-                                key={c}
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => toggleCategory(c)}
-                                className={`rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out ${
-                                    active ? 'bg-foreground text-background border-transparent' : 'hover:bg-accent'
-                                }`}
-                            >
-                                {matchCategoryLabel(c, t)} ({format.number(count)})
-                            </button>
-                        );
-                    })}
-                    {(filters.category ?? []).length > 0 && (
+                    <span className="text-text-secondary text-sm">{t('Filter:')}</span>
+                    {categoryChips(meta.grouped, selectedCategories).map(({ category, count, active }) => (
+                        <button
+                            key={category}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => applyCategories(toggleCategory(selectedCategories, category))}
+                            className={`focus-visible:ring-ring/50 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px] ${
+                                active ? 'bg-primary text-primary-foreground border-transparent' : 'bg-card hover:bg-accent'
+                            }`}
+                        >
+                            <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: categoryColor(category) }} />
+                            {matchCategoryLabel(category, t)}
+                            <span className="num text-xs opacity-80">{format.number(count)}</span>
+                        </button>
+                    ))}
+                    {selectedCategories.length > 0 && (
                         <Button variant="ghost" size="sm" onClick={() => router.get(`/employer/vacancies/${vacancy.id}/pipeline`)}>
                             {t('Clear')}
                         </Button>
