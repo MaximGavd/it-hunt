@@ -9,4 +9,4 @@
 
 ## Phase 2: Checks
 **Goal**: nothing regressed.
-- [ ] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; `Settings/` feature tests must still pass.
+- [X] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; `Settings/` feature tests must still pass.

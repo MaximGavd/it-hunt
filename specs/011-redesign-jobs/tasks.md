@@ -17,4 +17,4 @@
 
 ## Phase 4: Checks
 **Goal**: nothing regressed.
-- [ ] T007 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
+- [X] T007 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.

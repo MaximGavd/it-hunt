@@ -12,7 +12,7 @@
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.
-- [ ] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; `DashboardTest` must still pass.
+- [X] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; `DashboardTest` must still pass.
 
 ## Phase 4: Needs a person
 **Goal**: parts the board shows but the product has not defined.

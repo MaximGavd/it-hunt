@@ -13,4 +13,4 @@
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.
-- [ ] T006 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; fix anything the slice introduced.
+- [X] T006 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; fix anything the slice introduced.

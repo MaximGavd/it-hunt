@@ -4,7 +4,7 @@
 **Goal**: the page without the upload.
 - [X] T001 [tier: single] Rebuild the Identity and Contact sections with the shared inputs.
 - [X] T002 [tier: single] Build the verification timeline from `verification_status` and `verified_at`, and the live public preview.
-- [ ] T003 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
+- [X] T003 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`.
 
 ## Phase 2: Needs a person
 **Goal**: the part the board shows but the product has not defined.

@@ -12,4 +12,4 @@
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.
-- [ ] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; new strings use `t()`, and the catalogue fill waits on D8.
+- [X] T005 [tier: single] Run `npm run types`, `npx eslint .`, `npm run build`, `npm test`, the design lint and `composer test`; new strings use `t()`, and the catalogue fill waits on D8.
