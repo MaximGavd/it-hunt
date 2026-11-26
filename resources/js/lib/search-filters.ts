@@ -1,6 +1,7 @@
 /** Pure helpers for the job search page: sort values, query params and the "/" shortcut (spec 011). */
 
-import { formatTag } from '@/lib/labels';
+import { type TranslateFn } from '@/lib/i18n';
+import { formatTag, vacancyTagLabel } from '@/lib/labels';
 
 export const SORT_VALUES = ['relevance', 'newest', 'salary'] as const;
 export type SortValue = (typeof SORT_VALUES)[number];
@@ -75,6 +76,83 @@ export function pageParams(applied: Record<string, unknown>, page: number): Reco
 /** Number of result pages; always at least one. */
 export function pageCount(total: number, perPage: number): number {
     return perPage > 0 ? Math.max(1, Math.ceil(total / perPage)) : 1;
+}
+
+/** Copy of the Jobs board that is not a data value: heading, hint, aside labels and notes. */
+export function searchCopy(t: TranslateFn) {
+    return {
+        eyebrow: t('Job search'),
+        titleLead: t('Find your next'),
+        titleAccent: t('IT job'),
+        hint: t('Job titles translated automatically'),
+        matchingOn: t('Matching on'),
+        skillsLabel: t('Skills & stack'),
+        editProfile: t('Edit profile'),
+        keywordNote: t('marks a keyword match — shown when the AI score is unavailable.'),
+        salariesIn: t('Salaries in'),
+        perMonth: t('month'),
+    };
+}
+
+/**
+ * The count line above the results: the counted label ("48 jobs") and what the order is based on.
+ * "ranked by your match" only when a profile score ranks the list; "(keyword match)" when AI is off.
+ */
+export function resultsSummary(
+    total: number,
+    state: { ranked: boolean; keyword: boolean },
+    t: TranslateFn,
+    formatCount: (value: number) => string = String,
+): { count: string; note: string | null } {
+    const count = total === 1 ? t(':count job', { count: formatCount(total) }) : t(':count jobs', { count: formatCount(total) });
+    if (total === 0) return { count, note: null };
+    if (state.keyword) return { count, note: t('(keyword match)') };
+    return { count, note: state.ranked ? t('ranked by your match') : null };
+}
+
+/** Employment values as the board words them on a card (the filter keeps its own short labels). */
+function employmentTag(value: string, t: TranslateFn): string {
+    switch (value) {
+        case 'full':
+            return t('Full-time');
+        case 'part':
+            return t('Part-time');
+        default:
+            return vacancyTagLabel(value, t);
+    }
+}
+
+/** The three board tags of a card: seniority, work type, employment; each only when the vacancy has it. */
+export function resultMetaTags(
+    job: { seniority: string | null; work_type: string | null; employment_type: string | null },
+    t: TranslateFn,
+): string[] {
+    return [
+        job.seniority ? vacancyTagLabel(job.seniority, t) : null,
+        job.work_type ? vacancyTagLabel(job.work_type, t) : null,
+        job.employment_type ? employmentTag(job.employment_type, t) : null,
+    ].filter((tag): tag is string => tag !== null);
+}
+
+/** Page numbers to draw: first, last and a window of three around the current page; `null` marks a gap of two or more. */
+export function visiblePages(page: number, pages: number): (number | null)[] {
+    if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+
+    const start = Math.min(Math.max(page - 1, 1), pages - 2);
+    const shown = new Set([1, pages, start, start + 1, start + 2]);
+    // A gap of a single number is cheaper to draw than a "…".
+    for (const edge of [2, pages - 1]) {
+        if (shown.has(edge - 1) && shown.has(edge + 1)) shown.add(edge);
+    }
+
+    const sorted = [...shown].sort((a, b) => a - b);
+    const out: (number | null)[] = [];
+    sorted.forEach((n, i) => {
+        if (i > 0 && n - sorted[i - 1] > 1) out.push(null);
+        out.push(n);
+    });
+
+    return out;
 }
 
 /** A bare "/" pressed anywhere except inside an editable field. */

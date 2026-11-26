@@ -1,16 +1,18 @@
 import { AppFooter } from '@/components/app-footer';
-import MatchBadge from '@/components/match-badge';
+import AppLogoMark from '@/components/app-logo-mark';
 import MatchRing from '@/components/match-ring';
 import NumberInput from '@/components/number-input';
+import ScoreChip from '@/components/score-chip';
 import SegmentedControl from '@/components/segmented-control';
 import SimpleSelect from '@/components/simple-select';
 import { TranslatedText } from '@/components/translated-text';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { VacancySalary } from '@/components/vacancy-salary';
 import AppHeaderLayout from '@/layouts/app/app-header-layout';
 import { type ContentTranslations, type TranslatedField } from '@/lib/content-translation';
+import { relativeTime } from '@/lib/dashboard';
+import { avatarTone, type AvatarTone } from '@/lib/home-content';
 import { useFormat, useT } from '@/lib/i18n';
 import { vacancyTagLabel } from '@/lib/labels';
 import {
@@ -21,12 +23,18 @@ import {
     pageCount,
     pageParams,
     parseSalaryFrom,
+    resultMetaTags,
+    resultsSummary,
     resultTags,
+    searchCopy,
+    visiblePages,
     type SortValue,
 } from '@/lib/search-filters';
+import { currencyDisplay } from '@/lib/settings-options';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
+import { cn } from '@/lib/utils';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { BadgeCheck, ChevronLeft, ChevronRight, Search as SearchIcon, SearchX } from 'lucide-react';
+import { BadgeCheck, Info, Languages, Search as SearchIcon, SearchX } from 'lucide-react';
 import { FormEventHandler, KeyboardEvent as ReactKeyboardEvent, useRef, useState } from 'react';
 
 interface JobMatch {
@@ -76,6 +84,15 @@ interface SearchProps {
     applied_filters: Record<string, unknown> & { q?: string | null };
 }
 
+/** Board filter chip: 40 px, dark fill; a chosen value takes the blue tint. */
+const filterTrigger =
+    'h-10 w-auto gap-2.5 rounded-[9px] border-[#262630] bg-[#16161d] px-3.5 text-sm font-medium text-[#c9c9d1] shadow-none hover:border-[#45454f] hover:bg-[#1c1c25] data-[state=open]:border-accent-blue';
+const filterTriggerActive = 'border-accent-blue/35 bg-accent-blue/12 text-[#b9d1ff] hover:bg-accent-blue/20';
+const filterPanel = 'w-60 rounded-xl border-[#2c2c36] bg-[#17171f] shadow-[0_18px_48px_rgba(0,0,0,0.55)]';
+const filterOption = 'h-10 rounded-lg px-3 text-sm';
+const pageButton =
+    'focus-visible:ring-ring/50 inline-flex h-10 cursor-pointer items-center justify-center rounded-[9px] border text-sm transition-colors duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-[3px] disabled:pointer-events-none disabled:text-muted-foreground';
+
 function SearchSalaryLiveRegion() {
     const { settings } = usePage<{ settings?: { currency?: string } }>().props;
     const { t } = useT();
@@ -113,71 +130,109 @@ function SearchTranslationLiveRegion() {
     );
 }
 
+/** Stable logo-tile colours per company: the same name always lands on the same tone. */
+function companyTone(name: string | null): AvatarTone {
+    let hash = 0;
+    for (const char of name ?? '') hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+
+    return avatarTone(hash);
+}
+
+const tagClass = 'text-text-secondary inline-flex h-[26px] items-center rounded-md bg-[#1c1c25] px-2.5 text-[13px]';
+
 function ResultCard({ job }: { job: JobResult }) {
-    const { t } = useT();
-    const format = useFormat();
-    const tags = resultTags(job.required_skills, job.technologies, 6);
-    const posted = job.published_at ? format.date(job.published_at, { day: 'numeric', month: 'short' }) : '';
+    const { t, locale } = useT();
+    const metaTags = resultMetaTags(job, t);
+    const skillTags = resultTags(job.required_skills, job.technologies, 3);
+    const tone = companyTone(job.company.name);
+    const posted = job.published_at ? relativeTime(job.published_at, new Date(), locale) : '';
+    const separator = (
+        <span aria-hidden="true" className="text-[#4a4a55]">
+            ·
+        </span>
+    );
 
     return (
-        <li className="bg-card group hover:border-foreground/40 relative flex gap-4 rounded-xl border p-5 transition-colors duration-200 ease-in-out">
+        <li className="group relative flex flex-wrap gap-5 rounded-2xl border border-[#23232c] bg-[#131319] px-6 py-[22px] transition-colors duration-200 ease-in-out hover:border-[#4a4a57]">
             <div
                 aria-hidden
-                className="bg-muted text-muted-foreground flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+                className="font-display flex size-[52px] shrink-0 items-center justify-center rounded-xl text-[17px] font-semibold"
+                style={{ backgroundColor: tone.background, color: tone.color }}
             >
                 {companyInitials(job.company.name)}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                        <TranslatedText
-                            as="h2"
-                            fieldKey={`vacancy:${job.id}:title`}
-                            original={job.title}
-                            hit={job.translated.title}
-                            href={`/jobs/${job.slug}`}
-                            className="text-lg font-semibold group-hover:underline"
-                            announce={false}
-                        />
-                        <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm">
-                            <span>{job.company.name}</span>
-                            {job.company.verified && (
-                                <span className="inline-flex items-center" title={t('Verified company')}>
-                                    <BadgeCheck className="text-success size-4" aria-hidden />
-                                    <span className="sr-only">{t('Verified company')}</span>
-                                </span>
-                            )}
-                            {job.location ? <span>· {job.location}</span> : null}
-                            {job.work_type ? <span>· {vacancyTagLabel(job.work_type, t)}</span> : null}
-                            {posted ? <span>· {t('Posted :date', { date: posted })}</span> : null}
-                        </p>
-                    </div>
-                    {job.match && (
-                        <div className="flex items-center gap-3">
-                            <MatchBadge category={job.match.category} />
-                            <MatchRing score={job.match.score} category={job.match.category} aiScored={job.match.is_ai} />
-                        </div>
-                    )}
+            <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
+                <div className="flex flex-col gap-1">
+                    <TranslatedText
+                        as="h2"
+                        fieldKey={`vacancy:${job.id}:title`}
+                        original={job.title}
+                        hit={job.translated.title}
+                        href={`/jobs/${job.slug}`}
+                        className="font-display text-xl leading-tight font-semibold text-[#ececf0] transition-colors duration-200 ease-in-out group-hover:text-white"
+                        announce={false}
+                    />
+                    <p className="text-text-secondary flex flex-wrap items-center gap-2 text-sm">
+                        <span>{job.company.name}</span>
+                        {job.company.verified && (
+                            <span className="inline-flex items-center gap-1 text-xs text-[var(--match-excellent)]">
+                                <BadgeCheck className="size-3" strokeWidth={3} aria-hidden />
+                                {t('Verified')}
+                            </span>
+                        )}
+                        {job.location ? (
+                            <>
+                                {separator}
+                                <span>{job.location}</span>
+                            </>
+                        ) : null}
+                        {posted ? (
+                            <>
+                                {separator}
+                                <span className="text-muted-foreground">{posted.charAt(0).toUpperCase() + posted.slice(1)}</span>
+                            </>
+                        ) : null}
+                    </p>
                 </div>
 
-                {job.match?.reason ? <p className="text-muted-foreground text-sm">{t(job.match.reason)}</p> : null}
-
-                <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
                     <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
-                        {job.seniority && (
-                            <li>
-                                <Badge variant="secondary">{vacancyTagLabel(job.seniority, t)}</Badge>
+                        {metaTags.map((tag) => (
+                            <li key={tag} className={tagClass}>
+                                {tag}
                             </li>
-                        )}
-                        {tags.map((tag) => (
-                            <li key={tag}>
-                                <Badge variant="outline">{tag}</Badge>
+                        ))}
+                        {skillTags.map((tag) => (
+                            <li key={`skill:${tag}`} className={tagClass}>
+                                {tag}
                             </li>
                         ))}
                     </ul>
-                    <VacancySalary original={job.salary?.original} variant="compact" />
+                    <div className="ml-2">
+                        <VacancySalary original={job.salary?.original} variant="card" />
+                    </div>
                 </div>
+
+                {job.match?.reason ? (
+                    <p className="text-text-secondary flex items-center gap-2 text-[13px]">
+                        <AppLogoMark aria-hidden="true" className="size-3.5 shrink-0 [&_path]:fill-[var(--accent-blue)]" />
+                        {t(job.match.reason)}
+                    </p>
+                ) : null}
             </div>
+            {job.match && (
+                <div className="flex min-w-24 flex-none flex-col items-center justify-center gap-2">
+                    <MatchRing
+                        score={job.match.score}
+                        category={job.match.category}
+                        aiScored={job.match.is_ai}
+                        size={64}
+                        ringWidth={6}
+                        valueClassName="font-mono text-[17px]"
+                    />
+                    {job.match.is_ai && <ScoreChip category={job.match.category} />}
+                </div>
+            )}
         </li>
     );
 }
@@ -185,40 +240,68 @@ function ResultCard({ job }: { job: JobResult }) {
 /** "Matching on": the profile signals the match score goes on, with a hint for each one that is missing. */
 function MatchingOnAside({ profile }: { profile: MatchingOn }) {
     const { t } = useT();
+    const copy = searchCopy(t);
+    const skills = profile.skills.slice(0, 8);
     const rows: { label: string; value: string }[] = [
-        { label: t('Seniority'), value: profile.seniority ? vacancyTagLabel(profile.seniority, t) : '' },
-        { label: t('Skills'), value: profile.skills.slice(0, 8).join(', ') },
         { label: t('Languages'), value: profile.languages.join(', ') },
+        { label: t('Seniority'), value: profile.seniority ? vacancyTagLabel(profile.seniority, t) : '' },
         { label: t('Work type'), value: profile.work_type ? vacancyTagLabel(profile.work_type, t) : '' },
     ].filter((row) => row.value !== '');
 
     return (
-        <aside aria-labelledby="matching-on-title" className="bg-card h-fit rounded-xl border p-5 lg:sticky lg:top-24">
-            <h2 id="matching-on-title" className="font-display text-base font-semibold">
-                {t('Matching on')}
-            </h2>
-            {rows.length > 0 && (
-                <dl className="mt-3 grid gap-3 text-sm">
+        <aside aria-labelledby="matching-on-title" className="flex flex-[1_1_280px] flex-col gap-4 lg:sticky lg:top-24">
+            <div className="flex flex-col gap-4 rounded-2xl border border-[#23232c] bg-[#131319] p-[22px]">
+                <div className="flex items-center gap-2.5">
+                    <AppLogoMark aria-hidden="true" className="h-[22px] w-[18px] shrink-0" />
+                    <h2 id="matching-on-title" className="font-display text-[17px] font-semibold">
+                        {copy.matchingOn}
+                    </h2>
+                </div>
+                <div className="flex flex-col gap-3 text-[13px]">
+                    {skills.length > 0 && (
+                        <div className="flex flex-col gap-1.5">
+                            <span className="text-muted-foreground">{copy.skillsLabel}</span>
+                            <ul className="flex flex-wrap gap-1.5">
+                                {skills.map((skill) => (
+                                    <li key={skill} className="text-accent-blue-text bg-accent-blue/15 rounded-md px-2 py-[3px]">
+                                        {skill}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {rows.map((row) => (
-                        <div key={row.label}>
-                            <dt className="text-muted-foreground text-xs">{row.label}</dt>
-                            <dd className="mt-0.5">{row.value}</dd>
+                        <div key={row.label} className="flex justify-between gap-3">
+                            <span className="text-muted-foreground">{row.label}</span>
+                            <span className="text-text-secondary text-right">{row.value}</span>
                         </div>
                     ))}
-                </dl>
-            )}
+                </div>
+                <Link
+                    href="/profile"
+                    className="focus-visible:ring-ring/50 flex h-10 items-center justify-center rounded-[9px] border border-[#2c2c36] text-sm font-medium transition-colors duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-[3px]"
+                >
+                    {copy.editProfile}
+                </Link>
+            </div>
             {profile.gaps.length > 0 && (
-                <p className="text-muted-foreground mt-4 border-t pt-4 text-sm">
-                    {t('Add your :fields to sharpen your matches.', {
-                        fields: profile.gaps
-                            .map((gap) => (gap === 'skills' ? t('skills') : gap === 'seniority' ? t('seniority') : t('languages')))
-                            .join(', '),
-                    })}{' '}
-                    <Link href="/profile" className="text-foreground underline">
-                        {t('Update profile')}
-                    </Link>
-                </p>
+                <div className="bg-accent-blue/[0.07] border-accent-blue/20 text-text-secondary flex gap-3 rounded-2xl border px-5 py-[18px] text-sm leading-[1.55]">
+                    <Info className="text-accent-blue-text mt-0.5 size-[18px] shrink-0" aria-hidden />
+                    <p>
+                        {t('Add your :fields to sharpen your matches.', {
+                            fields: profile.gaps
+                                .map((gap) => (gap === 'skills' ? t('skills') : gap === 'seniority' ? t('seniority') : t('languages')))
+                                .join(', '),
+                        })}{' '}
+                        <Link href="/profile" className="text-foreground underline">
+                            {t('Update profile')}
+                        </Link>
+                    </p>
+                </div>
             )}
+            <p className="text-text-secondary rounded-2xl border border-dashed border-[#2c2c36] px-5 py-4 text-[13px] leading-[1.55]">
+                <span className="text-muted-foreground font-mono text-xs font-semibold">kw</span> {copy.keywordNote}
+            </p>
         </aside>
     );
 }
@@ -233,6 +316,15 @@ export default function Search({ results, meta, suggestions, matching_on, applie
     const searchRef = useRef<HTMLInputElement>(null);
     const { t } = useT();
     const format = useFormat();
+    const copy = searchCopy(t);
+    const { settings } = usePage<{ settings?: { currency?: string } }>().props;
+    const pages = pageCount(meta.total, meta.per_page);
+    const summary = resultsSummary(
+        meta.total,
+        { ranked: matching_on !== null && meta.ai && sort === 'relevance', keyword: !meta.ai },
+        t,
+        format.number,
+    );
 
     const go = (state: { sort: SortValue; q: string; seniority: string; workType: string; employment: string; salaryFrom: number | '' }) =>
         router.get(
@@ -273,6 +365,8 @@ export default function Search({ results, meta, suggestions, matching_on, applie
             salaryFrom: parseSalaryFrom(applied_filters.salary_min),
         });
 
+    const goToPage = (page: number) => router.get('/jobs', pageParams(applied_filters, page), { preserveState: true });
+
     // "/" focuses the search input; scoped to the page region, not a global handler.
     const onRegionKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
         if (isSlashShortcut(event.nativeEvent)) {
@@ -285,178 +379,245 @@ export default function Search({ results, meta, suggestions, matching_on, applie
         <>
             <Head title={t('Find IT jobs')} />
             <AppHeaderLayout />
-            <main className="mx-auto min-h-[90vh] w-full max-w-5xl px-4 py-[var(--spacing-body-y)]" onKeyDown={onRegionKeyDown}>
-                <h1 className="text-2xl font-semibold">{t('Find your next IT job')}</h1>
-
-                <form onSubmit={submit} className="mt-6 flex flex-col gap-3" role="search" aria-label={t('Job search')}>
-                    <div className="glass flex items-center gap-2 rounded-xl p-2">
-                        <SearchIcon className="text-muted-foreground pointer-events-none ml-2 size-4 shrink-0" aria-hidden />
-                        <Input
-                            ref={searchRef}
-                            type="search"
-                            value={q}
-                            onChange={(e) => setQ(e.target.value)}
-                            placeholder={t('Try “React”, “DevOps”, “QA”…')}
-                            className="border-0 bg-transparent shadow-none focus-visible:ring-0"
-                            aria-label={t('Search jobs')}
-                            aria-keyshortcuts="/"
-                        />
-                        <kbd
-                            aria-hidden
-                            className="text-muted-foreground border-border hidden rounded border px-1.5 py-0.5 font-mono text-xs sm:inline-block"
-                        >
-                            /
-                        </kbd>
-                        <Button type="submit" variant="cta" size="default">
-                            {t('Search')}
-                        </Button>
+            <main className="min-h-[90vh] px-6 py-[50px]" onKeyDown={onRegionKeyDown}>
+                <div className="mx-auto flex max-w-[1200px] flex-col gap-7">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div className="flex flex-col gap-2.5">
+                            <span className="text-muted-foreground font-mono text-xs font-medium tracking-[0.08em] uppercase">{copy.eyebrow}</span>
+                            <h1 className="font-display text-[clamp(32px,4vw,48px)] leading-[1.05] font-semibold tracking-[-0.03em]">
+                                {copy.titleLead}{' '}
+                                <span className="font-accent text-accent-blue text-[length:inherit] font-normal italic">{copy.titleAccent}</span>
+                            </h1>
+                        </div>
+                        <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
+                            <Languages className="size-4" aria-hidden />
+                            {copy.hint}
+                        </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <SimpleSelect
-                            ariaLabel={t('Seniority')}
-                            value={seniority}
-                            onChange={setSeniority}
-                            options={[
-                                { value: '', label: t('Any seniority') },
-                                { value: 'junior', label: vacancyTagLabel('junior', t) },
-                                { value: 'mid', label: vacancyTagLabel('mid', t) },
-                                { value: 'senior', label: vacancyTagLabel('senior', t) },
-                                { value: 'lead', label: vacancyTagLabel('lead', t) },
-                            ]}
-                        />
-
-                        <SimpleSelect
-                            ariaLabel={t('Work type')}
-                            value={workType}
-                            onChange={setWorkType}
-                            options={[
-                                { value: '', label: t('Any work type') },
-                                { value: 'remote', label: vacancyTagLabel('remote', t) },
-                                { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
-                                { value: 'office', label: vacancyTagLabel('office', t) },
-                            ]}
-                        />
-
-                        <SimpleSelect
-                            ariaLabel={t('Employment')}
-                            value={employment}
-                            onChange={setEmployment}
-                            options={[
-                                { value: '', label: t('Any employment') },
-                                { value: 'full', label: vacancyTagLabel('full', t) },
-                                { value: 'part', label: vacancyTagLabel('part', t) },
-                                { value: 'contract', label: vacancyTagLabel('contract', t) },
-                                { value: 'intern', label: vacancyTagLabel('intern', t) },
-                            ]}
-                        />
-
-                        <div className="w-40">
-                            <NumberInput value={salaryFrom} onChange={setSalaryFrom} min={0} step={500} placeholder={t('Salary from')} />
+                    <form onSubmit={submit} className="flex flex-col gap-7" role="search" aria-label={t('Job search')}>
+                        <div className="glass flex flex-wrap gap-2 rounded-[18px] p-2">
+                            <div className="focus-within:ring-ring/50 flex h-14 flex-[1_1_320px] items-center gap-3 rounded-xl border border-[#22222b] bg-[#0f0f14] px-[18px] focus-within:ring-[3px]">
+                                <SearchIcon className="text-muted-foreground pointer-events-none size-5 shrink-0" aria-hidden />
+                                <Input
+                                    ref={searchRef}
+                                    type="search"
+                                    value={q}
+                                    onChange={(e) => setQ(e.target.value)}
+                                    placeholder={t('Try “React”, “DevOps”, “QA”…')}
+                                    className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0"
+                                    aria-label={t('Search jobs')}
+                                    aria-keyshortcuts="/"
+                                />
+                                <kbd
+                                    aria-hidden
+                                    className="text-muted-foreground hidden rounded-[5px] border border-[#2c2c36] px-1.5 py-0.5 font-mono text-xs font-medium sm:inline-block"
+                                >
+                                    /
+                                </kbd>
+                            </div>
+                            <Button type="submit" variant="cta" className="h-14 rounded-xl px-7 text-[17px]">
+                                {t('Search')}
+                            </Button>
                         </div>
 
-                        <Button type="button" variant="ghost" onClick={reset}>
-                            {t('Reset')}
-                        </Button>
-                    </div>
-                </form>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <SimpleSelect
+                                ariaLabel={t('Seniority')}
+                                value={seniority}
+                                onChange={setSeniority}
+                                className={cn(filterTrigger, seniority !== '' && filterTriggerActive)}
+                                contentClassName={filterPanel}
+                                itemClassName={filterOption}
+                                options={[
+                                    { value: '', label: t('Any seniority') },
+                                    { value: 'junior', label: vacancyTagLabel('junior', t) },
+                                    { value: 'mid', label: vacancyTagLabel('mid', t) },
+                                    { value: 'senior', label: vacancyTagLabel('senior', t) },
+                                    { value: 'lead', label: vacancyTagLabel('lead', t) },
+                                ]}
+                            />
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <div className="text-muted-foreground text-sm" aria-live="polite">
-                        {meta.total === 1
-                            ? t(':count job found', { count: format.number(meta.total) })
-                            : t(':count jobs found', { count: format.number(meta.total) })}
-                        {!meta.ai && meta.total > 0 ? <span className="ml-2">{t('(keyword match)')}</span> : null}
-                    </div>
-                    <SegmentedControl
-                        aria-label={t('Sort by')}
-                        value={sort}
-                        onChange={changeSort}
-                        options={[
-                            { value: 'relevance', label: t('Best match') },
-                            { value: 'newest', label: t('Newest') },
-                            { value: 'salary', label: t('Salary') },
-                        ]}
-                    />
-                </div>
-                <SearchSalaryLiveRegion />
-                <SearchTranslationLiveRegion />
+                            <SimpleSelect
+                                ariaLabel={t('Work type')}
+                                value={workType}
+                                onChange={setWorkType}
+                                className={cn(filterTrigger, workType !== '' && filterTriggerActive)}
+                                contentClassName={filterPanel}
+                                itemClassName={filterOption}
+                                options={[
+                                    { value: '', label: t('Any work type') },
+                                    { value: 'remote', label: vacancyTagLabel('remote', t) },
+                                    { value: 'hybrid', label: vacancyTagLabel('hybrid', t) },
+                                    { value: 'office', label: vacancyTagLabel('office', t) },
+                                ]}
+                            />
 
-                {!meta.ai && meta.total > 0 && (
-                    <p className="text-muted-foreground mt-3 text-sm" role="note">
-                        {t('These results are keyword matches. AI ranking is not available right now.')}
-                    </p>
-                )}
+                            <SimpleSelect
+                                ariaLabel={t('Employment')}
+                                value={employment}
+                                onChange={setEmployment}
+                                className={cn(filterTrigger, employment !== '' && filterTriggerActive)}
+                                contentClassName={filterPanel}
+                                itemClassName={filterOption}
+                                options={[
+                                    { value: '', label: t('Any employment') },
+                                    { value: 'full', label: vacancyTagLabel('full', t) },
+                                    { value: 'part', label: vacancyTagLabel('part', t) },
+                                    { value: 'contract', label: vacancyTagLabel('contract', t) },
+                                    { value: 'intern', label: vacancyTagLabel('intern', t) },
+                                ]}
+                            />
 
-                <div className={matching_on ? 'mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]' : 'mt-6'}>
-                    <div className="min-w-0">
-                        {results.length > 0 && (
-                            <ul className="grid gap-4">
-                                {results.map((job) => (
-                                    <ResultCard key={job.id} job={job} />
-                                ))}
-                            </ul>
-                        )}
-
-                        {meta.total === 0 && (
-                            <div className="bg-card rounded-xl border p-8 text-center">
-                                <SearchX className="text-muted-foreground mx-auto size-8" aria-hidden />
-                                <p className="mt-3 font-medium">{t('No jobs matched your search.')}</p>
-                                {suggestions.length > 0 && (
-                                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                                        <span className="text-muted-foreground text-sm">{t('Try:')}</span>
-                                        {suggestions.map((s) => (
-                                            <button
-                                                key={s}
-                                                type="button"
-                                                onClick={() => {
-                                                    setQ(s);
-                                                    router.get('/jobs', { q: s }, { preserveState: true, replace: true });
-                                                }}
-                                                className="text-muted-foreground hover:text-foreground hover:border-foreground/40 focus-visible:ring-ring/50 cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors duration-200 ease-in-out outline-none focus-visible:ring-[3px]"
-                                            >
-                                                {s}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                                <Button type="button" variant="outline" className="mt-5" onClick={reset}>
-                                    {t('Reset')}
-                                </Button>
+                            <div className="w-40">
+                                <NumberInput
+                                    value={salaryFrom}
+                                    onChange={setSalaryFrom}
+                                    min={0}
+                                    step={500}
+                                    placeholder={t('Salary from')}
+                                    inputClassName="h-10 rounded-[9px] border-[#262630] bg-[#16161d] text-sm font-medium shadow-none"
+                                />
                             </div>
-                        )}
 
-                        {meta.total > meta.per_page && (
-                            <nav aria-label={t('Pagination')} className="mt-8 flex items-center justify-center gap-3">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    disabled={meta.page <= 1}
-                                    onClick={() => router.get('/jobs', pageParams(applied_filters, meta.page - 1), { preserveState: true })}
-                                >
-                                    <ChevronLeft className="size-4" aria-hidden />
-                                    {t('Previous')}
-                                </Button>
-                                <span className="text-muted-foreground num text-sm" aria-current="page">
-                                    {t('Page :page of :pages', {
-                                        page: format.number(meta.page),
-                                        pages: format.number(pageCount(meta.total, meta.per_page)),
-                                    })}
+                            <button
+                                type="button"
+                                onClick={reset}
+                                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 h-10 cursor-pointer rounded-[9px] border border-transparent px-3 text-sm font-medium transition-colors duration-200 ease-in-out outline-none hover:border-[#45454f] hover:bg-[#1c1c25] focus-visible:ring-[3px]"
+                            >
+                                {t('Reset')}
+                            </button>
+
+                            <SegmentedControl
+                                aria-label={t('Sort by')}
+                                variant="quiet"
+                                className="ml-auto"
+                                value={sort}
+                                onChange={changeSort}
+                                options={[
+                                    { value: 'relevance', label: t('Best match') },
+                                    { value: 'newest', label: t('Newest') },
+                                    { value: 'salary', label: t('Salary') },
+                                ]}
+                            />
+                        </div>
+                    </form>
+
+                    <SearchSalaryLiveRegion />
+                    <SearchTranslationLiveRegion />
+
+                    <div className="flex flex-wrap items-start gap-7">
+                        <section aria-label={t('Results')} className="flex min-w-0 flex-[999_1_620px] flex-col gap-3.5">
+                            <div className="text-muted-foreground flex items-center justify-between gap-3 text-sm">
+                                <span aria-live="polite">
+                                    <strong className="text-foreground font-semibold">{summary.count}</strong>
+                                    {summary.note ? <> · {summary.note}</> : null}
                                 </span>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    disabled={meta.page >= pageCount(meta.total, meta.per_page)}
-                                    onClick={() => router.get('/jobs', pageParams(applied_filters, meta.page + 1), { preserveState: true })}
-                                >
-                                    {t('Next')}
-                                    <ChevronRight className="size-4" aria-hidden />
-                                </Button>
-                            </nav>
-                        )}
-                    </div>
+                                <span className="inline-flex items-center gap-1.5">
+                                    {copy.salariesIn}{' '}
+                                    <strong className="text-text-secondary font-medium">{currencyDisplay(settings?.currency)}</strong>
+                                </span>
+                            </div>
 
-                    {matching_on && <MatchingOnAside profile={matching_on} />}
+                            {!meta.ai && meta.total > 0 && (
+                                <p className="text-muted-foreground text-sm" role="note">
+                                    {t('These results are keyword matches. AI ranking is not available right now.')}
+                                </p>
+                            )}
+
+                            {results.length > 0 && (
+                                <ul className="flex flex-col gap-3.5">
+                                    {results.map((job) => (
+                                        <ResultCard key={job.id} job={job} />
+                                    ))}
+                                </ul>
+                            )}
+
+                            {meta.total === 0 && (
+                                <div className="rounded-2xl border border-[#23232c] bg-[#131319] p-8 text-center">
+                                    <SearchX className="text-muted-foreground mx-auto size-8" aria-hidden />
+                                    <p className="mt-3 font-medium">{t('No jobs matched your search.')}</p>
+                                    {suggestions.length > 0 && (
+                                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                            <span className="text-muted-foreground text-sm">{t('Try:')}</span>
+                                            {suggestions.map((s) => (
+                                                <button
+                                                    key={s}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setQ(s);
+                                                        router.get('/jobs', { q: s }, { preserveState: true, replace: true });
+                                                    }}
+                                                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 h-8 cursor-pointer rounded-lg border border-[#262630] px-3 text-sm transition-colors duration-200 ease-in-out outline-none hover:border-[#4a4a57] focus-visible:ring-[3px]"
+                                                >
+                                                    {s}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <Button type="button" variant="outline" className="mt-5" onClick={reset}>
+                                        {t('Reset')}
+                                    </Button>
+                                </div>
+                            )}
+
+                            {meta.total > meta.per_page && (
+                                <nav aria-label={t('Pagination')} className="flex items-center justify-between gap-3 pt-3">
+                                    <button
+                                        type="button"
+                                        disabled={meta.page <= 1}
+                                        onClick={() => goToPage(meta.page - 1)}
+                                        className={cn(pageButton, 'border-[#262630] px-4')}
+                                    >
+                                        {t('Previous')}
+                                    </button>
+                                    <div className="flex gap-1.5 font-mono text-sm font-medium">
+                                        <span className="sr-only">
+                                            {t('Page :page of :pages', { page: format.number(meta.page), pages: format.number(pages) })}
+                                        </span>
+                                        {visiblePages(meta.page, pages).map((n, i) =>
+                                            n === null ? (
+                                                <span
+                                                    key={`gap-${i}`}
+                                                    aria-hidden
+                                                    className="text-muted-foreground flex size-10 items-center justify-center"
+                                                >
+                                                    …
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    key={n}
+                                                    type="button"
+                                                    aria-current={n === meta.page ? 'page' : undefined}
+                                                    aria-label={t('Page :page of :pages', { page: format.number(n), pages: format.number(pages) })}
+                                                    onClick={() => goToPage(n)}
+                                                    className={cn(
+                                                        pageButton,
+                                                        'w-10',
+                                                        n === meta.page
+                                                            ? 'text-foreground border-transparent bg-[#262630]'
+                                                            : 'border-transparent text-[#b4b4be]',
+                                                    )}
+                                                >
+                                                    {format.number(n)}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        disabled={meta.page >= pages}
+                                        onClick={() => goToPage(meta.page + 1)}
+                                        className={cn(pageButton, 'border-[#262630] px-4')}
+                                    >
+                                        {t('Next')}
+                                    </button>
+                                </nav>
+                            )}
+                        </section>
+
+                        {matching_on && <MatchingOnAside profile={matching_on} />}
+                    </div>
                 </div>
             </main>
             <AppFooter />

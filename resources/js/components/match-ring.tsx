@@ -11,11 +11,15 @@ interface MatchRingProps {
     aiScored: boolean;
     /** Outer diameter in px. */
     size?: number;
+    /** Thickness of the coloured band in px (the inner disc is `size - 2 * ringWidth`). */
+    ringWidth?: number;
+    /** Extra classes for the number in the middle, e.g. a larger mono size. */
+    valueClassName?: string;
     className?: string;
 }
 
 /** Conic score ring in the category colour (redesign: shared components). */
-export default function MatchRing({ score, category, aiScored, size = 44, className }: MatchRingProps) {
+export default function MatchRing({ score, category, aiScored, size = 44, ringWidth = 4, valueClassName, className }: MatchRingProps) {
     const { t } = useT();
     const hasScore = score !== null && !Number.isNaN(score);
     const value = hasScore ? Math.min(100, Math.max(0, score)) : 0;
@@ -39,8 +43,8 @@ export default function MatchRing({ score, category, aiScored, size = 44, classN
         >
             <span
                 aria-hidden="true"
-                className="num bg-card text-foreground flex items-center justify-center rounded-full text-xs font-semibold"
-                style={{ width: size - 8, height: size - 8, color: aiScored ? undefined : 'var(--match-none)' }}
+                className={cn('num bg-card text-foreground flex items-center justify-center rounded-full text-xs font-semibold', valueClassName)}
+                style={{ width: size - ringWidth * 2, height: size - ringWidth * 2, color: aiScored ? undefined : 'var(--match-none)' }}
             >
                 {aiScored ? (hasScore ? Math.round(value) : '–') : 'kw'}
             </span>

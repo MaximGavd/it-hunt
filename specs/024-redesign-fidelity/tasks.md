@@ -14,7 +14,7 @@
 
 ## Phase 4: Jobs
 **Goal**: the code matches the board source.
-- [ ] T004 [tier: single] Compare resources/js/pages/search.tsx and layouts/app/app-search-content.tsx with the board source `docs/design-reference/boards/Jobs.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
+- [X] T004 [tier: single] Compare resources/js/pages/search.tsx and layouts/app/app-search-content.tsx with the board source `docs/design-reference/boards/Jobs.dc.html`. Fix every difference in copy, structure, order, spacing, colour, radius and font role. Run the tier checks for the files you touched.
 
 ## Phase 5: Vacancy
 **Goal**: the code matches the board source.

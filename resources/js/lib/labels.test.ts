@@ -37,7 +37,11 @@ import {
     pageCount,
     pageParams,
     parseSalaryFrom,
+    resultMetaTags,
+    resultsSummary,
     resultTags,
+    searchCopy,
+    visiblePages,
 } from '@/lib/search-filters';
 import { activeSettingsTab, settingsTabs } from '@/lib/settings-tabs';
 import {
@@ -1293,5 +1297,49 @@ describe('companyWording (spec 022, board wording)', () => {
 describe('templatesWording (spec 023, board wording)', () => {
     it('uses the board heading for the candidate preview', () => {
         expect(templatesWording((key: string) => key).preview).toBe('How the candidate sees it');
+    });
+});
+
+describe('job search matches the Jobs board (spec 024 phase 4)', () => {
+    const echo = (key: string) => key;
+
+    it('words the heading, the translation hint and the keyword note as the board does', () => {
+        const copy = searchCopy(echo);
+        expect(copy.eyebrow).toBe('Job search');
+        expect(copy.titleLead).toBe('Find your next');
+        expect(copy.titleAccent).toBe('IT job');
+        expect(copy.hint).toBe('Job titles translated automatically');
+        expect(copy.matchingOn).toBe('Matching on');
+        expect(copy.skillsLabel).toBe('Skills & stack');
+        expect(copy.editProfile).toBe('Edit profile');
+        expect(copy.keywordNote).toBe('marks a keyword match — shown when the AI score is unavailable.');
+        expect(copy.salariesIn).toBe('Salaries in');
+        expect(copy.perMonth).toBe('month');
+    });
+
+    it('counts the jobs and says what the order is based on', () => {
+        expect(resultsSummary(48, { ranked: true, keyword: false }, echo)).toEqual({ count: ':count jobs', note: 'ranked by your match' });
+        expect(resultsSummary(1, { ranked: true, keyword: false }, echo)).toEqual({ count: ':count job', note: 'ranked by your match' });
+        expect(resultsSummary(12, { ranked: false, keyword: true }, echo)).toEqual({ count: ':count jobs', note: '(keyword match)' });
+        expect(resultsSummary(12, { ranked: false, keyword: false }, echo)).toEqual({ count: ':count jobs', note: null });
+        expect(resultsSummary(0, { ranked: true, keyword: true }, echo).note).toBeNull();
+    });
+
+    it('tags a card with seniority, work type and employment, in that order', () => {
+        const job = { seniority: 'senior', work_type: 'remote', employment_type: 'full' };
+        expect(resultMetaTags(job, echo)).toEqual(['Senior', 'Remote', 'Full-time']);
+        expect(resultMetaTags({ ...job, seniority: null, employment_type: 'part' }, echo)).toEqual(['Remote', 'Part-time']);
+        expect(resultMetaTags({ seniority: null, work_type: null, employment_type: 'intern' }, echo)).toEqual(['Intern']);
+        expect(resultMetaTags({ seniority: null, work_type: null, employment_type: null }, echo)).toEqual([]);
+    });
+
+    it('lists the page numbers around the current page, with gaps as null', () => {
+        expect(visiblePages(1, 1)).toEqual([1]);
+        expect(visiblePages(2, 3)).toEqual([1, 2, 3]);
+        expect(visiblePages(1, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+        expect(visiblePages(1, 20)).toEqual([1, 2, 3, null, 20]);
+        expect(visiblePages(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
+        expect(visiblePages(20, 20)).toEqual([1, null, 18, 19, 20]);
+        expect(visiblePages(4, 20)).toEqual([1, 2, 3, 4, 5, null, 20]);
     });
 });

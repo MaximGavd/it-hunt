@@ -3,11 +3,14 @@ import { formatSalaryRangeLabel } from '@/lib/salary-format';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
 import { memo, useId } from 'react';
 
-export type VacancySalaryVariant = 'detail' | 'compact';
+export type VacancySalaryVariant = 'detail' | 'compact' | 'card';
 
 type VacancySalaryProps = {
     original: SalaryOriginal | null | undefined;
-    /** `detail` is the vacancy page; `compact` is search and future wishlist/recommendation cards. */
+    /**
+     * `detail` is the vacancy page; `compact` is wishlist/recommendation rows; `card` is the Jobs board result
+     * card: display font, with "/ month" after the range.
+     */
     variant?: VacancySalaryVariant;
 };
 
@@ -29,7 +32,8 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
         return null;
     }
 
-    const compact = variant === 'compact';
+    const card = variant === 'card';
+    const compact = variant !== 'detail';
     const published = (original.currency ?? '').toUpperCase();
     const unavailable = display.conversionUnavailable;
     const converted = !unavailable && published !== '' && published !== display.displayCurrency;
@@ -37,7 +41,14 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
 
     return (
         <div aria-describedby={unavailable ? unavailableNoteId : undefined}>
-            <div className={compact ? 'text-sm font-semibold' : 'text-xl font-semibold'}>{display.label}</div>
+            {card ? (
+                <div className="flex items-baseline gap-2">
+                    <span className="font-display text-base font-semibold">{display.label}</span>
+                    {(original.period ?? 'month') === 'month' && <span className="text-muted-foreground text-[13px]">/ {t('month')}</span>}
+                </div>
+            ) : (
+                <div className={compact ? 'text-sm font-semibold' : 'text-xl font-semibold'}>{display.label}</div>
+            )}
             {originalLabel != null ? <div className="text-muted-foreground text-sm">{t('Original :salary', { salary: originalLabel })}</div> : null}
             {unavailable ? (
                 <p id={unavailableNoteId} className={compact ? 'sr-only' : 'text-muted-foreground mt-1 max-w-xs text-sm'}>

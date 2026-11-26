@@ -2,6 +2,7 @@ import AppLogoMark from '@/components/app-logo-mark';
 import { Icon } from '@/components/icon';
 import MatchRing from '@/components/match-ring';
 import ScopeBackdrop from '@/components/scope-backdrop';
+import ScoreChip from '@/components/score-chip';
 import { Button } from '@/components/ui/button';
 import {
     avatarTone,
@@ -17,7 +18,7 @@ import {
     type StepMockup,
 } from '@/lib/home-content';
 import { useT } from '@/lib/i18n';
-import { categoryColor, matchCategoryLabel, vacancyTagLabel } from '@/lib/labels';
+import { vacancyTagLabel } from '@/lib/labels';
 import { userInitials } from '@/lib/shell-nav';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -33,23 +34,6 @@ const tryChipClass = `${chipBase} h-8 rounded-lg px-3`;
 const roleChipClass = `${chipBase} h-11 rounded-[10px] px-[18px] text-[15px]`;
 const tokenClass = 'rounded-md border border-[#2c2c36] bg-[#1a1a22] px-2 py-0.5 text-[13px]';
 const innerPanel = 'flex min-h-24 flex-col rounded-xl border border-[#1f1f28] bg-field p-4';
-
-/** Category chip of the board: tinted fill, no border, optional mono score in front. */
-function ScoreChip({ category, score }: { category: string | null | undefined; score?: number }) {
-    const { t } = useT();
-    const color = categoryColor(category);
-
-    return (
-        <span
-            data-slot="score-chip"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap"
-            style={{ color, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`, height: score === undefined ? 22 : 26 }}
-        >
-            {score !== undefined && <span className="num">{score}%</span>}
-            {matchCategoryLabel(category, t)}
-        </span>
-    );
-}
 
 function FeaturedSalary({ original }: { original: SalaryOriginal | null | undefined }) {
     const { t } = useT();

@@ -26,9 +26,23 @@ interface SimpleSelectProps {
     className?: string;
     ariaLabel?: string;
     side?: 'top' | 'bottom';
+    /** Classes for the option panel and for each option (the Jobs board dresses both). */
+    contentClassName?: string;
+    itemClassName?: string;
 }
 
-export default function SimpleSelect({ id, value, onChange, options, placeholder, className, ariaLabel, side = 'bottom' }: SimpleSelectProps) {
+export default function SimpleSelect({
+    id,
+    value,
+    onChange,
+    options,
+    placeholder,
+    className,
+    ariaLabel,
+    side = 'bottom',
+    contentClassName,
+    itemClassName,
+}: SimpleSelectProps) {
     const dropUpTrigger =
         side === 'top'
             ? '[&_svg]:rotate-180 [&[data-state=open]_svg]:rotate-0 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-in-out'
@@ -39,9 +53,9 @@ export default function SimpleSelect({ id, value, onChange, options, placeholder
             <SelectTrigger id={id} className={cn(className ?? 'w-44', dropUpTrigger)} aria-label={ariaLabel}>
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent side={side}>
+            <SelectContent side={side} className={contentClassName}>
                 {options.map((o) => (
-                    <SelectItem key={o.value || EMPTY} value={o.value === '' ? EMPTY : o.value}>
+                    <SelectItem key={o.value || EMPTY} value={o.value === '' ? EMPTY : o.value} className={itemClassName}>
                         {o.label}
                     </SelectItem>
                 ))}
