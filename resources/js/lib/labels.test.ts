@@ -38,6 +38,7 @@ import {
     sidebarGroups,
 } from '@/lib/shell-nav';
 import { applyPanelState, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
+import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { describe, expect, it } from 'vitest';
 
 const ro: Translations = {
@@ -781,5 +782,80 @@ describe('activeSettingsTab', () => {
 
     it('returns null outside the settings pages', () => {
         expect(activeSettingsTab('/dashboard', '')).toBeNull();
+    });
+});
+
+describe('buildVacancyPayload (spec 020 phase 1)', () => {
+    const vacancyFormBase: VacancyFormValues = {
+        title: 'Senior Frontend Engineer',
+        description: 'Build things.',
+        required_skills: ['React', 'TypeScript'],
+        technologies: ['Next.js'],
+        seniority: 'senior',
+        languages: ['English', 'Romanian'],
+        salary_min: 3000,
+        salary_max: 4500,
+        currency: 'EUR',
+        work_type: 'remote',
+        employment_type: 'full',
+        location: 'Chișinău',
+    };
+
+    it('submits the chip arrays unchanged under the existing field names', () => {
+        const payload = buildVacancyPayload(vacancyFormBase);
+
+        expect(payload.required_skills).toEqual(['React', 'TypeScript']);
+        expect(payload.technologies).toEqual(['Next.js']);
+        expect(payload.languages).toEqual(['English', 'Romanian']);
+    });
+
+    it('turns empty optional values into null and keeps the salary in its original currency', () => {
+        const payload = buildVacancyPayload({
+            ...vacancyFormBase,
+            seniority: '',
+            salary_min: '',
+            salary_max: '',
+            currency: 'MDL',
+            work_type: '',
+            employment_type: '',
+            location: '',
+        });
+
+        expect(payload).toMatchObject({
+            seniority: null,
+            salary_min: null,
+            salary_max: null,
+            currency: 'MDL',
+            work_type: null,
+            employment_type: null,
+            location: null,
+        });
+    });
+
+    it('keeps title and description verbatim and coerces salary to numbers', () => {
+        const payload = buildVacancyPayload({ ...vacancyFormBase, salary_min: '2500' as unknown as number });
+
+        expect(payload.title).toBe('Senior Frontend Engineer');
+        expect(payload.description).toBe('Build things.');
+        expect(payload.salary_min).toBe(2500);
+    });
+
+    it('does not leak form-only keys', () => {
+        expect(Object.keys(buildVacancyPayload(vacancyFormBase)).sort()).toEqual(
+            [
+                'currency',
+                'description',
+                'employment_type',
+                'languages',
+                'location',
+                'required_skills',
+                'salary_max',
+                'salary_min',
+                'seniority',
+                'technologies',
+                'title',
+                'work_type',
+            ].sort(),
+        );
     });
 });

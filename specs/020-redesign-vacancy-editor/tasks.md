@@ -2,9 +2,9 @@
 
 ## Phase 1: Form
 **Goal**: restyled, same contract.
-- [ ] T001 [tier: single] Rebuild The role and Salary sections with the shared inputs and the two `SegmentedControl`s.
-- [ ] T002 [tier: single] Replace the comma-separated fields with `ChipInput` for skills, technologies and languages, submitting the same arrays.
-- [ ] T003 [tier: single] Keep the description as a textarea in the new card, and keep showing the original text for translated vacancies.
+- [X] T001 [tier: single] Rebuild The role and Salary sections with the shared inputs and the two `SegmentedControl`s.
+- [X] T002 [tier: single] Replace the comma-separated fields with `ChipInput` for skills, technologies and languages, submitting the same arrays.
+- [X] T003 [tier: single] Keep the description as a textarea in the new card, and keep showing the original text for translated vacancies.
 
 ## Phase 2: Preview and matching check
 **Goal**: the right column.
