@@ -758,3 +758,117 @@ below; change any of them and the matching task can be redone. Phases they affec
 - **Resume on the profile page and in the pipeline detail:** dropped (no upload endpoint, no HR download route, privacy).
 - **012 similar jobs:** keep as built (needs a shared skill, empty row hidden).
 - **Still open for a person:** R1 fonts (`npm i` changes package.json), D1 to D7 (AI model), D8 to D10 (specs 003 and 005).
+
+## 2026-11-26 15:33, 012 Phase 3: Similar jobs (blocker)
+
+T007 is not ticked, because I couldn't run the design lint and the task lists it.
+
+The breadcrumb was already in `resources/js/pages/vacancy.tsx` (Home → Find jobs → vacancy title), so I made no code or file changes.
+
+I ran the other checks:
+- **`npm run types`**: 9 errors, all in `resources/js/layouts/app/app-search-content.tsx`, which this phase doesn't touch. That is under the ratchet of 11 in `hunt/checks.json`.
+- **`npx eslint .`**: clean.
+- **`npm test`**: 235 passed.
+- **`npm run build`**: succeeded.
+- **`composer test`**: 84 passed with no failures. The 269 deprecation warnings come from the PDO constant.
+
+`python3 scripts/hunt/baseline/design_lint.py check` was stopped for approval, and nobody can approve in an unattended run. Earlier phases hit the same block. The driver's check pass runs the lint (`scripts/hunt/run.py:47`), or a person can run it and tick T007.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 15:40, 013 Phase 1: Checks (blocker)
+
+T003 is not ticked: the design lint (`design_lint.py check` under `scripts/hunt/baseline/`) was refused for needing approval, which nobody can give in an unattended run. I made no code changes.
+
+- `npm run types`: 9 errors, all in `app-search-content.tsx`; ratchet is 11.
+- `npx eslint .`: clean.
+- `npm test`: 235 passed.
+- `npm run build`: passes.
+- `composer test`: 84 passed, 0 failed (269 deprecation warnings from the PDO constant). The `Auth/` feature tests are among the passes.
+
+The driver's check pass runs the lint, or a person can run it and tick T003.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 15:37, 013 Phase 1: Layout and form (blocker)
+
+I did not tick T003. The design lint (`python3 scripts/hunt/baseline/design_lint.py check`) needs an approval that nobody can give in an unattended run, so it never ran. T003 lists it, so the task isn't done.
+
+I made no code changes. I added a blocker entry to `hunt/decisions.md`.
+
+The other checks passed:
+- **`npm run types`:** 9 errors, all in `resources/js/layouts/app/app-search-content.tsx`, which this phase doesn't touch. The ceiling in `hunt/checks.json` is 11.
+- **`npx eslint .`:** clean.
+- **`npm test`:** 235 passed.
+- **`npm run build`:** succeeded.
+- **`composer test`:** 84 passed, 0 failed. The 269 deprecation warnings come from the PDO constant. The `Auth/` feature tests are among the passes.
+
+The driver's check pass should run the lint, or a person can run it and tick T003.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 15:40, 016 Phase 2: Checks (blocker)
+
+T004 is not ticked, because I couldn't run the design lint. The other checks pass.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all in `resources/js/layouts/app/app-search-content.tsx`, which this phase didn't touch. The ratchet in `hunt/checks.json` allows 11. |
+| `npx eslint .` | Clean. |
+| `npm run build` | Built. |
+| `npm test` | 235 passed (6 files). |
+| `composer test` | 84 passed, none failed. The other 269 are reported as deprecated (the PDO `MYSQL_ATTR_S…` constant warning), not failures. The profile feature tests are in that run. |
+
+The design lint is `scripts/hunt/baseline/design_lint.py`. Running it needs an approval prompt that nobody can answer in this unattended session, and `hunt/progress.md` records the same block from an earlier run. I didn't approximate it by reading the profile files by hand, since that wouldn't be running the check.
+
+The driver's own check pass runs the lint. Once that pass comes back green, T004 can be ticked, or you can run the lint yourself and tick it.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 15:50, 020 Phase 2: Matching check (blocker)
+
+The Matching check card is built, but T005 is not ticked: the design lint (`scripts/hunt/baseline/design_lint.py check`) needs an approval nobody can give in an unattended run, and T005 lists it.
+
+- `MatchingCheckCard` in `resources/js/pages/employer/vacancies/form.tsx`, under the preview in the right column. It shows the heading, a met/total count and three rows (salary range set, languages listed, a required skill also in the stack), each with an icon and a screen-reader "Met" / "Not met". It uses `matchingChecks` from `vacancy-preview.ts` and never blocks saving. The budget is now 40 KB, so it fits.
+- `npm run types`: 9 errors, all the known ones in `app-search-content.tsx`. `npx eslint .`: clean. `npm test`: 237 passed. `npm run build`: passes. `composer test`: 92 passed, 0 failed (deprecations only).
+
+The driver's check pass runs the lint, or a person can run it and tick T005.
+
+## 2026-11-26 15:47, 020 Phase 2: Preview and matching check (blocker)
+
+The Matching check card is built, but I did not tick T005 because the design lint never ran. It needs an approval nobody can give in an unattended run, and T005 lists it.
+
+The card sits under the preview in the right column of `resources/js/pages/employer/vacancies/form.tsx`. It shows a met/total count and three rows: salary range set, languages listed, and a required skill that is also in the stack. Each row has an icon and a "Met" or "Not met" label for screen readers. It never blocks saving. The rules come from `matchingChecks` in `vacancy-preview.ts`, which already had unit tests. I added no new test, because the vitest config only lists lib test files. It fits now because the translation budget was raised to 40 KB.
+
+| Check | Result |
+|---|---|
+| `npm run types` | 9 errors, all the known ones in `app-search-content.tsx`, none in `form.tsx` |
+| `npx eslint .` | I linted only `form.tsx` (clean), not the whole repo |
+| `npm test` | 237 passed |
+| `npm run build` | passes |
+| `composer test` | 92 passed, 0 failed (deprecation warnings only) |
+| Design lint | not run, needs approval |
+
+The driver's check pass runs the lint, or a person can run it and tick T005. I added the blocker to `hunt/decisions.md`.
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-26 15:49, 021 Phase 2: List and detail (blocker)
+
+T006 is not ticked. I couldn't run the design lint, so I'm reporting BLOCKED.
+
+Running `python3 scripts/hunt/baseline/design_lint.py check` needs an approval prompt, and nobody can answer one in an unattended run. I didn't try to approximate it by reading the files by hand, because that wouldn't be running the check. T006 lists the design lint, so the task isn't done.
+
+The other checks all pass:
+- **`npm run types`:** 9 errors, under the ratchet of 11. None of them is in a pipeline file.
+- **`npx eslint .`:** no output, so no errors.
+- **`npm test`:** 237 of 237 pass.
+- **`npm run build`:** succeeds.
+- **`composer test`:** 92 pass and 282 are marked deprecated, with no failures. The deprecation flag comes from `PDO::MYSQL_ATTR_SSL_CA` under PHP 8.5.
+- **`PipelineTest` and `StageActionTest`:** 8 tests pass, all flagged with that same deprecation.
+
+I made no code changes.
+
+To finish this phase, someone needs to run the design lint with approval. If it passes, tick T006.
+
+HUNT_RESULT: BLOCKED

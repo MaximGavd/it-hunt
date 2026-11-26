@@ -65,3 +65,18 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-26 11:37  PARTIAL 023 Phase 1: List, editor and preview: verified work merged, the rest needs a human
 - 2026-11-26 11:37  VERIFIED BY HAND: nine check-only tasks ticked (008 T006, 010 T005, 011 T007, 014 T002, 015 T005, 017 T004, 018 T005, 022 T003, 023 T003). Agents could not run the design lint (approval prompt); the driver's check pass is green on the branch.
 - 2026-11-26 15:32  APPROVED the parked redesign decisions (hunt/decisions.md, Approved decisions); budget raised to 40 KB; phases unparked
+- 2026-11-26 15:33  BLOCKED 012 Phase 3: Similar jobs (branch hunt/012-p3 kept)
+- 2026-11-26 15:35  GREEN 012 Phase 4: Share button
+- 2026-11-26 15:36  GREEN 013 Phase 1: Layout and form
+- 2026-11-26 15:37  BLOCKED 013 Phase 1: Layout and form (branch hunt/013-p1 kept)
+- 2026-11-26 15:38  GREEN 013 Phase 2: Board wording
+- 2026-11-26 15:39  GREEN 016 Phase 1: Form
+- 2026-11-26 15:40  BLOCKED 016 Phase 2: Checks (branch hunt/016-p2-2 kept)
+- 2026-11-26 15:44  GREEN 016 Phase 3: Profile strength and suggestions
+- 2026-11-26 15:45  GREEN 016 Phase 4: Board wording
+- 2026-11-26 15:47  BLOCKED 020 Phase 2: Preview and matching check (branch hunt/020-p2 kept)
+- 2026-11-26 15:48  GREEN 021 Phase 2: List and detail
+- 2026-11-26 15:49  BLOCKED 021 Phase 2: List and detail (branch hunt/021-p2 kept)
+- 2026-11-26 15:51  GREEN 022 Phase 2: Logo upload
+- 2026-11-26 15:53  GREEN 022 Phase 3: Board wording
+- 2026-11-26 15:54  GREEN 023 Phase 2: Board wording
