@@ -583,6 +583,12 @@
       "outcome": "GREEN",
       "phase": 3,
       "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:36",
+      "outcome": "LIMIT",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
     }
   ],
   "redesign_done": [],

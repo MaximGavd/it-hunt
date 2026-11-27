@@ -121,3 +121,5 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 23:18  PARTIAL 028 Phase 1: Search equivalence: verified work merged, the rest needs a human
 - 2026-11-27 23:26  PARTIAL 028 Phase 2: Vacancy terms: verified work merged, the rest needs a human
 - 2026-11-27 23:33  GREEN 028 Phase 3: Candidate match detail
+- 2026-11-27 23:36  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4 kept for inspection, the phase restarts from scratch
+- 2026-11-27 23:36  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4 kept)

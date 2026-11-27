@@ -4,10 +4,10 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-27 23:33
-- **State:** stopped: phase cap reached (3); resume to continue
+- **Updated:** 2026-11-27 23:36
+- **State:** stopped: usage limit hit during 028-pilot-job-search phase 4; run the resume command again after the window resets
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
-- **Next phase:** specs/028-pilot-job-search, ## Phase 4: Review [single], tasks T005
+- **Next phase:** specs/028-pilot-job-search, ## Phase 4: Guarded partial-word search [full], tasks T006
 - **Resume:** from the main checkout, `python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24`. A phase that was cut off by the usage limit restarts from scratch.
 - **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, `hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.
 
@@ -47,7 +47,7 @@ Rules for whoever continues (a person, another Claude session, or another model)
 | specs/025-multi-work-type | 7/7 | 2 |
 | specs/026-register-role-choice | 5/5 | 2 |
 | specs/027-design-restore | 5/5 |  |
-| specs/028-pilot-job-search | 4/5 | 1, 2 |
+| specs/028-pilot-job-search | 4/6 | 1, 2 |
 | specs/029-pilot-profile-privacy | 0/3 |  |
 | specs/030-pilot-introductions | 0/4 |  |
 | specs/031-pilot-interviews | 0/4 |  |
@@ -99,3 +99,4 @@ Details and options are in `hunt/decisions.md`.
 - 2026-11-27 23:18 | 028-pilot-job-search phase 1: Search equivalence | PARTIAL | ticked T001 | commit 04077fc | note: partial: decision at 028 Phase 1: Search equivalence
 - 2026-11-27 23:26 | 028-pilot-job-search phase 2: Vacancy terms | PARTIAL | ticked T002, T003 | commit 8f63a76 | note: partial: blocker at 028 Phase 2: Vacancy terms
 - 2026-11-27 23:33 | 028-pilot-job-search phase 3: Candidate match detail | GREEN | ticked T004 | commit 909d112
+- 2026-11-27 23:36 | 028-pilot-job-search phase 4: Guarded partial-word search | LIMIT

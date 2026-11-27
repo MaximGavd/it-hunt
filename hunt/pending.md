@@ -1,6 +1,6 @@
 # hunt pending
 
-Written by `scripts/hunt/run.py` (updated 2026-11-27 23:33). Everything above the last heading is regenerated; the last section is hand-maintained.
+Written by `scripts/hunt/run.py` (updated 2026-11-27 23:36). Everything above the last heading is regenerated; the last section is hand-maintained.
 
 ## Waiting for a human decision
 
@@ -65,10 +65,10 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 ### Approvals that are always yours
 
 - Merge `hunt/2026-11-26` into `dev` through a pull request. Nothing is ever pushed or merged for you.
-- Kept phase branches to inspect, then delete (24): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9, hunt/026-p1, hunt/026-p2
+- Kept phase branches to inspect, then delete (25): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9, hunt/026-p1, hunt/026-p2, hunt/028-p4
 - Protected files changed since the baseline lock: none. Re-lock with `run.py lock` only after you reviewed them.
 
-## Specced but not finished (16 tasks)
+## Specced but not finished (17 tasks)
 
 - 005-automatic-language-translation phase 3 T021: Run `php artisan i18n:fill --locale=ro,ru` for P1 keys + Laravel PHP groups; review and commit `lang/` diff; `i18n:check` green (FR-411/413, SC-401).
 - 005-automatic-language-translation phase 5 T038: Run `i18n:fill` for P2 keys; review and commit `lang/` diff; `i18n:check` green (FR-411/414, SC-409).
@@ -85,9 +85,13 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - 003-php-deprecation-cleanup phase 6 T021: SEO pass: confirm crawlers receive a standards-mode document from its first byte and
 - 003-php-deprecation-cleanup phase 6 T022: Sweep every route class — an HTML page, a structured payload, and the `/up` health
 - 003-php-deprecation-cleanup phase 6 T023: Run quickstart.md verification (steps 1–8) end-to-end.
-- 028-pilot-job-search phase 4 T005: Exercise search, editor and vacancy details at desktop and mobile sizes, check accessibility and compare the C2 board at 1440 px; document any unavail
+- 028-pilot-job-search phase 4 T006: Implement the user's approved guarded partial-word search, preserving the old behavior where safe, and verify `develop`/`developer`, `front`/`frontend
+- 028-pilot-job-search phase 5 T005: Exercise search, editor and vacancy details at desktop and mobile sizes, check accessibility and compare the C2 board at 1440 px; document any unavail
 
 ## Not specced yet (hand-maintained; the driver keeps this part)
+
+
+
 
 
 
