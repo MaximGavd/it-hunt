@@ -4,10 +4,10 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-27 02:24
-- **State:** running (if no `run.py` process is alive, treat it as stopped)
+- **Updated:** 2026-11-27 08:02
+- **State:** stopped: nothing runnable is left (every remaining phase is done or parked)
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
-- **Next phase:** specs/027-design-restore, ## Phase 3: Review [single], tasks T004
+- **Next phase:** nothing runnable is left
 - **Resume:** from the main checkout, `python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24`. A phase that was cut off by the usage limit restarts from scratch.
 - **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, `hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.
 
@@ -44,9 +44,9 @@ Rules for whoever continues (a person, another Claude session, or another model)
 | specs/022-redesign-company | 5/5 |  |
 | specs/023-redesign-templates | 4/4 |  |
 | specs/024-redesign-fidelity | 17/17 |  |
-| specs/025-multi-work-type | 6/7 | 2 |
-| specs/026-register-role-choice | 3/5 | 2 |
-| specs/027-design-restore | 3/5 |  |
+| specs/025-multi-work-type | 7/7 | 2 |
+| specs/026-register-role-choice | 5/5 | 2 |
+| specs/027-design-restore | 5/5 |  |
 
 ## Waiting for a human (15 parked phases)
 
@@ -89,3 +89,4 @@ Details and options are in `hunt/decisions.md`.
 - 2026-11-27 02:18 | 026-register-role-choice phase 3: Checks | GREEN | ticked T005 | commit 5cae3f7
 - 2026-11-27 02:21 | 027-design-restore phase 1: Home | GREEN | ticked T001, T002 | commit 277d497
 - 2026-11-27 02:24 | 027-design-restore phase 2: Dashboard | GREEN | ticked T003 | commit 3d8da76
+- 2026-11-27 08:02 | 027-design-restore phase 4: Checks | GREEN | ticked T005 | commit 5a06d2a

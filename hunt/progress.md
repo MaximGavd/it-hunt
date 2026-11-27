@@ -117,3 +117,4 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 02:21  GREEN 027 Phase 1: Home
 - 2026-11-27 02:24  GREEN 027 Phase 2: Dashboard
 - 2026-11-27 02:27  GREEN 027 Phase 3: Review (committed and merged by hand: the driver crashed on 'git add' with the ignored .playwright-cli exclude; fixed in run.py)
+- 2026-11-27 08:02  GREEN 027 Phase 4: Checks

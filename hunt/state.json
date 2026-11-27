@@ -559,6 +559,12 @@
       "outcome": "GREEN",
       "phase": 2,
       "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 08:02",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/027-design-restore"
     }
   ],
   "redesign_done": [],

@@ -1,8 +1,8 @@
 # hunt-run summary
 
-Written 2026-11-27 00:19 on hunt/2026-11-26.
+Written 2026-11-27 08:02 on hunt/2026-11-26.
 
-Phases merged this run (green or partial): 4
+Phases merged this run (green or partial): 1
 
 ## Skipped phases (needs a human; later phases still ran)
 
@@ -20,5 +20,6 @@ Phases merged this run (green or partial): 4
 - specs/020-redesign-vacancy-editor, phase 2: blocker at 020 Phase 2: Preview and matching check
 - specs/021-redesign-pipeline, phase 2: blocker at 021 Phase 2: List and detail
 - specs/025-multi-work-type, phase 2: partial: decision at 025 Phase 2: Readers
+- specs/026-register-role-choice, phase 2: decision at 026 Phase 2: Page
 
 Nothing was pushed or merged into dev. Review this branch, then open the pull request yourself.
