@@ -21,6 +21,10 @@ sourcing, billing, pricing, spending limits, or payment-related interface.
   grounded in saved candidate and vacancy data, without revealing private candidate data publicly.
 - AC-5: Existing filters, guest search and applications continue to work, with accessible,
   responsive loading, empty and error states.
+- AC-6: Preserve guarded partial-word search, including `develop` → `developer`, `front` →
+  `frontend`, and `type` → `typescript`, while keeping Java and JavaScript distinct in both
+  directions. Rank exact matches above partial matches and preserve equivalent frontend spellings.
+  The user approved this on 2026-11-27. Do not expand other synonyms without a product decision.
 
 ## Page card
 

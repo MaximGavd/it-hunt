@@ -13,6 +13,10 @@
 **Goal**: explain known matches and unknown conditions from actual saved data.
 - [X] T004 [tier: full] Show matched conditions separately from clarification-needed terms for signed-in candidates without exposing private data to guests; test unknown, mismatched and unauthenticated cases (AC-4, AC-5).
 
-## Phase 4: Review
+## Phase 4: Guarded partial-word search
+**Goal**: restore useful partial-word search without conflating Java and JavaScript.
+- [ ] T006 [tier: full] Implement the user's approved guarded partial-word search, preserving the old behavior where safe, and verify `develop`/`developer`, `front`/`frontend`, `type`/`typescript`, exact-before-partial ordering, equivalent frontend spellings, Java/JavaScript in both directions, filters and pagination with regression tests (AC-1, AC-5, AC-6). Do not expand unrelated synonyms.
+
+## Phase 5: Review
 **Goal**: verify the pilot search experience against C2.
 - [ ] T005 [tier: single] Exercise search, editor and vacancy details at desktop and mobile sizes, check accessibility and compare the C2 board at 1440 px; document any unavailable board reference rather than claiming a visual pass (AC-1–AC-5).

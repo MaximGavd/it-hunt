@@ -1,5 +1,11 @@
 # hunt decisions
 
+## 2026-11-27 — Guarded partial-word search
+Status: APPROVED
+The user approved restoring guarded partial-word search while keeping Java distinct from JavaScript
+in both directions. Implement and verify this in 028 T006. The separate questions about additional
+synonyms and plural/suffix expansion remain open unless addressed by the approved partial behavior.
+
 ## Pilot scope and privacy — 2026-11-27
 Status: PARTIALLY RESOLVED
 The user excludes paid sourcing and other paid HR functionality, including fees, invoices, payment
