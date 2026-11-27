@@ -13,6 +13,12 @@ use Illuminate\Support\Collection;
  * (title/skills/technologies/description), which already satisfies the
  * "React → Frontend Engineer" requirement because related roles list the
  * technology in their stack. Results are labeled ai=false in fallback (FR-046).
+ *
+ * Spec 028 (AC-1): the query and the vacancy text are matched by whole token
+ * after one normalization (SearchText), so "frontend", "front-end" and
+ * "front end" return the same vacancies in the same order and "java" never
+ * matches "javascript". Vacancies with exact token hits rank above ones that
+ * only have a related form (react / reactjs / react.js).
  */
 class SemanticSearch
 {
@@ -48,12 +54,13 @@ class SemanticSearch
 
         $this->applyFilters($builder, $filters);
 
-        $terms = $this->terms($query);
+        $terms = SearchText::terms($query);
 
         if ($terms !== []) {
+            // SQL only narrows to candidates; the token match below decides.
             $builder->where(function ($outer) use ($terms) {
                 foreach ($terms as $term) {
-                    $like = '%'.mb_strtolower($term).'%';
+                    $like = SearchText::likePattern($term);
                     $outer->orWhere(function ($q) use ($like) {
                         $q->whereRaw('lower(title) like ?', [$like])
                             ->orWhereRaw('lower(description) like ?', [$like])
@@ -68,7 +75,10 @@ class SemanticSearch
 
         // `$matches` arrives newest first, and the sorts below are stable, so that order is the tie-break.
         $matches = $matches
-            ->map(fn (Vacancy $v) => ['vacancy' => $v, 'relevance' => $terms !== [] ? $this->relevance($v, $terms) : null])
+            ->map(fn (Vacancy $v) => ['vacancy' => $v] + ($terms !== []
+                ? $this->relevance($v, $terms)
+                : ['relevance' => null, 'exact' => 0]))
+            ->when($terms !== [], fn (Collection $rows) => $rows->filter(fn (array $row) => $row['relevance'] > 0))
             ->values();
 
         $matches = match ($sort) {
@@ -78,7 +88,10 @@ class SemanticSearch
             self::SORT_SALARY => $matches
                 ->sortByDesc(fn (array $row) => (float) ($row['vacancy']->salary_max ?? $row['vacancy']->salary_min ?? -1))
                 ->values(),
-            default => $terms !== [] ? $matches->sortByDesc('relevance')->values() : $matches,
+            // Exact-token hits first, then weighted relevance; the newest-first order breaks ties.
+            default => $terms !== []
+                ? $matches->sortBy([['exact', 'desc'], ['relevance', 'desc']])->values()
+                : $matches,
         };
 
         $total = $matches->count();
@@ -127,39 +140,33 @@ class SemanticSearch
         }
     }
 
-    /** Weighted term-hit relevance over structured fields (title > skills/stack > description). */
-    private function relevance(Vacancy $vacancy, array $terms): float
+    /**
+     * Weighted term-hit relevance over structured fields (title > skills/stack > description),
+     * matched by whole token. A related form (reactjs for react) counts half.
+     *
+     * @return array{relevance: float, exact: int} `exact` = terms with an exact token hit somewhere
+     */
+    private function relevance(Vacancy $vacancy, array $terms): array
     {
-        $title = mb_strtolower($vacancy->title);
-        $description = mb_strtolower($vacancy->description ?? '');
-        $skills = array_map('mb_strtolower', array_map('strval', $vacancy->required_skills ?? []));
-        $stack = array_map('mb_strtolower', array_map('strval', $vacancy->technologies ?? []));
+        $title = SearchText::tokens($vacancy->title);
+        $description = SearchText::tokens($vacancy->description ?? '');
+        $skills = array_merge([], ...array_map(fn ($skill) => SearchText::tokens((string) $skill), $vacancy->required_skills ?? []));
+        $stack = array_merge([], ...array_map(fn ($tech) => SearchText::tokens((string) $tech), $vacancy->technologies ?? []));
 
         $score = 0.0;
+        $exact = 0;
         foreach ($terms as $term) {
-            $t = mb_strtolower($term);
-            if (str_contains($title, $t)) {
-                $score += 3.0;
+            $best = 0;
+            foreach ([[$title, 3.0], [$skills, 2.0], [$stack, 2.0], [$description, 1.0]] as [$tokens, $weight]) {
+                $kind = SearchText::match($tokens, $term);
+                $score += $weight * $kind / 2;
+                $best = max($best, $kind);
             }
-            foreach ($skills as $skill) {
-                if (str_contains($skill, $t)) {
-                    $score += 2.0;
-                    break;
-                }
-            }
-            foreach ($stack as $tech) {
-                if (str_contains($tech, $t)) {
-                    $score += 2.0;
-                    break;
-                }
-            }
-            if (str_contains($description, $t)) {
-                $score += 1.0;
-            }
+            $exact += $best === 2 ? 1 : 0;
         }
 
         // Normalize to 0..1 (max possible = 8 per term).
-        return round($score / (count($terms) * 8.0), 4);
+        return ['relevance' => round($score / (count($terms) * 8.0), 4), 'exact' => $exact];
     }
 
     private function present(Vacancy $vacancy, ?float $relevance): array
@@ -210,15 +217,5 @@ class SemanticSearch
         $broader = __('Try a broader term, e.g. "developer"');
 
         return array_merge([$broader], $popular);
-    }
-
-    /** @return list<string> */
-    private function terms(?string $query): array
-    {
-        if ($query === null || trim($query) === '') {
-            return [];
-        }
-
-        return array_values(array_filter(preg_split('/[\s,\/]+/', trim($query)) ?: [], fn ($t) => mb_strlen($t) >= 2));
     }
 }

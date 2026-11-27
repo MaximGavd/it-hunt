@@ -179,6 +179,96 @@ class SearchTest extends TestCase
             ->where('applied_filters.sort', 'relevance'));
     }
 
+    /** Spec 028 AC-1: no React/Java wording in these, so only the frontend token can match. */
+    private function makeFrontendScenario(): void
+    {
+        $company = $this->makeCompany();
+        $plain = fn (array $attributes) => array_merge(
+            ['required_skills' => ['CSS'], 'technologies' => ['CSS'], 'description' => 'Ship interfaces.'],
+            $attributes,
+        );
+
+        $this->makeVacancy($company, $plain(['title' => 'Front End Developer', 'seniority' => 'senior', 'published_at' => now()->subDays(4)]));
+        $this->makeVacancy($company, $plain(['title' => 'Front-End Engineer', 'seniority' => 'junior', 'published_at' => now()->subDays(3)]));
+        $this->makeVacancy($company, $plain(['title' => 'Frontend Lead', 'seniority' => 'senior', 'published_at' => now()->subDays(2)]));
+        $this->makeVacancy($company, $plain(['title' => 'Web Developer', 'description' => 'Owns the front-end of our product.', 'published_at' => now()->subDays(1)]));
+        $this->makeVacancy($company, $plain(['title' => 'Backend Engineer', 'description' => 'Server APIs only.']));
+    }
+
+    public function test_frontend_spellings_return_the_same_vacancies_in_the_same_order(): void
+    {
+        $this->makeFrontendScenario();
+
+        $expected = $this->sortedTitles('/jobs?q=frontend');
+
+        $this->assertEqualsCanonicalizing(
+            ['Front End Developer', 'Front-End Engineer', 'Frontend Lead', 'Web Developer'],
+            $expected,
+        );
+        $this->assertSame('Web Developer', end($expected), 'a description-only hit ranks below title hits');
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=front-end'));
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=front+end'));
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=Front%20End'));
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=FRONT-END'));
+    }
+
+    public function test_frontend_spellings_stay_equivalent_with_filters_and_sorts(): void
+    {
+        $this->makeFrontendScenario();
+
+        foreach (['', '&sort=newest', '&sort=salary'] as $extra) {
+            $expected = $this->sortedTitles('/jobs?q=frontend&seniority=senior'.$extra);
+
+            $this->assertEqualsCanonicalizing(['Front End Developer', 'Frontend Lead'], $expected);
+            $this->assertSame($expected, $this->sortedTitles('/jobs?q=front-end&seniority=senior'.$extra));
+            $this->assertSame($expected, $this->sortedTitles('/jobs?q=front+end&seniority=senior'.$extra));
+        }
+    }
+
+    public function test_frontend_spellings_combine_with_other_terms_identically(): void
+    {
+        $this->makeFrontendScenario();
+
+        $expected = $this->sortedTitles('/jobs?q=frontend+developer');
+
+        $this->assertSame('Front End Developer', $expected[0]);
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=front-end+developer'));
+        $this->assertSame($expected, $this->sortedTitles('/jobs?q=front+end+developer'));
+    }
+
+    public function test_java_never_aliases_javascript(): void
+    {
+        $company = $this->makeCompany();
+        $this->makeVacancy($company, ['title' => 'Java Developer', 'required_skills' => ['Java', 'Spring'], 'technologies' => ['Java'], 'description' => 'Backend services.']);
+        $this->makeVacancy($company, ['title' => 'JavaScript Developer', 'required_skills' => ['JavaScript'], 'technologies' => ['JavaScript'], 'description' => 'Browser apps.']);
+
+        $this->assertSame(['Java Developer'], $this->sortedTitles('/jobs?q=java'));
+        $this->assertSame(['JavaScript Developer'], $this->sortedTitles('/jobs?q=javascript'));
+        $this->assertSame(['Java Developer'], $this->sortedTitles('/jobs?q=JAVA'));
+    }
+
+    public function test_exact_matches_rank_above_related_forms(): void
+    {
+        $company = $this->makeCompany();
+        // Related form (reactjs) everywhere, newest and best weighted, versus an exact mention in the description only.
+        $this->makeVacancy($company, [
+            'title' => 'ReactJS Developer',
+            'required_skills' => ['ReactJS'],
+            'technologies' => ['React.js'],
+            'description' => 'Ship interfaces.',
+            'published_at' => now(),
+        ]);
+        $this->makeVacancy($company, [
+            'title' => 'Web Developer',
+            'required_skills' => ['CSS'],
+            'technologies' => ['CSS'],
+            'description' => 'Some React exposure.',
+            'published_at' => now()->subDays(5),
+        ]);
+
+        $this->assertSame(['Web Developer', 'ReactJS Developer'], $this->sortedTitles('/jobs?q=react'));
+    }
+
     public function test_no_results_returns_suggestions_not_dead_end(): void
     {
         $company = $this->makeCompany();

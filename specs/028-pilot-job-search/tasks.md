@@ -2,7 +2,7 @@
 
 ## Phase 1: Search equivalence
 **Goal**: equivalent frontend spellings behave identically without broadening Java to JavaScript.
-- [ ] T001 [tier: full] Add deterministic token-aware search normalization and ranking for the C2 equivalence examples, preserve filters and existing semantic fallback, and add regression tests for equivalent ordering and Java versus JavaScript (AC-1, AC-5).
+- [X] T001 [tier: full] Add deterministic token-aware search normalization and ranking for the C2 equivalence examples, preserve filters and existing semantic fallback, and add regression tests for equivalent ordering and Java versus JavaScript (AC-1, AC-5).
 
 ## Phase 2: Vacancy terms
 **Goal**: store and display truthful pilot vacancy terms without paid sourcing.
