@@ -1,8 +1,8 @@
 # hunt-run summary
 
-Written 2026-11-27 23:47 on hunt/2026-11-26.
+Written 2026-11-28 00:35 on hunt/2026-11-26.
 
-Phases merged this run (green or partial): 0
+Phases merged this run (green or partial): 1
 
 ## Skipped phases (needs a human; later phases still ran)
 
@@ -23,5 +23,15 @@ Phases merged this run (green or partial): 0
 - specs/026-register-role-choice, phase 2: decision at 026 Phase 2: Page
 - specs/028-pilot-job-search, phase 1: partial: decision at 028 Phase 1: Search equivalence
 - specs/028-pilot-job-search, phase 2: partial: blocker at 028 Phase 2: Vacancy terms
+- specs/028-pilot-job-search, phase 4: partial: blocker at 028 Phase 4: Guarded partial-word search
+- specs/028-pilot-job-search, phase 5: blocker at 028 Phase 5: Review
+- specs/029-pilot-profile-privacy, phase 1: Phase 1 has a needs-human task
+- specs/029-pilot-profile-privacy, phase 2: Phase 2 has a needs-human task
+- specs/030-pilot-introductions, phase 1: Phase 1 has a needs-human task
+- specs/030-pilot-introductions, phase 2: Phase 2 has a needs-human task
+- specs/030-pilot-introductions, phase 3: Phase 3 has a needs-human task
+- specs/031-pilot-interviews, phase 1: Phase 1 has a needs-human task
+- specs/031-pilot-interviews, phase 2: Phase 2 has a needs-human task
+- specs/031-pilot-interviews, phase 3: Phase 3 has a needs-human task
 
 Nothing was pushed or merged into dev. Review this branch, then open the pull request yourself.

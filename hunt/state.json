@@ -601,6 +601,18 @@
       "outcome": "LIMIT",
       "phase": 4,
       "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-28 00:32",
+      "outcome": "PARTIAL",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-28 00:35",
+      "outcome": "BLOCKED",
+      "phase": 5,
+      "slice": "specs/028-pilot-job-search"
     }
   ],
   "redesign_done": [],
@@ -643,7 +655,23 @@
     },
     "specs/028-pilot-job-search": {
       "1": "partial: decision at 028 Phase 1: Search equivalence",
-      "2": "partial: blocker at 028 Phase 2: Vacancy terms"
+      "2": "partial: blocker at 028 Phase 2: Vacancy terms",
+      "4": "partial: blocker at 028 Phase 4: Guarded partial-word search",
+      "5": "blocker at 028 Phase 5: Review"
+    },
+    "specs/029-pilot-profile-privacy": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task"
+    },
+    "specs/030-pilot-introductions": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task",
+      "3": "Phase 3 has a needs-human task"
+    },
+    "specs/031-pilot-interviews": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task",
+      "3": "Phase 3 has a needs-human task"
     }
   },
   "tests_baseline": 62

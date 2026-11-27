@@ -1042,3 +1042,36 @@ s outside hour/day/month/year and gross/net.
 **8. Next:** Phase 3, "Candidate match detail", with 1 task (T004). A person or a later run needs to check three things in a browser: the editor's "Work and hiring" section and the period/basis selects, the "Vacancy terms" card with "Not stated" on an old vacancy, and the hero salary text with and without period and basis. Nothing was committed.
 
 HUNT_RESULT: BLOCKED
+
+## 2026-11-28 00:32, 028 Phase 4: Guarded partial-word search (blocker)
+
+**Spec & phase:** `specs/028-pilot-job-search` — Phase 4, “Guarded partial-word search.” No explicit checkpoint is defined in the spec.
+
+**Task:** T006 is checked. The guarded prefix behavior and requested regression cases were implemented and exercised.
+
+**Files changed:**
+
+- T006: `app/Services/Search/SearchText.php`, `tests/Feature/SearchTest.php`, and the T006 checkbox in `tasks.md`.
+- Tester finding: `regression.md` received Finding 3. Finding 1 remains marked Open; the tester reported that the repository hook rejected updating its state.
+
+**Independent verdicts:**
+
+- **AC-1 — PASS.** The tester ran `php artisan test --filter='SearchTest' tests/Feature/SearchTest.php`; it reported exit 0, 17 tests, and 446 assertions, covering equivalent frontend spellings, Java/JavaScript separation, exact-match ordering, and filters.
+- **AC-6 — PASS.** The same run covered the three required partial-word examples, exact-before-partial ordering, filters, and pagination.
+- **AC-5 — BLOCKED.** That suite does not verify rendered loading, empty, or error states at desktop and mobile sizes, accessibility, or application flows. Finding 3 records the missing evidence. There is no `quickstart.md` browser procedure in this spec folder.
+
+No remediation round was used: the remaining issue is blocked verification, not a reported test failure. No git command was run and nothing was committed. The next phase is Phase 5, Review (T005); it was not started.
+
+Memory-informed HUNT constraints were followed; no unverified historical result was used.  
+
+HUNT_RESULT: BLOCKED
+
+## 2026-11-28 00:35, 028 Phase 5: Review (blocker)
+
+Phase 5 is **blocked**. I left T005 unticked because the search, editor, and vacancy details could not be reviewed in a rendered browser at desktop or mobile sizes, and no accessibility or 1440 px visual pass was verified. The C2 HTML board exists, but its exported image is absent. The browser tools were unavailable, although the Laravel server returned HTTP 200 for `/jobs`.
+
+I added the verification limitation to [regression.md](/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt/specs/028-pilot-job-search/regression.md:36). An attempt to move that entry to the end was rejected by the append-only history guard, so it remains in its current position.
+
+Checks: `composer test` passed (92 tests, 4,091 assertions) with 343 deprecations; `npx eslint .` passed; `npm run types` reported 9 errors in `app-search-content.tsx`. I skipped the build because no frontend files changed. No git commands were run.
+
+HUNT_RESULT: BLOCKED

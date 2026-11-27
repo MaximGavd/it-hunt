@@ -127,3 +127,13 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 23:38  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4-2 kept)
 - 2026-11-27 23:47  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4-3 kept for inspection, the phase restarts from scratch
 - 2026-11-27 23:47  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4-3 kept)
+- 2026-11-28 00:32  PARTIAL 028 Phase 4: Guarded partial-word search: verified work merged, the rest needs a human
+- 2026-11-28 00:35  BLOCKED 028 Phase 5: Review (branch hunt/028-p5 kept)
+- 2026-11-28 00:35  SKIP specs/029-pilot-profile-privacy: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/029-pilot-profile-privacy: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 3 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 3 has a needs-human task
