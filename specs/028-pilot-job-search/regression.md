@@ -33,6 +33,24 @@ database by the tester.
 
 **State**: Open
 
+## Finding 3 — AC-5 visual and accessibility states not verified in Phase 4
+
+**Symptom**: The focused search feature suite verifies guest search behavior, filters, and pagination,
+but does not exercise rendered loading, empty, or error states at desktop and mobile sizes or inspect
+their accessibility. Those portions of AC-5 therefore have no Phase 4 verification evidence.
+
+**Location**: Public job search UI; this phase's test artifacts are limited to
+`tests/Feature/SearchTest.php` and the spec folder does not include a `quickstart.md` with a browser
+procedure.
+
+**Reproduction**: `php artisan test --filter='SearchTest' tests/Feature/SearchTest.php` — `Tests: 17 deprecated (446 assertions)`; the suite has no rendered browser or accessibility assertions.
+
+**Impact**: AC-5 includes accessible, responsive loading, empty, and error states. Phase 4's search
+behavior evidence cannot establish those UI requirements.
+
+**State**: Latent — would require a browser procedure and rendered-page verification; no failure in
+those states was observed.
+
 ## Finding 2 — Phase 3 "How you fit the terms" card not rendered in a browser (BLOCKED step)
 
 **Symptom**: The rendered vacancy page was not inspected as a guest or as a signed-in candidate, so the

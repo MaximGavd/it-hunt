@@ -8,8 +8,8 @@ namespace App\Services\Search;
  *
  * Both the query and the vacancy text go through the same steps, so equivalent
  * spellings ("frontend", "front-end", "front end") reduce to the same token.
- * Matching is whole-token: "java" never matches "javascript". A token that
- * differs only by a `js` / `.js` suffix or a plural `s` is *related*, never exact.
+ * Exact token matches rank above related matches. Guarded prefixes and tokens
+ * that differ only by a `js` / `.js` suffix or plural `s` are related, never exact.
  */
 final class SearchText
 {
@@ -57,7 +57,7 @@ final class SearchText
         return self::COMPOUND_LIKE[$term] ?? '%'.$term.'%'; // tokens never hold % _ or \
     }
 
-    /** 2 = a whole token equals the term, 1 = a token is a related form of it, 0 = no hit. */
+    /** 2 = a whole token equals the term, 1 = a guarded related form, 0 = no hit. */
     public static function match(array $tokens, string $term): int
     {
         if (in_array($term, $tokens, true)) {
@@ -66,12 +66,22 @@ final class SearchText
 
         $base = self::base($term);
         foreach ($tokens as $token) {
-            if (self::base($token) === $base) {
+            if (self::base($token) === $base || self::isGuardedPrefix($term, $token)) {
                 return 1;
             }
         }
 
         return 0;
+    }
+
+    /** Permit useful word-start searches while avoiding short and Java/JavaScript collisions. */
+    private static function isGuardedPrefix(string $term, string $token): bool
+    {
+        if (mb_strlen($term) < 4 || $term === 'java' && $token === 'javascript') {
+            return false;
+        }
+
+        return str_starts_with($token, $term);
     }
 
     /** Strip a `js` / `.js` suffix and a plural `s`: react, reactjs and react.js share a base. */

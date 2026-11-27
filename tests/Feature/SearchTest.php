@@ -269,6 +269,44 @@ class SearchTest extends TestCase
         $this->assertSame(['Web Developer', 'ReactJS Developer'], $this->sortedTitles('/jobs?q=react'));
     }
 
+    public function test_guarded_partial_word_search_keeps_exact_hits_first(): void
+    {
+        $company = $this->makeCompany();
+        $plain = fn (string $title) => [
+            'title' => $title,
+            'description' => '',
+            'required_skills' => [],
+            'technologies' => [],
+        ];
+        $this->makeVacancy($company, $plain('Develop Engineer'));
+        $this->makeVacancy($company, $plain('Developer Engineer'));
+        $this->makeVacancy($company, $plain('Front Engineer'));
+        $this->makeVacancy($company, $plain('Frontend Engineer'));
+        $this->makeVacancy($company, $plain('Type Engineer'));
+        $this->makeVacancy($company, $plain('TypeScript Engineer'));
+
+        $this->assertSame(['Develop Engineer', 'Developer Engineer'], $this->sortedTitles('/jobs?q=develop'));
+        $this->assertSame(['Front Engineer', 'Frontend Engineer'], $this->sortedTitles('/jobs?q=front'));
+        $this->assertSame(['Type Engineer', 'TypeScript Engineer'], $this->sortedTitles('/jobs?q=type'));
+    }
+
+    public function test_partial_word_search_preserves_filters_and_pagination(): void
+    {
+        $company = $this->makeCompany();
+        $this->makeVacancy($company, ['title' => 'Develop Engineer', 'seniority' => 'senior']);
+        for ($i = 1; $i <= 6; $i++) {
+            $this->makeVacancy($company, ['title' => "Developer Engineer {$i}", 'seniority' => $i === 6 ? 'junior' : 'senior']);
+        }
+
+        $pageOne = $this->get('/jobs?q=develop&seniority=senior&per_page=5&page=1')->assertOk()->inertiaPage()['props'];
+        $pageTwo = $this->get('/jobs?q=develop&seniority=senior&per_page=5&page=2')->assertOk()->inertiaPage()['props'];
+
+        $this->assertSame(6, $pageOne['meta']['total']);
+        $this->assertCount(5, $pageOne['results']);
+        $this->assertCount(1, $pageTwo['results']);
+        $this->assertSame('Develop Engineer', $pageOne['results'][0]['title']);
+    }
+
     public function test_no_results_returns_suggestions_not_dead_end(): void
     {
         $company = $this->makeCompany();

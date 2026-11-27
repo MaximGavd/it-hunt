@@ -15,7 +15,7 @@
 
 ## Phase 4: Guarded partial-word search
 **Goal**: restore useful partial-word search without conflating Java and JavaScript.
-- [ ] T006 [tier: full] Implement the user's approved guarded partial-word search, preserving the old behavior where safe, and verify `develop`/`developer`, `front`/`frontend`, `type`/`typescript`, exact-before-partial ordering, equivalent frontend spellings, Java/JavaScript in both directions, filters and pagination with regression tests (AC-1, AC-5, AC-6). Do not expand unrelated synonyms.
+- [X] T006 [tier: full] Implement the user's approved guarded partial-word search, preserving the old behavior where safe, and verify `develop`/`developer`, `front`/`frontend`, `type`/`typescript`, exact-before-partial ordering, equivalent frontend spellings, Java/JavaScript in both directions, filters and pagination with regression tests (AC-1, AC-5, AC-6). Do not expand unrelated synonyms.
 
 ## Phase 5: Review
 **Goal**: verify the pilot search experience against C2.
