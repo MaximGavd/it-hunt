@@ -37,3 +37,10 @@ per page. Written by hunt-add on 2026-11-26. Tier is per slice; a task can overr
 - specs/025-multi-work-type tier=full
 - specs/026-register-role-choice tier=full
 - specs/027-design-restore tier=single
+
+The unpaid pilot, requested 2026-11-27. Paid sourcing, billing and payment are out of scope.
+
+- specs/028-pilot-job-search tier=full
+- specs/029-pilot-profile-privacy tier=full
+- specs/030-pilot-introductions tier=full
+- specs/031-pilot-interviews tier=full

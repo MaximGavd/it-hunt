@@ -1,5 +1,15 @@
 # hunt decisions
 
+## Pilot scope and privacy — 2026-11-27
+Status: PARTIALLY RESOLVED
+The user excludes paid sourcing and other paid HR functionality, including fees, invoices, payment
+tracking and spending limits. Free candidate discovery and invitations remain in scope.
+The user confirmed that "Open to offers" is off by default for both existing and new candidates.
+Human review remains necessary for the personal-data handling, existing-application exclusions,
+retention, revocation and pause behavior in 029 T001; introduction disclosure, abuse protection and
+terms changes in 030 T001; and interview scheduling and notifications in 031 T001. These phases are
+marked [needs-human] and must not be bypassed by the unattended run.
+
 Open items the unattended run cannot settle. The run appends here and skips every phase that depends
 on the item. Answer by editing the status and the answer; then re-run.
 
