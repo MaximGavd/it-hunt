@@ -260,6 +260,123 @@ export function vacancyTermRows(
     return rows;
 }
 
+export type ConditionStatus = 'matched' | 'mismatched' | 'clarify';
+
+/** One item of the `conditions` prop (spec 028 AC-4); only ever sent to the signed-in candidate. */
+export interface VacancyCondition {
+    id: string;
+    status: ConditionStatus;
+    vacancy: string | number | boolean | string[] | null;
+    profile: string[] | null;
+    /** Why a `clarify` item is open: `vacancy_unstated`, `profile_unstated` or `profile_unknown`; `null` otherwise. */
+    reason: string | null;
+}
+
+export type VacancyConditions = Partial<Record<ConditionStatus, VacancyCondition[]>>;
+
+export interface ConditionRow {
+    id: string;
+    label: string;
+    /** One sentence saying what was compared, or what is missing for a clarification. */
+    text: string;
+}
+
+export interface ConditionGroup {
+    status: ConditionStatus;
+    title: string;
+    rows: ConditionRow[];
+}
+
+const CONDITION_LABELS: Record<string, string> = {
+    work_type: 'Work format',
+    office_days: 'Office days',
+    work_from_moldova: 'Work from Moldova',
+    team_languages: 'Team languages',
+    interview_languages: 'Interview languages',
+    salary: 'Salary',
+};
+
+const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map((item) => String(item)) : []);
+
+/** The vacancy side of a condition as words, e.g. "2 days a week" or "English, Romanian". */
+function vacancyValueText(condition: VacancyCondition, t: TranslateFn): string {
+    const value = condition.vacancy;
+
+    switch (condition.id) {
+        case 'work_type':
+            return typeof value === 'string' ? vacancyTagLabel(value, t) : '';
+        case 'office_days':
+            return value === 0
+                ? t('No office days')
+                : typeof value === 'number'
+                  ? value === 1
+                      ? t(':count day a week', { count: value })
+                      : t(':count days a week', { count: value })
+                  : '';
+        case 'work_from_moldova':
+            return value === true ? t('Permitted') : value === false ? t('Not permitted') : '';
+        default:
+            return asList(value).join(', ');
+    }
+}
+
+function profileValueText(condition: VacancyCondition, t: TranslateFn): string {
+    const list = asList(condition.profile);
+
+    return condition.id === 'work_type' || condition.id === 'office_days' ? list.map((item) => vacancyTagLabel(item, t)).join(', ') : list.join(', ');
+}
+
+/** The sentence for one open item, named by why it is open and never by a guessed value. */
+function clarifyText(condition: VacancyCondition, t: TranslateFn): string {
+    if (condition.reason === 'vacancy_unstated') {
+        return t('The employer has not stated this.');
+    }
+    if (condition.reason === 'profile_unstated') {
+        return t('Your profile does not say this yet.');
+    }
+
+    return condition.id === 'salary'
+        ? t('Your saved salary expectation has no currency, period or gross or net basis, so it cannot be compared.')
+        : t('Your profile does not store this, so ask the employer.');
+}
+
+/**
+ * The three groups of the "How you fit the terms" card (spec 028 AC-4): what matches the saved
+ * profile, what differs from it, and what needs clarification, in that order. Empty groups are left
+ * out, and a missing `conditions` prop (a guest, an employer) gives no groups at all. A difference is
+ * worded neutrally and never placed with the open questions.
+ */
+export function conditionGroups(conditions: VacancyConditions | null | undefined, t: TranslateFn): ConditionGroup[] {
+    if (!conditions) return [];
+
+    const titles: Record<ConditionStatus, string> = {
+        matched: t('Matches your profile'),
+        mismatched: t('Differs from your profile'),
+        clarify: t('Needs clarification'),
+    };
+    const groups: ConditionGroup[] = [];
+
+    for (const status of ['matched', 'mismatched', 'clarify'] as const) {
+        const rows = (conditions[status] ?? []).map((condition): ConditionRow => {
+            const label = t(CONDITION_LABELS[condition.id] ?? condition.id);
+            const theirs = vacancyValueText(condition, t);
+            const yours = profileValueText(condition, t);
+            const text =
+                status === 'clarify'
+                    ? [theirs === '' ? null : t('Vacancy: :value.', { value: theirs }), clarifyText(condition, t)]
+                          .filter((part) => part !== null)
+                          .join(' ')
+                    : t('Vacancy: :vacancy. Your profile: :profile.', { vacancy: theirs, profile: yours });
+
+            return { id: condition.id, label, text };
+        });
+
+        if (rows.length > 0) groups.push({ status, title: titles[status], rows });
+    }
+
+    return groups;
+}
+
 export type ApplyPanelState = 'closed' | 'applied' | 'employer' | 'guest' | 'candidate' | 'none';
 
 /** Which side-column state the vacancy page shows: one of the five, closed first (spec 012 T003 to T005). */

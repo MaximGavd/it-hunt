@@ -90,11 +90,13 @@ import { countCell, metaLine, rowActions, topMatchColor, vacancyStatusTone } fro
 import {
     applyPanelState,
     boardTags,
+    conditionGroups,
     factorNotes,
     headerTags,
     salaryTermsText,
     skillMarks,
     vacancyTermRows,
+    type VacancyCondition,
     type VacancyTerms,
 } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
@@ -1373,6 +1375,64 @@ describe('salary terms and vacancy term rows (spec 028 phase 2)', () => {
         expect(rowFor(withTerms({ office_days: 1 }), 'office_days')?.value).toBe('1 day a week');
         expect(rowFor(withTerms({ office_days: 3 }), 'office_days')?.value).toBe('3 days a week');
         expect(rowFor(withTerms({ work_from_moldova: true }), 'work_from_moldova')?.value).toBe('Permitted');
+    });
+});
+
+describe('conditionGroups (spec 028 AC-4)', () => {
+    const echo = (key: string, replacements?: Record<string, string | number>) =>
+        key.replace(/:(\w+)/g, (_token, name: string) => String(replacements?.[name] ?? ''));
+    const condition = (over: Partial<VacancyCondition> & Pick<VacancyCondition, 'id' | 'status'>): VacancyCondition => ({
+        vacancy: null,
+        profile: null,
+        reason: null,
+        ...over,
+    });
+
+    it('gives no groups to a guest or an employer, whose conditions prop is null', () => {
+        expect(conditionGroups(null, echo)).toEqual([]);
+        expect(conditionGroups(undefined, echo)).toEqual([]);
+        expect(conditionGroups({ matched: [], mismatched: [], clarify: [] }, echo)).toEqual([]);
+    });
+
+    it('keeps matched, differing and open items in separate groups, in that order', () => {
+        const groups = conditionGroups(
+            {
+                clarify: [condition({ id: 'work_from_moldova', status: 'clarify', vacancy: true, reason: 'profile_unknown' })],
+                mismatched: [condition({ id: 'team_languages', status: 'mismatched', vacancy: ['German'], profile: ['English'] })],
+                matched: [condition({ id: 'office_days', status: 'matched', vacancy: 2, profile: ['hybrid'] })],
+            },
+            echo,
+        );
+
+        expect(groups.map((group) => group.status)).toEqual(['matched', 'mismatched', 'clarify']);
+        expect(groups.map((group) => group.title)).toEqual(['Matches your profile', 'Differs from your profile', 'Needs clarification']);
+        expect(groups[0].rows[0].text).toBe('Vacancy: 2 days a week. Your profile: Hybrid.');
+        expect(groups[1].rows[0].text).toBe('Vacancy: German. Your profile: English.');
+        expect(groups[1].rows[0].label).toBe('Team languages');
+    });
+
+    it('words open items by why they are open and never as a match', () => {
+        const [group] = conditionGroups(
+            {
+                clarify: [
+                    condition({ id: 'office_days', status: 'clarify', reason: 'vacancy_unstated' }),
+                    condition({ id: 'team_languages', status: 'clarify', vacancy: ['English'], reason: 'profile_unstated' }),
+                    condition({ id: 'salary', status: 'clarify', reason: 'profile_unknown' }),
+                ],
+            },
+            echo,
+        );
+
+        expect(group.status).toBe('clarify');
+        expect(group.rows[0].text).toBe('The employer has not stated this.');
+        expect(group.rows[1].text).toBe('Vacancy: English. Your profile does not say this yet.');
+        expect(group.rows[2].text).toBe('Your saved salary expectation has no currency, period or gross or net basis, so it cannot be compared.');
+    });
+
+    it('treats zero office days as a known value', () => {
+        const [group] = conditionGroups({ matched: [condition({ id: 'office_days', status: 'matched', vacancy: 0, profile: ['remote'] })] }, echo);
+
+        expect(group.rows[0].text).toBe('Vacancy: No office days. Your profile: Remote.');
     });
 });
 

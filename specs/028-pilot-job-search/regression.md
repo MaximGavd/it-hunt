@@ -32,3 +32,32 @@ reverse direction (`react` finds `ReactJS`) works. Read from the code; not exerc
 database by the tester.
 
 **State**: Open
+
+## Finding 2 — Phase 3 "How you fit the terms" card not rendered in a browser (BLOCKED step)
+
+**Symptom**: The rendered vacancy page was not inspected as a guest or as a signed-in candidate, so the
+card's visual hierarchy, responsive layout and screen-reader order are verified from code only. Read
+from `resources/js/pages/vacancy.tsx`: a `section` labelled by its `h2`, one `h3` per group, a `ul`
+of `li` rows, and group meaning carried by heading text ("Matches your profile", "Differs from your
+profile", "Needs clarification"), not by colour. The card is omitted entirely when `conditions` is
+`null` or yields no groups, so a guest sees no card and no empty placeholder.
+
+**Location**: `resources/js/pages/vacancy.tsx` (`data-section="conditions"`), driven by
+`resources/js/lib/vacancy-detail.ts` `conditionGroups()` and
+`app/Http/Controllers/Candidate/VacancyController.php` `conditionsFor()`.
+
+**Reproduction**: Running a local server against a scratch sqlite database (migrate, create a candidate
+with a profile and a published vacancy, `php artisan serve`, then `playwright-cli -s=spec-tester`) was
+denied by the sandbox on 2026-11-27, so the step could not be executed. `playwright-cli` 0.1.22 is
+installed. Precondition to unblock: permission to run `php artisan migrate` and `php artisan serve`
+against a throwaway `DB_DATABASE`, or a seeded dev database and a running server.
+
+**Impact**: Applies to AC-4 (separation shown to the candidate) and the responsive and accessibility
+half of AC-5. The data contract is covered by `tests/Feature/VacancyConditionsTest.php` (10 tests, 250
+assertions, including a guest response that contains no candidate strings) and by the four
+`conditionGroups` vitest cases; the visual result is not. Full `php artisan test` showed 92 passed and
+341 deprecated (PHP 8.5 `PDO::MYSQL_ATTR_SSL_CA`), 0 failed; `npx vitest run` 317 passed; `npm run types`
+9 errors; `npx eslint .` clean; `npm run format:check` 5 files, none of them changed by this phase;
+`npm run build` succeeded.
+
+**State**: Open

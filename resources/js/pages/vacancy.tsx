@@ -21,11 +21,13 @@ import { type SalaryOriginal } from '@/lib/use-display-salary';
 import {
     applyPanelState,
     boardTags,
+    conditionGroups,
     factorNotes,
     skillMarks,
     vacancyTermRows,
     type FactorMatch,
     type SkillState,
+    type VacancyConditions,
     type VacancyTerms,
 } from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
@@ -81,6 +83,8 @@ interface VacancyProps {
     translated: { title: TranslatedField | null; description: TranslatedField | null };
     /** The signed-in candidate's match (spec 009); `null` for a guest, an employer and a candidate without a profile. */
     match?: VacancyMatch | null;
+    /** Terms checked against the signed-in candidate's saved profile (spec 028); `null` for a guest, an employer and a candidate without a profile. */
+    conditions?: VacancyConditions | null;
     /** Up to three other published vacancies that share the most required skills (spec 012). */
     similar?: SimilarJob[];
     alreadyApplied: boolean;
@@ -132,7 +136,17 @@ function SimilarJobCard({ job }: { job: SimilarJob }) {
     );
 }
 
-export default function Vacancy({ vacancy, company, translated, match = null, similar = [], alreadyApplied, canApply, isCandidate }: VacancyProps) {
+export default function Vacancy({
+    vacancy,
+    company,
+    translated,
+    match = null,
+    conditions = null,
+    similar = [],
+    alreadyApplied,
+    canApply,
+    isCandidate,
+}: VacancyProps) {
     const { auth, flash } = usePage<SharedData & { flash?: { success?: string } }>().props;
     const isGuest = !auth?.user;
     const { t, locale } = useT();
@@ -141,6 +155,7 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
     const showLegend = skills.some((skill) => skill.state !== 'unknown');
     const panel = applyPanelState({ status: vacancy.status, alreadyApplied, canApply, isCandidate, isGuest });
     const notes = factorNotes(vacancy, match, t);
+    const fitGroups = conditionGroups(conditions, t);
     const termRows = vacancyTermRows({ salary: vacancy.salary, terms: vacancy.terms }, t);
     const posted = vacancy.published_at ? relativeTime(vacancy.published_at, new Date(), locale) : '';
     const tone = companyTone(company.name);
@@ -394,6 +409,30 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
                                     ))}
                                 </dl>
                             </section>
+
+                            {fitGroups.length > 0 && (
+                                <section aria-labelledby="vacancy-fit-title" className={`${card} flex flex-col gap-4 p-8`} data-section="conditions">
+                                    <h2 id="vacancy-fit-title" className={sectionTitle}>
+                                        {t('How you fit the terms')}
+                                    </h2>
+                                    <p className="text-[13px] text-[#8b8b96]">
+                                        {t('Based on what is saved on your profile and stated on this vacancy.')}
+                                    </p>
+                                    {fitGroups.map((group) => (
+                                        <div key={group.status} className="flex flex-col gap-2" data-condition-group={group.status}>
+                                            <h3 className="text-[15px] font-semibold text-[#e4e4e9]">{group.title}</h3>
+                                            <ul className="flex flex-col gap-2">
+                                                {group.rows.map((row) => (
+                                                    <li key={row.id} className="flex flex-col gap-0.5" data-condition={row.id}>
+                                                        <span className="text-[13px] text-[#8b8b96]">{row.label}</span>
+                                                        <span className="text-[15px] text-[#e4e4e9]">{row.text}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    ))}
+                                </section>
+                            )}
 
                             {company.name && (
                                 <section

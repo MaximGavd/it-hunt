@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
 use App\Models\VacancyView;
 use App\Services\Ai\AiMatchingService;
+use App\Services\Matching\VacancyConditions;
 use App\Services\Translation\ContentTranslator;
 use App\Services\Translation\TranslatableField;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class VacancyController extends Controller
         Vacancy $vacancy,
         ContentTranslator $translator,
         AiMatchingService $matcher,
+        VacancyConditions $conditions,
     ): Response {
         abort_unless(in_array($vacancy->status, ['published', 'closed'], true), 404);
 
@@ -82,6 +84,7 @@ class VacancyController extends Controller
             ],
             ...$translator->deferredProp($request, $fields, $hits, $locale, $client),
             'match' => $match,
+            'conditions' => $this->conditionsFor($request, $conditions, $vacancy),
             'similar' => $this->similarTo($vacancy),
             'alreadyApplied' => $alreadyApplied,
             'canApply' => $vacancy->status === 'published' && ! $alreadyApplied,
@@ -161,6 +164,32 @@ class VacancyController extends Controller
             return $matcher->score($vacancy, $profile)->toProps();
         } catch (Throwable $e) {
             Log::error('Match scoring failed on vacancy page', ['vacancy_id' => $vacancy->id, 'exception' => $e]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Matched, mismatched and clarification-needed terms against the signed-in candidate's saved
+     * profile (spec 028 AC-4), or `null` for guests, employers and candidates without a profile, so
+     * no candidate-derived value is ever sent to anyone else. A failure is logged and never breaks
+     * the page.
+     *
+     * @return array<string, list<array<string, mixed>>>|null
+     */
+    private function conditionsFor(Request $request, VacancyConditions $conditions, Vacancy $vacancy): ?array
+    {
+        $user = $request->user();
+        $profile = $user?->isCandidate() ? $user->candidateProfile : null;
+
+        if ($profile === null) {
+            return null;
+        }
+
+        try {
+            return $conditions->evaluate($vacancy, $profile);
+        } catch (Throwable $e) {
+            Log::error('Condition matching failed on vacancy page', ['vacancy_id' => $vacancy->id, 'exception' => $e]);
 
             return null;
         }

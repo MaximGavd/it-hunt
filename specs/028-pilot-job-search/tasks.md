@@ -11,7 +11,7 @@
 
 ## Phase 3: Candidate match detail
 **Goal**: explain known matches and unknown conditions from actual saved data.
-- [ ] T004 [tier: full] Show matched conditions separately from clarification-needed terms for signed-in candidates without exposing private data to guests; test unknown, mismatched and unauthenticated cases (AC-4, AC-5).
+- [X] T004 [tier: full] Show matched conditions separately from clarification-needed terms for signed-in candidates without exposing private data to guests; test unknown, mismatched and unauthenticated cases (AC-4, AC-5).
 
 ## Phase 4: Review
 **Goal**: verify the pilot search experience against C2.
