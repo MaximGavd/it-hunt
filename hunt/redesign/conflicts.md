@@ -30,3 +30,27 @@ existing rule or schema; it never silently presents the old design as the new on
 | C23 | Pipeline: the sample "Sort: Best match" button, the PDF resume row, the "guest" tag beside a plain name, per-person sample avatars | the resume row was dropped by decision; the server sends a guest name as ":name (guest)" (spec 001, translated), so the board's tag repeats the word; the sort has three server values (score, date, stage) | the button is a menu of Best match, Newest and Stage that reloads the page; no resume row; the guest name keeps its server suffix next to the tag until the controller sends the plain name; avatar tints come from the name; the funnel bars scale against the largest stage (024) |
 | C24 | Company: the hint "Square PNG or SVG, at least 256 px"; the "Company created" step dated "3 Nov" and the review step dated "4 Nov"; "2 open roles" in the preview; a contact line absent from the preview | the logo upload accepts PNG, JPG or WebP up to 2 MB, not SVG (spec 022 T004); the page receives only `verified_at` (no created date, no review date, C5) and no open-role count; the earlier preview listed the contact email and phone | the hint stays "PNG, JPG or WebP, up to 2 MB."; the created and review steps carry no date, only the verified step shows its date and "Publishing unlocked"; the preview meta is size and site only and the contact lines are dropped from it; the awaiting-verification notice stays above the form because the board draws only the verified state (024) |
 | C25 | Response templates: the sample company "Nordlane Software" with initials "NS"; the subtitle does not mention `{vacancy}` and `{company}`; the Save button is 16 px white on `#FB3D46` | the preview must show the signed-in employer's own company with the sample vacancy; the placeholders still work in stored messages; C7 (white on `#FB3D46` under 18.66 px bold is about 3.7:1) | the preview uses the real company name and initials; the subtitle follows the board, so the page no longer explains the placeholders (the preview still fills them); the Save button follows the board at 16 px like the other small cta buttons queued under C7; "Used N times" stays unbuilt (C4) (024) |
+
+## Review 2026-11-27 (spec 027 phase 3)
+
+Home, Dashboard, Register, Login and Profile were opened at 1440 px in the browser (`playwright-cli`, the
+worktree's own build, seeded demo data) and compared with `Main`, `Dashboard`, `Register`, `Login` and
+`Profile` in `docs/design-reference/boards/`. Hero, ranked cards, bell, auth forms and brand panels and the
+profile sections match the boards apart from the points below. None of them needs only CSS or copy, so
+nothing was changed in code.
+
+| # | Board | Differs in the app | Why it was not fixed here |
+|---|---|---|---|
+| R1 | Dashboard top bar: a 360 px search field "Search IT vacancies across Moldova" sits before the bell | the shared top bar shows the sidebar toggle, the page name and the bell, no search field | a search field needs a form that sends to `/jobs?q=` in the shared layout (behaviour, and it appears on every app page); decide whether the shell gets it |
+| R2 | Login: "Remember me" is drawn ticked (red box with a check) | the box starts unticked (`remember: false` in `login.tsx`) | ticking it by default changes how long a session lasts; a human decides |
+| R3 | Home ranked cards: salary reads "€2,800 – €3,600" | cards read "2,800 – 3,800 EUR" in the shared salary format | shared format, already C13 |
+| R4 | Home ranked cards for guests: a match ring and a reason line ("Matches your React, TypeScript and English") | guests see "Sign up to see your match" and no ring | a guest has no score; already the rule in 011 and C11 |
+| R5 | Dashboard "Top matches today": the salary sits before the ring on each row | rows show company, work type, seniority and city, no salary; the ring reads "kw" when no score exists | the match rows carry no salary prop; adding it is a controller change |
+| R6 | Dashboard "My applications": the status bar is split by stage in grey, blue and green | with only applied applications the bar is one grey segment | data-driven, same markup |
+| R7 | Dashboard subtitle "4 new jobs match you above 80% since yesterday." | data-driven lines such as "Track the status of every job you applied to" | no count of new matches exists (C17) |
+
+Notes for the next reviewer:
+- A full-page screenshot shows the app sidebar ending above the page bottom. That is the sticky,
+  viewport-high sidebar, not a layout fault.
+- `public/hot` in this worktree pointed at a Vite dev server of another checkout, so a browser run first
+  showed that checkout's code. The file was moved aside for the review and put back afterwards.

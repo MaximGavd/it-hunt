@@ -11,7 +11,7 @@
 
 ## Phase 3: Review
 **Goal**: record what still differs.
-- [ ] T004 [tier: single] Open Home, Dashboard, Register, Login and Profile in the browser with `playwright-cli`, compare with the matching board files, and append a dated list of remaining visible differences to `hunt/redesign/conflicts.md`. Fix any that need only CSS or copy.
+- [X] T004 [tier: single] Open Home, Dashboard, Register, Login and Profile in the browser with `playwright-cli`, compare with the matching board files, and append a dated list of remaining visible differences to `hunt/redesign/conflicts.md`. Fix any that need only CSS or copy.
 
 ## Phase 4: Checks
 **Goal**: nothing regressed.
