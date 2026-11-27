@@ -123,3 +123,5 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 23:33  GREEN 028 Phase 3: Candidate match detail
 - 2026-11-27 23:36  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4 kept for inspection, the phase restarts from scratch
 - 2026-11-27 23:36  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4 kept)
+- 2026-11-27 23:38  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4-2 kept for inspection, the phase restarts from scratch
+- 2026-11-27 23:38  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4-2 kept)
