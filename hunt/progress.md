@@ -118,3 +118,6 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 02:24  GREEN 027 Phase 2: Dashboard
 - 2026-11-27 02:27  GREEN 027 Phase 3: Review (committed and merged by hand: the driver crashed on 'git add' with the ignored .playwright-cli exclude; fixed in run.py)
 - 2026-11-27 08:02  GREEN 027 Phase 4: Checks
+- 2026-11-27 23:18  PARTIAL 028 Phase 1: Search equivalence: verified work merged, the rest needs a human
+- 2026-11-27 23:26  PARTIAL 028 Phase 2: Vacancy terms: verified work merged, the rest needs a human
+- 2026-11-27 23:33  GREEN 028 Phase 3: Candidate match detail

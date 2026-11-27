@@ -975,3 +975,64 @@ HUNT_RESULT: OPEN_DECISION
   scoping the shared catalogue per page is the real fix and is listed in `hunt/pending.md` as not specced.
 - **025 T004 (profile strength):** option A. The PHP percent keeps its six fields; the work-type row exists in the
   TypeScript checklist only. FR-904 and SC-904 are met by the checklist.
+
+## 2026-11-27 23:18, 028 Phase 1: Search equivalence (decision)
+
+end`) normalizes to `["frontend"]`.
+  - Java never matches JavaScript in either direction.
+  - Exact hits rank above related ones.
+  - The SearchTest suite passes (15 tests) and the full suite shows 92 passed with no failures.
+- **AC-5: BLOCKED.**
+  - Filters, the newest and salary sorts, the `ai=false` fallback, suggestions and pagination are untouched, and their existing tests pass.
+  - Searching by part of a word no longer works. Matching is now whole-token, so `develop` no longer finds `developer`, `front` no longer finds `frontend`, and `type` no longer finds `typescript`. No existing test covered this.
+  - The spec doesn't say whether this is acceptable.
+- **Checks:** no frontend file changed. The tester found types at 9 errors (max 11), eslint at 0 (max 1) and format at 5 warnings (max 13), all within the `hunt/checks.json` ratchet.
+- **Not run:** the tester couldn't run an in-memory database probe because the shell denied writing the scratch file. Its adversarial results come from calling `SearchText` directly and reading the code. Inputs `%`, `_`, an empty string and `...` all behave like an empty query.
+
+**Open decisions for a human:**
+1. **Partial-word search:** allow a guarded prefix or substring match for longer terms, with Java excluded from matching JavaScript, or accept whole-token only.
+   - A guarded match keeps the old behaviour and costs more complex matching rules.
+   - Whole-token only is simpler and stricter, but it removes a search behaviour users may rely on.
+2. **Plural and suffix queries:**
+   - Cause: a query such as `developers` or `reactjs` can't find a vacancy that only says `developer` or `React`, because the SQL prefilter is `%term%`. The reverse direction works.
+   - Fix: it can be fixed together with decision 1 in `SearchText::likePattern()`.
+3. **Synonym coverage:** only the `frontend` compound is normalized, because it is the only example in the spec. Extending it to `backend`, `full stack` or `JS` would change which vacancies match those queries, so it needs a product decision.
+
+**Process notes:** the hunt guard blocked several shell commands (`sed -i`, an inline Python rewrite, and a scratch-file write). The implementer used the edit tools instead. The implementer also ran `php artisan test` because `composer` was denied. Both scope checks were clean, and the tester changed nothing outside `regression.md`.
+
+**Next:** Phase 2: Vacancy terms (T002, T003) is not started. Nothing was committed.
+
+HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-27 23:26, 028 Phase 2: Vacancy terms (blocker)
+
+s outside hour/day/month/year and gross/net.
+  - The old `period ?? 'month'` default is gone, so no period is guessed.
+  - The existing conversion service is reused unchanged, with the original range, the approximate label and the unavailable-rate fallback intact.
+- **AC-3: BLOCKED.**
+  - The save, validation and props tests pass, and the "Not stated" label logic is unit-tested.
+  - The tester could not render the editor form or the "Vacancy terms" card, because the shell denied `which playwright-cli`. There is also no component-render test.
+- **AC-5 (this phase's changes only): PASS.** The full PHP suite (92 tests) and vitest (313 tests) pass. The guest test confirms no candidate data reaches a guest. The diff adds no payment UI and does not touch loading, empty or error states.
+
+**Checks:** the tester re-ran the full suite with `php artisan test`, because `composer test` was denied. Types show 9 errors against a limit of 11, eslint 0 against 1, format 5 warnings against 13, and the build succeeds. Nothing grew. The tester did not run Pint.
+
+**5. Rounds used:** 0. The blocked browser step does not use the remediation round.
+
+**6. regression.md:** nothing written. The open Phase 1 finding on partial-word search is unchanged and not part of this phase.
+
+**7. Approach & deviations**
+- **Optional terms:** period, basis and all other terms are optional even when a salary is entered. The spec does not require them.
+- **Value sets:**
+  - period: hour, day, month or year
+  - basis: gross or net
+  - office days: 0 to 7 per week
+  - hiring stages: free text, ordered, at most 10
+- **Behaviour change:** salaries with no stated period now show no "/ month" suffix. Before, every salary without a period displayed "/ month", which is the guess AC-2 forbids.
+- **Gap:** the `line` and `row` salary variants (dashboard rows, similar jobs) still show neither period nor basis.
+- **Vitest config:** it is protected and lists test files explicitly, so the new helper tests went into the already-included `labels.test.ts`.
+- **Adjunct skills loaded:** `vercel-react-best-practices` and `tdd`.
+- **Open decisions:** none.
+
+**8. Next:** Phase 3, "Candidate match detail", with 1 task (T004). A person or a later run needs to check three things in a browser: the editor's "Work and hiring" section and the period/basis selects, the "Vacancy terms" card with "Not stated" on an old vacancy, and the hero salary text with and without period and basis. Nothing was committed.
+
+HUNT_RESULT: BLOCKED

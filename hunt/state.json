@@ -565,6 +565,24 @@
       "outcome": "GREEN",
       "phase": 4,
       "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 23:18",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:26",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:33",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/028-pilot-job-search"
     }
   ],
   "redesign_done": [],
@@ -604,7 +622,11 @@
     },
     "specs/026-register-role-choice": {
       "2": "decision at 026 Phase 2: Page"
+    },
+    "specs/028-pilot-job-search": {
+      "1": "partial: decision at 028 Phase 1: Search equivalence",
+      "2": "partial: blocker at 028 Phase 2: Vacancy terms"
     }
   },
-  "tests_baseline": 60
+  "tests_baseline": 62
 }
