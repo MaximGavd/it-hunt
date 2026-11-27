@@ -17,6 +17,8 @@ class CandidateProfile extends Model
         'github_url', 'linkedin_url', 'portfolio_url',
         'salary_min', 'salary_max', 'work_type', 'work_types', 'preferred_locations',
         'preferred_company_size', 'resume_path', 'resume_parsed_at',
+        'open_to_offers', 'discovery_paused_until', 'salary_currency', 'salary_period',
+        'salary_basis', 'required_conditions',
     ];
 
     protected function casts(): array
@@ -28,6 +30,9 @@ class CandidateProfile extends Model
             'work_types' => 'array',
             'preferred_locations' => 'array',
             'resume_parsed_at' => 'datetime',
+            'open_to_offers' => 'boolean',
+            'discovery_paused_until' => 'datetime',
+            'required_conditions' => 'array',
         ];
     }
 
@@ -49,5 +54,10 @@ class CandidateProfile extends Model
     public function savedSearches(): HasMany
     {
         return $this->hasMany(SavedSearch::class);
+    }
+
+    public function excludedCompanies(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'candidate_excluded_companies')->withTimestamps();
     }
 }

@@ -2,7 +2,7 @@
 
 ## Phase 1: Privacy and preference contract
 **Goal**: agree the data and authorization rules before candidate discovery.
-- [ ] T001 [tier: full] [needs-human] Review and approve the personal-data contract, including anonymous-profile re-identification risk, exclusion effects on existing applications, retention and deletion, pause duration and restart behavior; preserve explicit opt-in default off (AC-1, AC-2, AC-4, AC-5).
+- [X] T001 [tier: full] [needs-human] Review and approve the personal-data contract, including anonymous-profile re-identification risk, exclusion effects on existing applications, retention and deletion, pause duration and restart behavior; preserve explicit opt-in default off (AC-1, AC-2, AC-4, AC-5).
 
 ## Phase 2: Preference controls
 **Goal**: persist consent, exclusions and clear candidate preferences.

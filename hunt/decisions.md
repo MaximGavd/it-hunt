@@ -1,5 +1,29 @@
 # hunt decisions
 
+## 2026-11-28 — Approved free-pilot rules
+Status: PARTIALLY RESOLVED
+The user approved these rules: excluding a company stops discovery and new invitations but does not
+alter applications already submitted; a two-week invitation pause ends automatically only if "Open
+to offers" remains enabled; candidates explicitly choose identifying details to share on acceptance,
+with none selected by default; revoking consent stops future access but cannot retract information
+already received. HR proposes interview times in the user's displayed time zone; a candidate may
+request a change and HR must confirm the replacement time. Retention and deletion follow the
+existing account-deletion policy. There is no billing or paid sourcing.
+
+The user also approved restricting pre-consent employer search to structured job preferences and
+skills, excluding free-text bios, headlines, names, photos, contact details, CVs and links, while
+acknowledging the residual risk of re-identification from uncommon combinations. New invitations
+are limited to 20 per company per rolling hour; duplicate active invitations for the same vacancy
+and candidate are blocked.
+
+On 2026-11-28 the user approved allowing candidates to select individually from their name, email,
+CV, portfolio, GitHub and LinkedIn when available, with no selections by default. Invitation and
+interview updates use in-app notifications only. Either party may cancel a scheduled interview;
+the other party is notified and the cancellation remains in the timeline. No payment features.
+
+Implementation must verify that the existing account-deletion mechanism covers every new data
+record and file; the approval to follow that policy is not evidence that the code already does so.
+
 ## 2026-11-27 — Guarded partial-word search
 Status: APPROVED
 The user approved restoring guarded partial-word search while keeping Java distinct from JavaScript

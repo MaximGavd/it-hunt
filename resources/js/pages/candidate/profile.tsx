@@ -10,12 +10,12 @@ import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 import { addChips } from '@/lib/input-logic';
 import { matchFactorDescription, matchFactorLabel, vacancyTagLabel } from '@/lib/labels';
 import { strengthChecklist, strengthSummary, toggleWorkType, WORK_TYPES } from '@/lib/profile-board';
-import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/settings-options';
+import { CURRENCIES } from '@/lib/settings-options';
 import { profileStrengthPercent } from '@/lib/shell-nav';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { FormEventHandler, type ReactNode } from 'react';
 
@@ -32,6 +32,13 @@ interface ProfileData {
     portfolio_url: string | null;
     salary_min: number | null;
     salary_max: number | null;
+    salary_currency: string | null;
+    salary_period: string | null;
+    salary_basis: string | null;
+    required_conditions: string[];
+    open_to_offers: boolean;
+    discovery_paused_until: string | null;
+    excluded_company_ids: number[];
     work_types: string[];
     preferred_locations: string[];
 }
@@ -42,6 +49,8 @@ interface ProfileProps {
     strength: number;
     /** Common required skills in published vacancies that the saved profile does not list. */
     suggestions: string[];
+    companies: { id: number; name: string }[];
+    discoveryPreview: Record<string, unknown>;
 }
 
 const MATCH_FACTORS = ['skills', 'stack', 'languages', 'seniority'] as const;
@@ -105,11 +114,8 @@ function Field({ htmlFor, label, error, children }: { htmlFor: string; label: st
     );
 }
 
-export default function CandidateProfile({ profile, strength, suggestions }: ProfileProps) {
+export default function CandidateProfile({ profile, strength, suggestions, companies, discoveryPreview }: ProfileProps) {
     const { t } = useT();
-    const currency = (usePage<{ settings?: { currency?: string } }>().props.settings?.currency ?? DEFAULT_CURRENCY).toUpperCase();
-    const symbol = CURRENCIES.find((option) => option.code === currency)?.symbol ?? currency;
-    const salaryPrefixClass = symbol.length > 1 ? 'pl-14' : 'pl-9';
     const { data, setData, put, processing, errors, recentlySuccessful, transform, clearErrors } = useForm({
         headline: profile?.headline ?? '',
         bio: profile?.bio ?? '',
@@ -123,14 +129,40 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
         portfolio_url: profile?.portfolio_url ?? '',
         salary_min: profile?.salary_min ?? ('' as number | ''),
         salary_max: profile?.salary_max ?? ('' as number | ''),
+        salary_currency: profile?.salary_currency ?? '',
+        salary_period: profile?.salary_period ?? '',
+        salary_basis: profile?.salary_basis ?? '',
+        required_conditions: profile?.required_conditions ?? ([] as string[]),
+        open_to_offers: profile?.open_to_offers ?? false,
+        pause_discovery: Boolean(profile?.discovery_paused_until && new Date(profile.discovery_paused_until) > new Date()),
+        excluded_company_ids: profile?.excluded_company_ids ?? ([] as number[]),
         work_types: profile?.work_types ?? ([] as string[]),
         preferred_locations: profile?.preferred_locations ?? ([] as string[]),
     });
+    const salaryCurrencyOption = CURRENCIES.find(({ code }) => code === data.salary_currency);
+    const salaryPrefix = salaryCurrencyOption?.symbol;
+    const salaryPrefixClass = salaryPrefix ? (salaryPrefix.length > 1 ? 'pl-14' : 'pl-9') : '';
 
     const strengthPercent = profileStrengthPercent(strength) ?? 0;
     const checklist = strengthChecklist(profile, t);
     const taken = new Set(data.skills.map((skill) => skill.toLowerCase()));
     const visibleSuggestions = suggestions.filter((skill) => !taken.has(skill.toLowerCase()));
+    const currentDiscoveryPreview = {
+        ...discoveryPreview,
+        seniority: data.seniority || null,
+        years_experience: data.years_experience === '' ? null : data.years_experience,
+        skills: data.skills,
+        technologies: data.technologies,
+        languages: data.languages,
+        work_types: data.work_types,
+        preferred_locations: data.preferred_locations,
+        salary_min: data.salary_min === '' ? null : data.salary_min,
+        salary_max: data.salary_max === '' ? null : data.salary_max,
+        salary_currency: data.salary_currency || null,
+        salary_period: data.salary_period || null,
+        salary_basis: data.salary_basis || null,
+        required_conditions: data.required_conditions,
+    };
 
     useResetErrorsOnLocaleChange({ clearErrors });
 
@@ -153,6 +185,13 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
             portfolio_url: formData.portfolio_url || null,
             salary_min: formData.salary_min === '' ? null : Number(formData.salary_min),
             salary_max: formData.salary_max === '' ? null : Number(formData.salary_max),
+            salary_currency: formData.salary_currency || null,
+            salary_period: formData.salary_period || null,
+            salary_basis: formData.salary_basis || null,
+            required_conditions: formData.required_conditions,
+            open_to_offers: formData.open_to_offers,
+            pause_discovery: formData.pause_discovery,
+            excluded_company_ids: formData.excluded_company_ids,
             work_types: formData.work_types,
             preferred_locations: formData.preferred_locations,
         }));
@@ -225,6 +264,70 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                 </Field>
                             </div>
 
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))] gap-4">
+                                <Field htmlFor="salary_currency" label={t('Salary currency')} error={errorFor('salary_currency')}>
+                                    <SimpleSelect
+                                        id="salary_currency"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.salary_currency}
+                                        onChange={(value) => setData('salary_currency', value)}
+                                        placeholder={t('Unknown')}
+                                        options={[
+                                            { value: '', label: t('Unknown') },
+                                            ...CURRENCIES.map(({ code, label }) => ({ value: code, label: `${label} (${code})` })),
+                                        ]}
+                                    />
+                                </Field>
+                                <Field htmlFor="salary_period" label={t('Salary period')} error={errorFor('salary_period')}>
+                                    <SimpleSelect
+                                        id="salary_period"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.salary_period}
+                                        onChange={(value) => setData('salary_period', value)}
+                                        placeholder={t('Unknown')}
+                                        options={[
+                                            { value: '', label: t('Unknown') },
+                                            ...['hour', 'day', 'month', 'year'].map((value) => ({ value, label: t(value) })),
+                                        ]}
+                                    />
+                                </Field>
+                                <Field htmlFor="salary_basis" label={t('Salary basis')} error={errorFor('salary_basis')}>
+                                    <SimpleSelect
+                                        id="salary_basis"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.salary_basis}
+                                        onChange={(value) => setData('salary_basis', value)}
+                                        placeholder={t('Unknown')}
+                                        options={[
+                                            { value: '', label: t('Unknown') },
+                                            { value: 'gross', label: t('Gross') },
+                                            { value: 'net', label: t('Net') },
+                                        ]}
+                                    />
+                                </Field>
+                            </div>
+
+                            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                                <legend className={cn(labelClass, 'mb-2')}>{t('Must have')}</legend>
+                                {[
+                                    ['salary', t('Salary range')],
+                                    ['work_types', t('Work type')],
+                                    ['locations', t('Location')],
+                                ].map(([value, label]) => (
+                                    <label key={value} className="flex min-h-10 items-center gap-3 text-sm text-[#c9c9d1]">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.required_conditions.includes(value)}
+                                            onChange={(event) => setData('required_conditions', event.target.checked
+                                                ? [...data.required_conditions, value]
+                                                : data.required_conditions.filter((condition) => condition !== value))}
+                                        />
+                                        {label}
+                                    </label>
+                                ))}
+                                <InputError message={errorFor('required_conditions')} />
+                            </fieldset>
+
                             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
                                 <legend className={cn(labelClass, 'mb-2')}>{t('Work type')}</legend>
                                 <div className="flex flex-wrap gap-2">
@@ -272,8 +375,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                         id="salary_min"
                                         min={0}
                                         step={100}
-                                        prefix={symbol}
-                                        suffix={t('/ month')}
+                                        prefix={salaryPrefix}
                                         value={data.salary_min}
                                         onChange={(v) => setData('salary_min', v)}
                                         inputClassName={cn(fieldClass, salaryPrefixClass)}
@@ -284,8 +386,7 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                         id="salary_max"
                                         min={0}
                                         step={100}
-                                        prefix={symbol}
-                                        suffix={t('/ month')}
+                                        prefix={salaryPrefix}
                                         value={data.salary_max}
                                         onChange={(v) => setData('salary_max', v)}
                                         inputClassName={cn(fieldClass, salaryPrefixClass)}
@@ -302,6 +403,62 @@ export default function CandidateProfile({ profile, strength, suggestions }: Pro
                                     placeholder="Chișinău, Remote"
                                 />
                             </Field>
+                        </Section>
+
+                        <Section id="profile-privacy" title={t('Discovery privacy')}>
+                            <label className="flex min-h-12 items-center gap-3 text-sm text-[#c9c9d1]">
+                                <input
+                                    type="checkbox"
+                                    checked={data.open_to_offers}
+                                    onChange={(event) => setData('open_to_offers', event.target.checked)}
+                                    aria-describedby="open-to-offers-description"
+                                />
+                                <span>{t('Open to offers')}</span>
+                            </label>
+                            <p id="open-to-offers-description" className="text-sm text-[#9a9aa6]">
+                                {t('Off by default. This shares only the structured preferences and skills shown in the preview.')}
+                            </p>
+                            <label className="flex min-h-12 items-center gap-3 text-sm text-[#c9c9d1]">
+                                <input
+                                    type="checkbox"
+                                    checked={data.pause_discovery}
+                                    onChange={(event) => setData('pause_discovery', event.target.checked)}
+                                    aria-describedby="pause-discovery-description"
+                                />
+                                <span>{t('Pause discovery for two weeks')}</span>
+                            </label>
+                            <p id="pause-discovery-description" className="text-sm text-[#9a9aa6]">
+                                {t('Discovery resumes after two weeks only if Open to offers remains on.')}
+                            </p>
+                            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                                <legend className={cn(labelClass, 'mb-2')}>{t('Exclude companies')}</legend>
+                                {companies.length === 0 ? (
+                                    <p className="text-sm text-[#9a9aa6]">{t('No verified companies are available to exclude.')}</p>
+                                ) : companies.map((company) => (
+                                    <label key={company.id} className="flex min-h-10 items-center gap-3 text-sm text-[#c9c9d1]">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.excluded_company_ids.includes(company.id)}
+                                            onChange={(event) => setData('excluded_company_ids', event.target.checked
+                                                ? [...data.excluded_company_ids, company.id]
+                                                : data.excluded_company_ids.filter((id) => id !== company.id))}
+                                        />
+                                        {company.name}
+                                    </label>
+                                ))}
+                            </fieldset>
+                            <div aria-labelledby="discovery-preview-heading" className="rounded-xl border border-[#2c2c36] bg-[#101015] p-4">
+                                <h3 id="discovery-preview-heading" className="mb-3 font-medium">{t('Anonymous discovery preview')}</h3>
+                                <p className="mb-3 text-sm text-[#9a9aa6]">{t('Name, photo, contact details, CV, free-text profile fields and links are hidden.')}</p>
+                                <dl className="grid gap-2 text-sm">
+                                    {Object.entries(currentDiscoveryPreview).map(([key, value]) => (
+                                        <div key={key} className="grid gap-1 sm:grid-cols-[180px_1fr]">
+                                            <dt className="text-[#9a9aa6]">{t(key.replaceAll('_', ' '))}</dt>
+                                            <dd className="m-0 break-words text-[#c9c9d1]">{Array.isArray(value) ? value.join(', ') || t('Unknown') : value == null || value === '' ? t('Unknown') : String(value)}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </div>
                         </Section>
 
                         <Section id="profile-skills" title={t('Skills, stack & languages')} aside={t('These weigh most in your match')} gap="gap-5">

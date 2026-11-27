@@ -73,6 +73,9 @@ class CandidateProfileContractTest extends TestCase
             'portfolio_url' => null,
             'salary_min' => 2000,
             'salary_max' => 3500,
+            'salary_currency' => 'EUR',
+            'salary_period' => 'month',
+            'salary_basis' => 'gross',
             'work_types' => ['remote', 'hybrid'],
         ])->assertSessionHasNoErrors()->assertRedirect();
 

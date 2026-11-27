@@ -8,7 +8,7 @@ export default function AppHeaderLayout({ children }: PropsWithChildren<{ breadc
     return (
         <AppShell>
             <AppHeader />
-            <AppContent>{children}</AppContent>
+            {children != null && <AppContent>{children}</AppContent>}
         </AppShell>
     );
 }
