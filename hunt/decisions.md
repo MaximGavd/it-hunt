@@ -957,3 +957,11 @@ ing for a job", "Free, always", "Post and manage vacancies", "Applicants · sort
 Until one of these is chosen, `composer test` stays red.
 
 HUNT_RESULT: OPEN_DECISION
+
+## Approved decisions, 2026-11-27 (second round)
+
+- **Translation budget raised again, 40 KB to 48 KB** (`TranslationsPayloadSizeTest`). The Register role choice and
+  employer panel needed about 1 KB and the owner wants the board wording. Each raise only delays the problem;
+  scoping the shared catalogue per page is the real fix and is listed in `hunt/pending.md` as not specced.
+- **025 T004 (profile strength):** option A. The PHP percent keeps its six fields; the work-type row exists in the
+  TypeScript checklist only. FR-904 and SC-904 are met by the checklist.

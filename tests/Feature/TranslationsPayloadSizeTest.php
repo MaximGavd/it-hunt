@@ -25,7 +25,7 @@ class TranslationsPayloadSizeTest extends TestCase
     use RefreshDatabase;
 
     /** NFR-400 / SC-408: the shared catalogue limit, in bytes. */
-    private const BUDGET = 40 * 1024;
+    private const BUDGET = 48 * 1024;
 
     /** Cyrillic length relative to the English source: a deliberately pessimistic ru/en ratio. */
     private const RATIO = 1.3;

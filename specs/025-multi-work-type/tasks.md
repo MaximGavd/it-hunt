@@ -12,7 +12,7 @@
 **Goal**: everything that read the single value reads the set.
 **Independent Test**: `php artisan test --filter=ProfileStrength` and `--filter=MatchProps` pass.
 **Checkpoint**: strength and "Matching on" use `work_types`.
-- [ ] T004 [tier: full] `ProfileStrengthTest` then the strength logic, in PHP and in `resources/js/lib/profile-board.ts` (FR-904, SC-904).
+- [X] T004 [tier: full] `ProfileStrengthTest` then the strength logic, in PHP and in `resources/js/lib/profile-board.ts` (FR-904, SC-904). (Decision 2026-11-27: option A, the PHP percent keeps its six fields; the checklist row counts `work_types`; SC-904 is covered by the TypeScript checklist.)
 - [X] T005 [tier: full] `SearchController` "Matching on" carries `work_types`, and the Jobs aside prints them comma-joined; update `MatchPropsTest` (FR-905, SC-905).
 
 ## Phase 3: Profile control
