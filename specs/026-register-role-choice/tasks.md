@@ -11,8 +11,8 @@
 **Goal**: the board's "I am" control and second panel.
 **Independent Test**: browser check in `quickstart.md` step 5.
 **Checkpoint**: the control, both panels and the submitted role match the board.
-- [ ] T003 [tier: single] Build the "I am" control and send `role` in `resources/js/pages/auth/register.tsx`, copying sizes, colours and states from `docs/design-reference/boards/Register.dc.html` (FR-1004, FR-1006).
-- [ ] T004 [tier: single] Add the employer brand panel and switch the right panel with the choice in `auth-split-layout.tsx`; keep the panel `aria-hidden` and sample content (FR-1005).
+- [X] T003 [tier: single] Build the "I am" control and send `role` in `resources/js/pages/auth/register.tsx`, copying sizes, colours and states from `docs/design-reference/boards/Register.dc.html` (FR-1004, FR-1006).
+- [X] T004 [tier: single] Add the employer brand panel and switch the right panel with the choice in `auth-split-layout.tsx`; keep the panel `aria-hidden` and sample content (FR-1005).
 
 ## Phase 3: Checks
 **Goal**: nothing regressed.

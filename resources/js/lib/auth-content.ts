@@ -49,15 +49,27 @@ export function loginBrandCopy(t: TranslateFn): LoginBrandCopy {
 }
 
 /**
- * Static wording of the Register page (spec 024 phase 7), copied from
- * `docs/design-reference/boards/Register.dc.html`. The board's "I am" role choice was dropped by
- * decision, so only the candidate side of the brand panel is kept.
+ * Static wording of the Register page, copied from `docs/design-reference/boards/Register.dc.html`.
+ * Spec 026 restored the board's "I am" role choice (the owner overruled the earlier decision to
+ * drop it). Only the two public roles exist here; `hr` and `admin` are never offered.
  */
+export type RegisterRole = 'candidate' | 'employer';
+
+export const DEFAULT_REGISTER_ROLE: RegisterRole = 'candidate';
+
+export interface RegisterRoleChoice {
+    value: RegisterRole;
+    title: string;
+    hint: string;
+}
+
 export interface RegisterCopy {
     title: string;
     description: string;
     hasAccount: string;
     logIn: string;
+    iAm: string;
+    roles: RegisterRoleChoice[];
 }
 
 export function registerCopy(t: TranslateFn): RegisterCopy {
@@ -66,6 +78,32 @@ export function registerCopy(t: TranslateFn): RegisterCopy {
         description: t('Enter your details below to create your account'),
         hasAccount: t('Already have an account?'),
         logIn: t('Log in'),
+        iAm: t('I am'),
+        roles: [
+            { value: 'candidate', title: t('Looking for a job'), hint: t('Free, always') },
+            { value: 'employer', title: t('Hiring'), hint: t('Post and manage vacancies') },
+        ],
+    };
+}
+
+export interface RegisterEmployerBrandCopy {
+    cardTitle: string;
+    /** Invented sample applicants, not real people. */
+    applicants: { name: string; score: number; tone: string }[];
+    headlineLead: string;
+    headlineAccent: string;
+}
+
+export function registerEmployerBrandCopy(t: TranslateFn): RegisterEmployerBrandCopy {
+    return {
+        cardTitle: t('Applicants · sorted by match'),
+        applicants: [
+            { name: 'Mihai Ciobanu', score: 96, tone: '#2DD4A4' },
+            { name: 'Elena Popescu', score: 84, tone: '#7DD87F' },
+            { name: 'Andrei Guțu', score: 58, tone: '#F5B544' },
+        ],
+        headlineLead: t('The best fit,'),
+        headlineAccent: t('on top.'),
     };
 }
 
