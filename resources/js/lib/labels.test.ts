@@ -1,5 +1,5 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication, progressSteps, stageChipTone } from '@/lib/applications';
-import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
+import { DEFAULT_REGISTER_ROLE, loginBrandCopy, loginCopy, registerBrandCopy, registerCopy, registerEmployerBrandCopy } from '@/lib/auth-content';
 import { companyPreview, companyWebsiteHost, companyWording, verificationTimeline } from '@/lib/company-form';
 import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSegments, totalApplications, updateChip } from '@/lib/dashboard';
 import {
@@ -1524,13 +1524,34 @@ describe('Log in board wording (spec 024 phase 6)', () => {
 describe('Register board wording (spec 024 phase 7)', () => {
     const identity = (key: string) => key;
 
-    it('words the form side as the board does, without the dropped role choice', () => {
+    it('words the form side as the board does, with the "I am" role choice (spec 026)', () => {
         const copy = registerCopy(identity);
         expect(copy.title).toBe('Create an account');
         expect(copy.description).toBe('Enter your details below to create your account');
         expect(copy.hasAccount).toBe('Already have an account?');
         expect(copy.logIn).toBe('Log in');
-        expect(Object.keys(copy)).not.toContain('iAm');
+        expect(copy.iAm).toBe('I am');
+        expect(copy.roles).toEqual([
+            { value: 'candidate', title: 'Looking for a job', hint: 'Free, always' },
+            { value: 'employer', title: 'Hiring', hint: 'Post and manage vacancies' },
+        ]);
+    });
+
+    it('words the employer side of the brand panel as the board does', () => {
+        const copy = registerEmployerBrandCopy(identity);
+        expect(copy.cardTitle).toBe('Applicants · sorted by match');
+        expect(copy.applicants).toEqual([
+            { name: 'Mihai Ciobanu', score: 96, tone: '#2DD4A4' },
+            { name: 'Elena Popescu', score: 84, tone: '#7DD87F' },
+            { name: 'Andrei Guțu', score: 58, tone: '#F5B544' },
+        ]);
+        expect(copy.headlineLead).toBe('The best fit,');
+        expect(copy.headlineAccent).toBe('on top.');
+    });
+
+    it('defaults the chosen role to candidate and only offers the two public roles', () => {
+        expect(DEFAULT_REGISTER_ROLE).toBe('candidate');
+        expect(registerCopy(identity).roles.map((role) => role.value)).toEqual(['candidate', 'employer']);
     });
 
     it('words the brand panel as the candidate side of the board', () => {
@@ -1548,6 +1569,11 @@ describe('Register board wording (spec 024 phase 7)', () => {
         const spy = (key: string) => 'x:' + key;
         const form = registerCopy(spy);
         const brand = registerBrandCopy(spy);
+        const employer = registerEmployerBrandCopy(spy);
+        expect(form.iAm.startsWith('x:')).toBe(true);
+        expect(form.roles.every((role) => role.title.startsWith('x:') && role.hint.startsWith('x:'))).toBe(true);
+        expect(employer.cardTitle.startsWith('x:')).toBe(true);
+        expect(employer.headlineAccent.startsWith('x:')).toBe(true);
         expect(form.hasAccount.startsWith('x:')).toBe(true);
         expect(brand.steps.every((step) => step.label.startsWith('x:'))).toBe(true);
         expect(brand.headlineAccent.startsWith('x:')).toBe(true);

@@ -4,12 +4,14 @@ import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
 import RegisterBrand from '@/components/register-brand';
+import RegisterEmployerBrand from '@/components/register-employer-brand';
+import RegisterRoleChoiceControl from '@/components/register-role-choice';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
-import { registerCopy } from '@/lib/auth-content';
+import { DEFAULT_REGISTER_ROLE, type RegisterRole, registerCopy } from '@/lib/auth-content';
 import { AUTH_BLUE_LINK, AUTH_FIELD, AUTH_FIELD_LABEL } from '@/lib/auth-styles';
 import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
 
@@ -18,6 +20,7 @@ type RegisterForm = {
     email: string;
     password: string;
     password_confirmation: string;
+    role: RegisterRole;
 };
 
 /** Board `Register.dc.html`: 52 px fields (radius 11), 16 px field gap, 56 px cta, blue links without underline. */
@@ -29,6 +32,7 @@ export default function Register() {
         email: '',
         password: '',
         password_confirmation: '',
+        role: DEFAULT_REGISTER_ROLE,
     });
 
     useResetErrorsOnLocaleChange({ clearErrors });
@@ -41,9 +45,25 @@ export default function Register() {
     };
 
     return (
-        <AuthSplitLayout title={copy.title} description={copy.description} brand={<RegisterBrand />} tight>
+        <AuthSplitLayout
+            title={copy.title}
+            description={copy.description}
+            brand={data.role === 'employer' ? <RegisterEmployerBrand /> : <RegisterBrand />}
+            tight
+        >
             <Head title={t('Register')} />
             <form className="flex flex-col gap-[26px]" onSubmit={submit}>
+                <div className="flex flex-col gap-2">
+                    <RegisterRoleChoiceControl
+                        legend={copy.iAm}
+                        roles={copy.roles}
+                        value={data.role}
+                        onChange={(role) => setData('role', role)}
+                        disabled={processing}
+                    />
+                    <InputError message={errors.role} />
+                </div>
+
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="name" className={AUTH_FIELD_LABEL}>
@@ -54,7 +74,6 @@ export default function Register() {
                             type="text"
                             required
                             autoFocus
-                            tabIndex={1}
                             autoComplete="name"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
@@ -73,7 +92,6 @@ export default function Register() {
                             id="email"
                             type="email"
                             required
-                            tabIndex={2}
                             autoComplete="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
@@ -93,7 +111,6 @@ export default function Register() {
                                 id="password"
                                 type="password"
                                 required
-                                tabIndex={3}
                                 autoComplete="new-password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
@@ -112,7 +129,6 @@ export default function Register() {
                                 id="password_confirmation"
                                 type="password"
                                 required
-                                tabIndex={4}
                                 autoComplete="new-password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -126,13 +142,13 @@ export default function Register() {
                 </div>
 
                 <div className="flex flex-col gap-3.5">
-                    <Button type="submit" variant="cta" size="xl" className="w-full" tabIndex={5} disabled={processing}>
+                    <Button type="submit" variant="cta" size="xl" className="w-full" disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         {t('Create account')}
                     </Button>
                     <p className="text-muted-foreground text-center text-[15px]">
                         {copy.hasAccount}{' '}
-                        <TextLink href={route('login')} className={`font-semibold ${AUTH_BLUE_LINK}`} tabIndex={6}>
+                        <TextLink href={route('login')} className={`font-semibold ${AUTH_BLUE_LINK}`}>
                             {copy.logIn}
                         </TextLink>
                     </p>
