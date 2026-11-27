@@ -1,7 +1,16 @@
 import { applicationTabCounts, filterApplications, initials, isClosedApplication, progressSteps, stageChipTone } from '@/lib/applications';
 import { loginBrandCopy, loginCopy, registerBrandCopy, registerCopy } from '@/lib/auth-content';
 import { companyPreview, companyWebsiteHost, companyWording, verificationTimeline } from '@/lib/company-form';
-import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSegments, totalApplications, updateChip } from '@/lib/dashboard';
+import {
+    activeApplications,
+    dashboardGreeting,
+    firstName,
+    notificationsBell,
+    relativeTime,
+    stageSegments,
+    totalApplications,
+    updateChip,
+} from '@/lib/dashboard';
 import {
     avatarTone,
     employerBullets,
@@ -927,6 +936,13 @@ describe('dashboard board copy (spec 024 phase 8)', () => {
         expect(updateChip('application.reject', echo)).toEqual({ label: 'Rejected', tone: 'destructive' });
         expect(updateChip('stage_changed', echo)).toEqual({ label: 'Message', tone: 'info' });
         expect(updateChip(null, echo)).toEqual({ label: 'Message', tone: 'info' });
+    });
+
+    it('shows the bell dot only when an employer message is available, and states the count in the label', () => {
+        expect(notificationsBell(0, echo)).toEqual({ showDot: false, label: 'Notifications: 0' });
+        expect(notificationsBell(-1, echo)).toEqual({ showDot: false, label: 'Notifications: 0' });
+        expect(notificationsBell(1, echo)).toEqual({ showDot: true, label: 'Notifications: 1' });
+        expect(notificationsBell(2, echo)).toEqual({ showDot: true, label: 'Notifications: 2' });
     });
 });
 

@@ -76,6 +76,19 @@ export function dashboardGreeting(hour: number, name: string, t: TranslateFn): s
     return t('Good evening, :name', { name });
 }
 
+export interface NotificationsBell {
+    showDot: boolean;
+    label: string;
+}
+
+/** Top-bar bell: the red dot shows only when an employer message is already on the page; the label states how many. */
+export function notificationsBell(messageCount: number, t: TranslateFn): NotificationsBell {
+    const count = Math.max(0, messageCount);
+
+    // One translation key: the shared catalogue has a byte budget (NFR-400).
+    return { showDot: count > 0, label: t('Notifications: :count', { count }) };
+}
+
 export interface UpdateChip {
     label: string;
     tone: 'success' | 'destructive' | 'info';

@@ -1,5 +1,6 @@
 import AppLogoMark from '@/components/app-logo-mark';
 import MatchRing from '@/components/match-ring';
+import NotificationsBell from '@/components/notifications-bell';
 import { Button } from '@/components/ui/button';
 import { VacancySalary } from '@/components/vacancy-salary';
 import AppLayout from '@/layouts/app-layout';
@@ -217,7 +218,7 @@ export default function Dashboard({ hasProfile = false, topMatches = [], applica
           : t('Track the status of every job you applied to');
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AppLayout breadcrumbs={breadcrumbs} headerActions={<NotificationsBell messageCount={updates.length} />}>
             <Head title={t('Dashboard')} />
             <div className={pageClass}>
                 <div className="flex flex-wrap items-end justify-between gap-4">

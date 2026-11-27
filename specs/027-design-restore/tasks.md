@@ -7,7 +7,7 @@
 
 ## Phase 2: Dashboard
 **Goal**: the notifications bell from `Dashboard.dc.html`, on existing data.
-- [ ] T003 [tier: single] Draw the bell button in the top bar exactly as on the board (40 px, 9 px radius, 1 px `#23232C` border). It links to `/applications` and shows the 7 px red dot only when the candidate has at least one employer message already available to the page; its aria-label states the count. No new endpoint, no read state.
+- [X] T003 [tier: single] Draw the bell button in the top bar exactly as on the board (40 px, 9 px radius, 1 px `#23232C` border). It links to `/applications` and shows the 7 px red dot only when the candidate has at least one employer message already available to the page; its aria-label states the count. No new endpoint, no read state.
 
 ## Phase 3: Review
 **Goal**: record what still differs.
