@@ -110,3 +110,10 @@ first: it says what was done, what was skipped, and what the last phase learned.
 - 2026-11-27 00:18  GREEN 025 Phase 4: Checks
 - 2026-11-27 00:19  LIMIT hit during 026 Phase 1: Backend; branch hunt/026-p1 kept for inspection, the phase restarts from scratch
 - 2026-11-27 00:19  LIMIT 026 Phase 1: Backend (branch hunt/026-p1 kept)
+- 2026-11-27 02:14  GREEN 026 Phase 1: Backend
+    work on hunt/026-p2 failed its checks, so it was not merged: composer test failed: Script @php artisan test handling the test event returned with error code 1
+- 2026-11-27 02:17  OPEN_DECISION 026 Phase 2: Page (branch hunt/026-p2 kept)
+- 2026-11-27 02:18  GREEN 026 Phase 3: Checks
+- 2026-11-27 02:21  GREEN 027 Phase 1: Home
+- 2026-11-27 02:24  GREEN 027 Phase 2: Dashboard
+- 2026-11-27 02:27  GREEN 027 Phase 3: Review (committed and merged by hand: the driver crashed on 'git add' with the ignored .playwright-cli exclude; fixed in run.py)

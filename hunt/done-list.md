@@ -4,10 +4,10 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-27 00:19
-- **State:** stopped: usage limit hit during 026-register-role-choice phase 1; run the resume command again after the window resets
+- **Updated:** 2026-11-27 02:24
+- **State:** running (if no `run.py` process is alive, treat it as stopped)
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
-- **Next phase:** specs/026-register-role-choice, ## Phase 1: Backend [full], tasks T001, T002
+- **Next phase:** specs/027-design-restore, ## Phase 3: Review [single], tasks T004
 - **Resume:** from the main checkout, `python3 scripts/hunt/run.py run --execute --max-phases 200 --max-hours 24`. A phase that was cut off by the usage limit restarts from scratch.
 - **Inspect first:** `python3 scripts/hunt/run.py status`, then `hunt/progress.md`, `hunt/decisions.md`, `hunt/state.json`. What is missing and where a person must decide: `hunt/pending.md`.
 
@@ -45,10 +45,10 @@ Rules for whoever continues (a person, another Claude session, or another model)
 | specs/023-redesign-templates | 4/4 |  |
 | specs/024-redesign-fidelity | 17/17 |  |
 | specs/025-multi-work-type | 6/7 | 2 |
-| specs/026-register-role-choice | 0/5 |  |
-| specs/027-design-restore | 0/5 |  |
+| specs/026-register-role-choice | 3/5 | 2 |
+| specs/027-design-restore | 3/5 |  |
 
-## Waiting for a human (14 parked phases)
+## Waiting for a human (15 parked phases)
 
 Details and options are in `hunt/decisions.md`.
 
@@ -66,6 +66,7 @@ Details and options are in `hunt/decisions.md`.
 - 020-redesign-vacancy-editor, phase 2: blocker at 020 Phase 2: Preview and matching check
 - 021-redesign-pipeline, phase 2: blocker at 021 Phase 2: List and detail
 - 025-multi-work-type, phase 2: partial: decision at 025 Phase 2: Readers
+- 026-register-role-choice, phase 2: decision at 026 Phase 2: Page
 
 ## Log (oldest first)
 
@@ -83,3 +84,8 @@ Details and options are in `hunt/decisions.md`.
 - 2026-11-27 00:17 | 025-multi-work-type phase 3: Profile control | GREEN | ticked T006 | commit 229982f
 - 2026-11-27 00:18 | 025-multi-work-type phase 4: Checks | GREEN | ticked T007 | commit 8c6e93c
 - 2026-11-27 00:19 | 026-register-role-choice phase 1: Backend | LIMIT
+- 2026-11-27 02:14 | 026-register-role-choice phase 1: Backend | GREEN | ticked T001, T002 | commit 61ceae6
+- 2026-11-27 02:17 | 026-register-role-choice phase 2: Page | OPEN_DECISION | note: decision at 026 Phase 2: Page
+- 2026-11-27 02:18 | 026-register-role-choice phase 3: Checks | GREEN | ticked T005 | commit 5cae3f7
+- 2026-11-27 02:21 | 027-design-restore phase 1: Home | GREEN | ticked T001, T002 | commit 277d497
+- 2026-11-27 02:24 | 027-design-restore phase 2: Dashboard | GREEN | ticked T003 | commit 3d8da76

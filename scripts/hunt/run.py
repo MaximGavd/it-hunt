@@ -356,7 +356,7 @@ def prepare_worktree(args):
 
 def stage_work():
     """Stage everything except the driver's own bookkeeping files."""
-    git("add", "-A", "--", ".", *[":(exclude)" + f for f in BOOKKEEPING + [".playwright-cli"]])
+    git("add", "-A", "--", ".", *[":(exclude)" + f for f in BOOKKEEPING])
 
 
 def commit_work(message):

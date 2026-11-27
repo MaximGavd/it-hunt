@@ -529,6 +529,36 @@
       "outcome": "LIMIT",
       "phase": 1,
       "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:14",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:17",
+      "outcome": "OPEN_DECISION",
+      "phase": 2,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:18",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:21",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 02:24",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/027-design-restore"
     }
   ],
   "redesign_done": [],
@@ -565,6 +595,9 @@
     },
     "specs/025-multi-work-type": {
       "2": "partial: decision at 025 Phase 2: Readers"
+    },
+    "specs/026-register-role-choice": {
+      "2": "decision at 026 Phase 2: Page"
     }
   },
   "tests_baseline": 60

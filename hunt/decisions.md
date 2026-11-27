@@ -928,3 +928,32 @@ tus` shows exactly the files the implementer reported. Nothing is outside the ph
 **Next:** Phase 3, Profile control, has 1 task (T006). It should wait until T004 is resolved.
 
 HUNT_RESULT: OPEN_DECISION
+
+## 2026-11-27 02:17, 026 Phase 2: Page (decision)
+
+ing for a job", "Free, always", "Post and manage vacancies", "Applicants · sorted by match", "The best fit," and "on top.".
+- I confirmed this by running the test with the HEAD `auth-content.ts` swapped in, where it passes. I restored my version afterwards.
+- I did not change the budget or the test.
+
+**What I built**
+- **Tests first:** `resources/js/lib/labels.test.ts` now expects the "I am" wording, the employer panel wording and the `candidate` default. I replaced the old assertion that there is no role choice, since the owner overruled that decision.
+- **Copy:** `resources/js/lib/auth-content.ts` gains the role choices and the employer panel text. Only `candidate` and `employer` are offered.
+- **Role control:** the new `register-role-choice.tsx` follows the board's sizes, colours, hover and `aria-pressed` states.
+- **Employer panel:** the new `register-employer-brand.tsx` holds the "Applicants · sorted by match" sample card, which is `aria-hidden`.
+- **Page:** `register.tsx` sends `role` with the form, switches the right panel with the choice, and shows any server error on `role`. It also now follows the board's order, with the role control first and the two password fields still side by side.
+- **Panel switching:** it happens in `register.tsx`, which passes the `brand` prop that `auth-split-layout.tsx` already supports, so I left the layout file unchanged.
+- **Tab order:** I removed the positive `tabIndex` values on the form fields. Otherwise the new buttons would have been last in tab order, and DOM order matches the board.
+
+**Check results**
+- Passing: `vitest` (303 tests), `npx eslint .` and `npm run build`.
+- `npm run types` and `npm run format:check` fail on files I didn't touch (`app-search-content.tsx`, `search-found.tsx` and others). My files are clean on types and formatted.
+- I did not run the browser check from quickstart step 5 (SC-1004). That is the tester's step.
+
+**OPEN_DECISION: translation budget** (needs a human, since it is an NFR-400 contract)
+1. Raise `BUDGET` in `TranslationsPayloadSizeTest` by about 1 KB, to `41 * 1024`. This is the smallest change, but it changes the NFR-400 limit.
+2. Free about 320 bytes by removing unused or duplicate keys elsewhere. This keeps the budget but touches unrelated code.
+3. Scope the shared translation keys per page, which is what the test's own failure message suggests. This is the proper fix and a larger change.
+
+Until one of these is chosen, `composer test` stays red.
+
+HUNT_RESULT: OPEN_DECISION
