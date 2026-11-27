@@ -6,7 +6,10 @@ export type SalaryOriginal = {
     min: number | null;
     max: number | null;
     currency: string | null;
+    /** hour, day, month or year; absent when the employer did not say. */
     period?: string;
+    /** gross or net; absent when the employer did not say. */
+    basis?: string;
 };
 
 export type ExchangeRateEntry = {

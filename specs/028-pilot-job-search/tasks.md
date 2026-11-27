@@ -6,8 +6,8 @@
 
 ## Phase 2: Vacancy terms
 **Goal**: store and display truthful pilot vacancy terms without paid sourcing.
-- [ ] T002 [tier: full] Add reversible vacancy term storage and validation for salary period and gross/net basis, office days, Moldova eligibility, team and interview languages and hiring stages; preserve old vacancies as unknown rather than inventing values (AC-2, AC-3).
-- [ ] T003 [tier: full] Extend the vacancy editor and public details, reuse existing currency conversion and disclose original amounts and unknown or unavailable comparisons; add feature and UI tests (AC-2, AC-3, AC-5).
+- [X] T002 [tier: full] Add reversible vacancy term storage and validation for salary period and gross/net basis, office days, Moldova eligibility, team and interview languages and hiring stages; preserve old vacancies as unknown rather than inventing values (AC-2, AC-3).
+- [X] T003 [tier: full] Extend the vacancy editor and public details, reuse existing currency conversion and disclose original amounts and unknown or unavailable comparisons; add feature and UI tests (AC-2, AC-3, AC-5).
 
 ## Phase 3: Candidate match detail
 **Goal**: explain known matches and unknown conditions from actual saved data.

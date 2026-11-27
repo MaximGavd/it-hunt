@@ -1,6 +1,7 @@
 import { useFormat, useT } from '@/lib/i18n';
 import { currencyLabel, formatSalaryRangeLabel } from '@/lib/salary-format';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
+import { salaryTermsText } from '@/lib/vacancy-detail';
 import { memo, useId } from 'react';
 
 export type VacancySalaryVariant = 'detail' | 'compact' | 'card' | 'hero' | 'line' | 'row';
@@ -40,6 +41,8 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
     const published = (original.currency ?? '').toUpperCase();
     const unavailable = display.conversionUnavailable;
     const converted = !unavailable && published !== '' && published !== display.displayCurrency;
+    // Only what the employer stated: no period or tax basis is assumed when one is missing (spec 028 AC-2).
+    const terms = salaryTermsText(original, t);
     const originalLabel = converted && !compact ? formatSalaryRangeLabel(original.min, original.max, published, format.number) : null;
 
     return (
@@ -47,12 +50,12 @@ export const VacancySalary = memo(function VacancySalary({ original, variant = '
             {card ? (
                 <div className="flex items-baseline gap-2">
                     <span className="font-display text-base font-semibold">{display.label}</span>
-                    {(original.period ?? 'month') === 'month' && <span className="text-muted-foreground text-[13px]">/ {t('month')}</span>}
+                    {terms !== '' && <span className="text-muted-foreground text-[13px]">{terms}</span>}
                 </div>
             ) : hero ? (
                 <div className="flex flex-wrap items-baseline gap-2.5 border-t border-[#22222b] pt-5">
                     <span className="font-display text-[28px] font-semibold tracking-[-0.01em]">{display.label}</span>
-                    {(original.period ?? 'month') === 'month' && <span className="text-[15px] text-[#8b8b96]">/ {t('month')}</span>}
+                    {terms !== '' && <span className="text-[15px] text-[#8b8b96]">{terms}</span>}
                     <span className="ml-auto text-[13px] text-[#8b8b96]">
                         {t('Shown in :currency · change in settings', { currency: currencyLabel(display.displayCurrency) })}
                     </span>

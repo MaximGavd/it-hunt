@@ -60,7 +60,14 @@ export function previewSalary(form: VacancyFormValues): SalaryOriginal | null {
         return null;
     }
 
-    return { min, max, currency: form.currency || null };
+    // Period and basis ride along only when set, so the preview never shows a guessed one (spec 028 AC-2).
+    return {
+        min,
+        max,
+        currency: form.currency || null,
+        ...(form.salary_period ? { period: form.salary_period } : {}),
+        ...(form.salary_basis ? { basis: form.salary_basis } : {}),
+    };
 }
 
 /** Tags under the title, the same ones the vacancy page draws. */

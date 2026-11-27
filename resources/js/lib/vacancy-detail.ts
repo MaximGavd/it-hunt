@@ -149,6 +149,117 @@ export function factorNotes(
     return notes;
 }
 
+/** `salary_period` as the lowercase word that follows "/" ("month"); an absent or unknown value is `null`, never a default. */
+export function salaryPeriodLabel(period: string | null | undefined, t: TranslateFn): string | null {
+    switch (period) {
+        case 'hour':
+            return t('hour');
+        case 'day':
+            return t('day');
+        case 'month':
+            return t('month');
+        case 'year':
+            return t('year');
+        default:
+            return null;
+    }
+}
+
+/** `salary_basis` as a lowercase word ("gross"); an absent or unknown value is `null`. */
+export function salaryBasisLabel(basis: string | null | undefined, t: TranslateFn): string | null {
+    switch (basis) {
+        case 'gross':
+            return t('gross');
+        case 'net':
+            return t('net');
+        default:
+            return null;
+    }
+}
+
+/**
+ * The words after a salary range, "/ month · gross", from what the employer stated. A missing
+ * period or basis is left out, never defaulted; with neither the text is empty.
+ */
+export function salaryTermsText(original: { period?: string | null; basis?: string | null }, t: TranslateFn): string {
+    const period = salaryPeriodLabel(original.period, t);
+
+    return [period === null ? null : `/ ${period}`, salaryBasisLabel(original.basis, t)].filter((part) => part !== null).join(' · ');
+}
+
+/** The pilot terms of the `vacancy.terms` prop (spec 028); `null` always means the employer has not said. */
+export interface VacancyTerms {
+    office_days: number | null;
+    work_from_moldova: boolean | null;
+    team_languages: string[] | null;
+    interview_languages: string[] | null;
+    hiring_stages: string[] | null;
+}
+
+export interface VacancyTermRow {
+    id: string;
+    label: string;
+    /** The known value as text, or `null` when it is not stated (the page then writes "Not stated"). */
+    value: string | null;
+    /** Hiring stages in the order the employer gave them; empty for every other row. */
+    steps: string[];
+}
+
+/**
+ * The rows of the "Vacancy terms" card (spec 028 AC-2, AC-3): salary period and tax basis when a
+ * salary is published, then office days, work from Moldova, team and interview languages and hiring
+ * stages. A zero is a known value ("No office days"), `false` is "Not permitted"; only `null` is unknown.
+ */
+export function vacancyTermRows(
+    input: { salary: { original: { period?: string | null; basis?: string | null } } | null; terms: VacancyTerms | null | undefined },
+    t: TranslateFn,
+): VacancyTermRow[] {
+    const terms = input.terms;
+    const row = (id: string, label: string, value: string | null, steps: string[] = []): VacancyTermRow => ({ id, label, value, steps });
+    const list = (items: string[] | null | undefined) => (items && items.length > 0 ? items.join(', ') : null);
+    const rows: VacancyTermRow[] = [];
+
+    if (input.salary) {
+        const period = salaryPeriodLabel(input.salary.original.period, t);
+        const basis = salaryBasisLabel(input.salary.original.basis, t);
+        rows.push(row('salary_period', t('Salary period'), period === null ? null : formatTag(period)));
+        rows.push(row('salary_basis', t('Gross or net'), basis === null ? null : formatTag(basis)));
+    }
+
+    const days = terms?.office_days;
+    rows.push(
+        row(
+            'office_days',
+            t('Office days'),
+            days === null || days === undefined
+                ? null
+                : days === 0
+                  ? t('No office days')
+                  : days === 1
+                    ? t(':count day a week', { count: days })
+                    : t(':count days a week', { count: days }),
+        ),
+    );
+    rows.push(
+        row(
+            'work_from_moldova',
+            t('Work from Moldova'),
+            terms?.work_from_moldova === null || terms?.work_from_moldova === undefined
+                ? null
+                : terms.work_from_moldova
+                  ? t('Permitted')
+                  : t('Not permitted'),
+        ),
+    );
+    rows.push(row('team_languages', t('Team languages'), list(terms?.team_languages)));
+    rows.push(row('interview_languages', t('Interview languages'), list(terms?.interview_languages)));
+
+    const stages = (terms?.hiring_stages ?? []).filter((stage) => stage.trim() !== '');
+    rows.push(row('hiring_stages', t('Hiring stages'), stages.length > 0 ? stages.join(', ') : null, stages));
+
+    return rows;
+}
+
 export type ApplyPanelState = 'closed' | 'applied' | 'employer' | 'guest' | 'candidate' | 'none';
 
 /** Which side-column state the vacancy page shows: one of the five, closed first (spec 012 T003 to T005). */

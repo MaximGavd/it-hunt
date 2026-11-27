@@ -18,7 +18,16 @@ import { categoryColor, matchCategoryLabel, vacancyTagLabel } from '@/lib/labels
 import { companyInitials } from '@/lib/search-filters';
 import { copyText, vacancyPageUrl } from '@/lib/share-link';
 import { type SalaryOriginal } from '@/lib/use-display-salary';
-import { applyPanelState, boardTags, factorNotes, skillMarks, type FactorMatch, type SkillState } from '@/lib/vacancy-detail';
+import {
+    applyPanelState,
+    boardTags,
+    factorNotes,
+    skillMarks,
+    vacancyTermRows,
+    type FactorMatch,
+    type SkillState,
+    type VacancyTerms,
+} from '@/lib/vacancy-detail';
 import { type SharedData } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Check, CircleCheck, FileText, LoaderCircle, Share } from 'lucide-react';
@@ -59,6 +68,8 @@ interface VacancyProps {
         salary_max: number | null;
         currency: string | null;
         salary: { original: SalaryOriginal } | null;
+        /** Pilot terms (spec 028); every `null` is "not stated". */
+        terms?: VacancyTerms | null;
         work_type: string | null;
         employment_type: string | null;
         location: string | null;
@@ -130,6 +141,7 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
     const showLegend = skills.some((skill) => skill.state !== 'unknown');
     const panel = applyPanelState({ status: vacancy.status, alreadyApplied, canApply, isCandidate, isGuest });
     const notes = factorNotes(vacancy, match, t);
+    const termRows = vacancyTermRows({ salary: vacancy.salary, terms: vacancy.terms }, t);
     const posted = vacancy.published_at ? relativeTime(vacancy.published_at, new Date(), locale) : '';
     const tone = companyTone(company.name);
     const companySize = company.size ? t(':size people', { size: company.size.replace('-', '–') }) : '';
@@ -355,6 +367,32 @@ export default function Vacancy({ vacancy, company, translated, match = null, si
                                         </ul>
                                     </div>
                                 )}
+                            </section>
+
+                            <section aria-labelledby="vacancy-terms-title" className={`${card} flex flex-col gap-4 p-8`}>
+                                <h2 id="vacancy-terms-title" className={sectionTitle}>
+                                    {t('Vacancy terms')}
+                                </h2>
+                                <dl className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-4">
+                                    {termRows.map((row) => (
+                                        <div key={row.id} className="flex flex-col gap-1" data-term={row.id} data-known={row.value !== null}>
+                                            <dt className="text-[13px] text-[#8b8b96]">{row.label}</dt>
+                                            <dd className={row.value === null ? 'text-sm text-[#8b8b96]' : 'text-[15px] text-[#e4e4e9]'}>
+                                                {row.value === null ? (
+                                                    t('Not stated')
+                                                ) : row.steps.length > 0 ? (
+                                                    <ol className="list-inside list-decimal">
+                                                        {row.steps.map((step, index) => (
+                                                            <li key={`${index}:${step}`}>{step}</li>
+                                                        ))}
+                                                    </ol>
+                                                ) : (
+                                                    row.value
+                                                )}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
                             </section>
 
                             {company.name && (

@@ -87,7 +87,16 @@ import {
 } from '@/lib/shell-nav';
 import { fillPlaceholders, SAMPLE_VACANCY, templateOrder, templatePreview, templatesWording, templateTag, templateTone } from '@/lib/templates';
 import { countCell, metaLine, rowActions, topMatchColor, vacancyStatusTone } from '@/lib/vacancies-board';
-import { applyPanelState, boardTags, factorNotes, headerTags, skillMarks } from '@/lib/vacancy-detail';
+import {
+    applyPanelState,
+    boardTags,
+    factorNotes,
+    headerTags,
+    salaryTermsText,
+    skillMarks,
+    vacancyTermRows,
+    type VacancyTerms,
+} from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingCheckCopy, matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { describe, expect, it } from 'vitest';
@@ -1062,7 +1071,14 @@ describe('buildVacancyPayload (spec 020 phase 1)', () => {
         salary_min: 3000,
         salary_max: 4500,
         currency: 'EUR',
+        salary_period: '',
+        salary_basis: '',
         work_type: 'remote',
+        office_days: '',
+        work_from_moldova: '',
+        team_languages: [],
+        interview_languages: [],
+        hiring_stages: [],
         employment_type: 'full',
         location: 'Chișinău',
     };
@@ -1112,17 +1128,63 @@ describe('buildVacancyPayload (spec 020 phase 1)', () => {
                 'currency',
                 'description',
                 'employment_type',
+                'hiring_stages',
+                'interview_languages',
                 'languages',
                 'location',
+                'office_days',
                 'required_skills',
+                'salary_basis',
                 'salary_max',
                 'salary_min',
+                'salary_period',
                 'seniority',
+                'team_languages',
                 'technologies',
                 'title',
+                'work_from_moldova',
                 'work_type',
             ].sort(),
         );
+    });
+
+    it('sends every unset pilot term as null or an empty list, so the server keeps it unknown (spec 028 AC-3)', () => {
+        expect(buildVacancyPayload(vacancyFormBase)).toMatchObject({
+            salary_period: null,
+            salary_basis: null,
+            office_days: null,
+            work_from_moldova: null,
+            team_languages: [],
+            interview_languages: [],
+            hiring_stages: [],
+        });
+    });
+
+    it('keeps zero office days and "no" as known values and maps yes and no to booleans', () => {
+        const known = {
+            ...vacancyFormBase,
+            salary_period: 'month',
+            salary_basis: 'net',
+            office_days: 0,
+            work_from_moldova: 'no',
+            team_languages: ['English'],
+            interview_languages: ['Romanian'],
+            hiring_stages: ['Intro call', 'Offer'],
+        };
+
+        expect(buildVacancyPayload(known)).toMatchObject({
+            salary_period: 'month',
+            salary_basis: 'net',
+            office_days: 0,
+            work_from_moldova: false,
+            team_languages: ['English'],
+            interview_languages: ['Romanian'],
+            hiring_stages: ['Intro call', 'Offer'],
+        });
+        expect(buildVacancyPayload({ ...known, work_from_moldova: 'yes', office_days: '3' as unknown as number })).toMatchObject({
+            work_from_moldova: true,
+            office_days: 3,
+        });
     });
 });
 
@@ -1136,7 +1198,14 @@ const previewEmpty: VacancyFormValues = {
     salary_min: '',
     salary_max: '',
     currency: 'EUR',
+    salary_period: '',
+    salary_basis: '',
     work_type: '',
+    office_days: '',
+    work_from_moldova: '',
+    team_languages: [],
+    interview_languages: [],
+    hiring_stages: [],
     employment_type: '',
     location: '',
 };
@@ -1214,6 +1283,96 @@ describe('previewSalary (spec 020 phase 2)', () => {
             currency: 'USD',
         });
         expect(previewSalary({ ...previewEmpty, salary_min: 2000 })).toEqual({ min: 2000, max: null, currency: 'EUR' });
+    });
+
+    it('adds period and basis only when the employer set them (spec 028 AC-2)', () => {
+        expect(previewSalary({ ...previewEmpty, salary_min: 2000, salary_max: 3000, salary_period: 'year', salary_basis: 'gross' })).toEqual({
+            min: 2000,
+            max: 3000,
+            currency: 'EUR',
+            period: 'year',
+            basis: 'gross',
+        });
+        expect(previewSalary({ ...previewEmpty, salary_min: 2000, salary_basis: 'net' })).toEqual({
+            min: 2000,
+            max: null,
+            currency: 'EUR',
+            basis: 'net',
+        });
+    });
+});
+
+describe('salary terms and vacancy term rows (spec 028 phase 2)', () => {
+    const echo = (key: string, replacements?: Record<string, string | number>) =>
+        key.replace(/:(\w+)/g, (_token, name: string) => String(replacements?.[name] ?? ''));
+    const noTerms: VacancyTerms = {
+        office_days: null,
+        work_from_moldova: null,
+        team_languages: null,
+        interview_languages: null,
+        hiring_stages: null,
+    };
+    const rowFor = (rows: ReturnType<typeof vacancyTermRows>, id: string) => rows.find((row) => row.id === id);
+
+    it('writes the stated period and basis after the range, and nothing for a missing one', () => {
+        expect(salaryTermsText({ period: 'month', basis: 'gross' }, echo)).toBe('/ month · gross');
+        expect(salaryTermsText({ period: 'year' }, echo)).toBe('/ year');
+        expect(salaryTermsText({ basis: 'net' }, echo)).toBe('net');
+        // A salary saved before period existed must not read as "per month".
+        expect(salaryTermsText({}, echo)).toBe('');
+        expect(salaryTermsText({ period: 'fortnight', basis: 'pretax' }, echo)).toBe('');
+    });
+
+    it('labels every term of a vacancy saved before the terms existed as not stated', () => {
+        const rows = vacancyTermRows({ salary: { original: {} }, terms: noTerms }, echo);
+
+        expect(rows.map((row) => row.id)).toEqual([
+            'salary_period',
+            'salary_basis',
+            'office_days',
+            'work_from_moldova',
+            'team_languages',
+            'interview_languages',
+            'hiring_stages',
+        ]);
+        expect(rows.every((row) => row.value === null && row.steps.length === 0)).toBe(true);
+        expect(vacancyTermRows({ salary: null, terms: undefined }, echo).every((row) => row.value === null)).toBe(true);
+    });
+
+    it('leaves the salary rows out when no salary is published', () => {
+        expect(vacancyTermRows({ salary: null, terms: noTerms }, echo).map((row) => row.id)).not.toContain('salary_period');
+    });
+
+    it('shows known values, treating zero office days and "not permitted" as known', () => {
+        const rows = vacancyTermRows(
+            {
+                salary: { original: { period: 'month', basis: 'net' } },
+                terms: {
+                    office_days: 0,
+                    work_from_moldova: false,
+                    team_languages: ['English', 'Romanian'],
+                    interview_languages: ['English'],
+                    hiring_stages: ['Intro call', 'Technical interview'],
+                },
+            },
+            echo,
+        );
+
+        expect(rowFor(rows, 'salary_period')?.value).toBe('Month');
+        expect(rowFor(rows, 'salary_basis')?.value).toBe('Net');
+        expect(rowFor(rows, 'office_days')?.value).toBe('No office days');
+        expect(rowFor(rows, 'work_from_moldova')?.value).toBe('Not permitted');
+        expect(rowFor(rows, 'team_languages')?.value).toBe('English, Romanian');
+        expect(rowFor(rows, 'interview_languages')?.value).toBe('English');
+        expect(rowFor(rows, 'hiring_stages')?.steps).toEqual(['Intro call', 'Technical interview']);
+    });
+
+    it('words office days in the singular and plural and permitted work from Moldova', () => {
+        const withTerms = (terms: Partial<VacancyTerms>) => vacancyTermRows({ salary: null, terms: { ...noTerms, ...terms } }, echo);
+
+        expect(rowFor(withTerms({ office_days: 1 }), 'office_days')?.value).toBe('1 day a week');
+        expect(rowFor(withTerms({ office_days: 3 }), 'office_days')?.value).toBe('3 days a week');
+        expect(rowFor(withTerms({ work_from_moldova: true }), 'work_from_moldova')?.value).toBe('Permitted');
     });
 });
 

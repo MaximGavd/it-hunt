@@ -10,10 +10,11 @@ import { Label } from '@/components/ui/label';
 import { VacancySalary } from '@/components/vacancy-salary';
 import AppLayout from '@/layouts/app-layout';
 import { useResetErrorsOnLocaleChange, useT, type TranslateFn } from '@/lib/i18n';
-import { vacancyTagLabel } from '@/lib/labels';
+import { formatTag, vacancyTagLabel } from '@/lib/labels';
 import { companyInitials } from '@/lib/search-filters';
 import { CURRENCIES, currencyDisplay } from '@/lib/settings-options';
 import { cn } from '@/lib/utils';
+import { salaryBasisLabel, salaryPeriodLabel } from '@/lib/vacancy-detail';
 import { buildVacancyPayload, type VacancyFormValues } from '@/lib/vacancy-form';
 import { matchingCheckCopy, matchingChecks, previewSalary, previewTags } from '@/lib/vacancy-preview';
 import { type BreadcrumbItem } from '@/types';
@@ -31,7 +32,14 @@ interface VacancyData {
     salary_min: number | null;
     salary_max: number | null;
     currency: string | null;
+    salary_period: string | null;
+    salary_basis: string | null;
     work_type: string | null;
+    office_days: number | null;
+    work_from_moldova: boolean | null;
+    team_languages: string[];
+    interview_languages: string[];
+    hiring_stages: string[];
     employment_type: string | null;
     location: string | null;
     status: string;
@@ -44,6 +52,8 @@ interface Props {
 
 const WORK_TYPES = ['remote', 'hybrid', 'office'] as const;
 const EMPLOYMENT_TYPES = ['full', 'part', 'contract', 'intern'] as const;
+const SALARY_PERIODS = ['hour', 'day', 'month', 'year'] as const;
+const SALARY_BASES = ['gross', 'net'] as const;
 
 /** The board's 48 px field: dark well, 10 px radius, blue focus ring. */
 const fieldClass =
@@ -198,7 +208,15 @@ export default function VacancyForm({ company, vacancy }: Props) {
         salary_min: vacancy?.salary_min ?? ('' as number | ''),
         salary_max: vacancy?.salary_max ?? ('' as number | ''),
         currency: vacancy?.currency ?? 'EUR',
+        // Pilot terms (spec 028): empty means "not stated", and is saved as unknown, never as a default.
+        salary_period: vacancy?.salary_period ?? '',
+        salary_basis: vacancy?.salary_basis ?? '',
         work_type: vacancy?.work_type ?? '',
+        office_days: vacancy?.office_days ?? ('' as number | ''),
+        work_from_moldova: vacancy?.work_from_moldova == null ? '' : vacancy.work_from_moldova ? 'yes' : 'no',
+        team_languages: vacancy?.team_languages ?? ([] as string[]),
+        interview_languages: vacancy?.interview_languages ?? ([] as string[]),
+        hiring_stages: vacancy?.hiring_stages ?? ([] as string[]),
         employment_type: vacancy?.employment_type ?? '',
         location: vacancy?.location ?? '',
     });
@@ -230,6 +248,12 @@ export default function VacancyForm({ company, vacancy }: Props) {
         { id: 'skills', field: 'required_skills' as const, label: t('Required skills'), placeholder: t('Add a skill') },
         { id: 'tech', field: 'technologies' as const, label: t('Technologies'), placeholder: t('Add a technology') },
         { id: 'languages', field: 'languages' as const, label: t('Languages'), placeholder: t('Add a language') },
+    ];
+
+    const termGroups = [
+        { id: 'team-languages', field: 'team_languages' as const, label: t('Team languages'), placeholder: t('Add a language') },
+        { id: 'interview-languages', field: 'interview_languages' as const, label: t('Interview languages'), placeholder: t('Add a language') },
+        { id: 'hiring-stages', field: 'hiring_stages' as const, label: t('Hiring stages'), placeholder: t('Add a stage, in order') },
     ];
 
     return (
@@ -348,7 +372,74 @@ export default function VacancyForm({ company, vacancy }: Props) {
                                         options={CURRENCIES.map((option) => ({ value: option.code, label: currencyDisplay(option.code) }))}
                                     />
                                 </Field>
+                                <Field htmlFor="salary_period" label={t('Salary period')} error={errorFor('salary_period')}>
+                                    <SimpleSelect
+                                        id="salary_period"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.salary_period}
+                                        onChange={(v) => setData('salary_period', v)}
+                                        placeholder={t('Not stated')}
+                                        options={[
+                                            { value: '', label: t('Not stated') },
+                                            ...SALARY_PERIODS.map((value) => ({ value, label: formatTag(salaryPeriodLabel(value, t)) })),
+                                        ]}
+                                    />
+                                </Field>
+                                <Field htmlFor="salary_basis" label={t('Gross or net')} error={errorFor('salary_basis')}>
+                                    <SimpleSelect
+                                        id="salary_basis"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.salary_basis}
+                                        onChange={(v) => setData('salary_basis', v)}
+                                        placeholder={t('Not stated')}
+                                        options={[
+                                            { value: '', label: t('Not stated') },
+                                            ...SALARY_BASES.map((value) => ({ value, label: formatTag(salaryBasisLabel(value, t)) })),
+                                        ]}
+                                    />
+                                </Field>
                             </div>
+                        </Section>
+
+                        <Section id="vacancy-terms" title={t('Work and hiring')}>
+                            <div className="grid [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))] gap-4">
+                                <Field htmlFor="office_days" label={t('Office days')} error={errorFor('office_days')}>
+                                    <NumberInput
+                                        id="office_days"
+                                        min={0}
+                                        max={7}
+                                        value={data.office_days}
+                                        onChange={(v) => setData('office_days', v)}
+                                        placeholder={t('Not stated')}
+                                        inputClassName={fieldClass}
+                                    />
+                                </Field>
+                                <Field htmlFor="work_from_moldova" label={t('Work from Moldova')} error={errorFor('work_from_moldova')}>
+                                    <SimpleSelect
+                                        id="work_from_moldova"
+                                        className={cn(fieldClass, 'hover:bg-field px-4')}
+                                        value={data.work_from_moldova}
+                                        onChange={(v) => setData('work_from_moldova', v)}
+                                        placeholder={t('Not stated')}
+                                        options={[
+                                            { value: '', label: t('Not stated') },
+                                            { value: 'yes', label: t('Permitted') },
+                                            { value: 'no', label: t('Not permitted') },
+                                        ]}
+                                    />
+                                </Field>
+                            </div>
+                            {termGroups.map((group) => (
+                                <Field key={group.id} htmlFor={group.id} label={group.label} error={errorFor(group.field)}>
+                                    <ChipInput
+                                        id={group.id}
+                                        variant="board"
+                                        value={data[group.field]}
+                                        onChange={(v) => setData(group.field, v)}
+                                        placeholder={group.placeholder}
+                                    />
+                                </Field>
+                            ))}
                         </Section>
 
                         <Section id="vacancy-needs" title={t('What you need')}>

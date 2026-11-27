@@ -63,6 +63,7 @@ class VacancyController extends Controller
                 'salary_max' => $vacancy->salary_max,
                 'currency' => $vacancy->currency,
                 'salary' => $vacancy->salaryOriginalBlock(),
+                'terms' => $vacancy->termsBlock(),
                 'work_type' => $vacancy->work_type,
                 'employment_type' => $vacancy->employment_type,
                 'location' => $vacancy->location,

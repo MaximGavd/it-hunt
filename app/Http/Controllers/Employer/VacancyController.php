@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -179,7 +180,14 @@ class VacancyController extends Controller
                 'salary_min' => $vacancy->salary_min,
                 'salary_max' => $vacancy->salary_max,
                 'currency' => $vacancy->currency,
+                'salary_period' => $vacancy->salary_period,
+                'salary_basis' => $vacancy->salary_basis,
                 'work_type' => $vacancy->work_type,
+                'office_days' => $vacancy->office_days,
+                'work_from_moldova' => $vacancy->work_from_moldova,
+                'team_languages' => $vacancy->team_languages ?? [],
+                'interview_languages' => $vacancy->interview_languages ?? [],
+                'hiring_stages' => $vacancy->hiring_stages ?? [],
                 'employment_type' => $vacancy->employment_type,
                 'location' => $vacancy->location,
                 'status' => $vacancy->status,
@@ -187,7 +195,26 @@ class VacancyController extends Controller
         ]);
     }
 
+    /**
+     * The pilot terms (spec 028 AC-2, AC-3) are all optional: a missing value stays NULL, which the
+     * public page labels as not stated. Lists are trimmed and an empty list is stored as NULL, so
+     * "no languages given" and "not asked" are the same unknown.
+     */
     private function validated(Request $request): array
+    {
+        $validated = $this->validatedFields($request);
+
+        foreach (['team_languages', 'interview_languages', 'hiring_stages'] as $list) {
+            if (array_key_exists($list, $validated)) {
+                $items = array_values(array_filter(array_map(fn (mixed $item) => trim((string) $item), $validated[$list] ?? []), fn (string $item) => $item !== ''));
+                $validated[$list] = $items === [] ? null : $items;
+            }
+        }
+
+        return $validated;
+    }
+
+    private function validatedFields(Request $request): array
     {
         return $request->validate([
             'title' => ['required', 'string', 'max:160'],
@@ -202,7 +229,17 @@ class VacancyController extends Controller
             'salary_min' => ['nullable', 'integer', 'min:0'],
             'salary_max' => ['nullable', 'integer', 'min:0', 'gte:salary_min'],
             'currency' => ['nullable', 'string', 'size:3'],
+            'salary_period' => ['nullable', Rule::in(Vacancy::SALARY_PERIODS)],
+            'salary_basis' => ['nullable', Rule::in(Vacancy::SALARY_BASES)],
             'work_type' => ['nullable', 'in:remote,hybrid,office'],
+            'office_days' => ['nullable', 'integer', 'min:0', 'max:7'],
+            'work_from_moldova' => ['nullable', 'boolean'],
+            'team_languages' => ['nullable', 'array', 'max:10'],
+            'team_languages.*' => ['nullable', 'string', 'max:60'],
+            'interview_languages' => ['nullable', 'array', 'max:10'],
+            'interview_languages.*' => ['nullable', 'string', 'max:60'],
+            'hiring_stages' => ['nullable', 'array', 'max:10'],
+            'hiring_stages.*' => ['nullable', 'string', 'max:80'],
             'employment_type' => ['nullable', 'in:full,part,contract,intern'],
             'location' => ['nullable', 'string', 'max:120'],
         ]);

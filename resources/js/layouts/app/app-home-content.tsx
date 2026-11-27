@@ -22,6 +22,7 @@ import { useT } from '@/lib/i18n';
 import { resultMetaTags } from '@/lib/search-filters';
 import { userInitials } from '@/lib/shell-nav';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
+import { salaryTermsText } from '@/lib/vacancy-detail';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Check, ChevronDown, FileText, Languages, MapPin, Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -47,7 +48,9 @@ function FeaturedSalary({ original }: { original: SalaryOriginal | null | undefi
     return (
         <div className="flex items-baseline gap-2">
             <span className="font-display text-lg font-semibold">{display.label}</span>
-            {(original?.period ?? 'month') === 'month' && <span className="text-muted-foreground text-[13px]">/ {t('month')}</span>}
+            {original != null && salaryTermsText(original, t) !== '' && (
+                <span className="text-muted-foreground text-[13px]">{salaryTermsText(original, t)}</span>
+            )}
         </div>
     );
 }
