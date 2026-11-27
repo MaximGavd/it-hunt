@@ -4,8 +4,8 @@
 **Goal**: the role is chosen at registration, safely.
 **Independent Test**: `php artisan test --filter=Registration` passes.
 **Checkpoint**: the allow-list and per-role redirect work and are tested.
-- [ ] T001 [tier: full] Write the failing tests in `tests/Feature/Auth/RegistrationTest.php` for SC-1001, SC-1002, SC-1003 and the NFR-1001 pin.
-- [ ] T002 [tier: full] Implement `role` (allow-list `candidate|employer`, default `candidate`) and the per-role redirect in `RegisteredUserController` (FR-1001, FR-1002, FR-1003).
+- [X] T001 [tier: full] Write the failing tests in `tests/Feature/Auth/RegistrationTest.php` for SC-1001, SC-1002, SC-1003 and the NFR-1001 pin.
+- [X] T002 [tier: full] Implement `role` (allow-list `candidate|employer`, default `candidate`) and the per-role redirect in `RegisteredUserController` (FR-1001, FR-1002, FR-1003).
 
 ## Phase 2: Page
 **Goal**: the board's "I am" control and second panel.
