@@ -1,6 +1,6 @@
 # hunt pending
 
-Written by `scripts/hunt/run.py` (updated 2026-11-27 23:38). Everything above the last heading is regenerated; the last section is hand-maintained.
+Written by `scripts/hunt/run.py` (updated 2026-11-27 23:47). Everything above the last heading is regenerated; the last section is hand-maintained.
 
 ## Waiting for a human decision
 
@@ -65,7 +65,7 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 ### Approvals that are always yours
 
 - Merge `hunt/2026-11-26` into `dev` through a pull request. Nothing is ever pushed or merged for you.
-- Kept phase branches to inspect, then delete (26): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9, hunt/026-p1, hunt/026-p2, hunt/028-p4, hunt/028-p4-2
+- Kept phase branches to inspect, then delete (27): hunt/003-p3, hunt/003-p4, hunt/003-p6, hunt/005-p3, hunt/005-p5, hunt/005-p6, hunt/005-p7, hunt/008-p3, hunt/010-p3, hunt/011-p4, hunt/012-p3, hunt/013-p1, hunt/014-p1, hunt/015-p3, hunt/016-p2, hunt/016-p2-2, hunt/017-p2, hunt/018-p2, hunt/020-p2, hunt/021-p2, hunt/024-p5, hunt/024-p9, hunt/026-p1, hunt/026-p2, hunt/028-p4, hunt/028-p4-2, hunt/028-p4-3
 - Protected files changed since the baseline lock: none. Re-lock with `run.py lock` only after you reviewed them.
 
 ## Specced but not finished (17 tasks)
@@ -89,6 +89,9 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - 028-pilot-job-search phase 5 T005: Exercise search, editor and vacancy details at desktop and mobile sizes, check accessibility and compare the C2 board at 1440 px; document any unavail
 
 ## Not specced yet (hand-maintained; the driver keeps this part)
+
+
+
 
 
 

@@ -4,7 +4,7 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-27 23:38
+- **Updated:** 2026-11-27 23:47
 - **State:** stopped: usage limit hit during 028-pilot-job-search phase 4; run the resume command again after the window resets
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
 - **Next phase:** specs/028-pilot-job-search, ## Phase 4: Guarded partial-word search [full], tasks T006
@@ -101,3 +101,4 @@ Details and options are in `hunt/decisions.md`.
 - 2026-11-27 23:33 | 028-pilot-job-search phase 3: Candidate match detail | GREEN | ticked T004 | commit 909d112
 - 2026-11-27 23:36 | 028-pilot-job-search phase 4: Guarded partial-word search | LIMIT
 - 2026-11-27 23:38 | 028-pilot-job-search phase 4: Guarded partial-word search | LIMIT
+- 2026-11-27 23:47 | 028-pilot-job-search phase 4: Guarded partial-word search | LIMIT
