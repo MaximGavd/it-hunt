@@ -37,7 +37,7 @@ class HomePageController extends Controller
     private function newest(): Collection
     {
         return Vacancy::query()
-            ->with('company:id,name,slug')
+            ->with('company:id,name,slug,verification_status')
             ->where('status', 'published')
             ->orderByDesc('published_at')
             ->orderByDesc('id')
@@ -59,9 +59,11 @@ class HomePageController extends Controller
             'company' => [
                 'name' => $vacancy->company?->name,
                 'slug' => $vacancy->company?->slug,
+                'verified' => $vacancy->company?->isVerified() ?? false,
             ],
             'seniority' => $vacancy->seniority,
             'work_type' => $vacancy->work_type,
+            'employment_type' => $vacancy->employment_type,
             'location' => $vacancy->location,
             'salary' => $vacancy->salaryOriginalBlock(),
             'match' => $match,

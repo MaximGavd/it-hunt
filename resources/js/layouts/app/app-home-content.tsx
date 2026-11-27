@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import {
     avatarTone,
     employerBullets,
+    heroHeadline,
     HOME_TRY_TERMS,
     homeCopy,
     homeSearchHref,
@@ -18,7 +19,7 @@ import {
     type StepMockup,
 } from '@/lib/home-content';
 import { useT } from '@/lib/i18n';
-import { vacancyTagLabel } from '@/lib/labels';
+import { resultMetaTags } from '@/lib/search-filters';
 import { userInitials } from '@/lib/shell-nav';
 import { useDisplaySalary, type SalaryOriginal } from '@/lib/use-display-salary';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -112,6 +113,7 @@ export default function AppHomeContent() {
     const [search, setSearch] = useState<string>(filters?.search ?? '');
     const { t } = useT();
     const copy = homeCopy(t);
+    const hero = heroHeadline(t);
     const demo = parseDemo(t);
     const steps = matchingSteps(t);
     const sample = samplePipeline(t);
@@ -142,12 +144,12 @@ export default function AppHomeContent() {
                             id="hero-title"
                             className="font-display text-[clamp(42px,6.4vw,84px)] leading-[1.02] font-semibold tracking-[-0.035em] break-words"
                         >
-                            {t('finding the')}{' '}
+                            {hero.lead}{' '}
                             <span className="font-accent text-accent-blue text-[length:inherit] font-normal tracking-[-0.01em] italic">
-                                {t('right company')}
+                                {hero.accent}
                             </span>
                             <br />
-                            {t('is easier than ever.')}
+                            {hero.tail}
                         </h1>
                         <p className="text-text-secondary max-w-[620px] text-[19px] leading-[1.6]">{copy.lead}</p>
 
@@ -236,7 +238,7 @@ export default function AppHomeContent() {
                         <ul className="grid [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
                             {featured.map((job, index) => {
                                 const tone = avatarTone(index);
-                                const tags = [job.seniority, job.work_type].filter((tag): tag is string => !!tag);
+                                const tags = resultMetaTags(job, t);
 
                                 return (
                                     <li
@@ -255,7 +257,14 @@ export default function AppHomeContent() {
                                                 </span>
                                                 <div className="flex min-w-0 flex-col gap-0.5">
                                                     <span className="truncate text-sm font-medium">{job.company.name}</span>
-                                                    {job.location && <span className="text-muted-foreground truncate text-xs">{job.location}</span>}
+                                                    {job.company.verified ? (
+                                                        <span className="text-success inline-flex items-center gap-1 text-xs">
+                                                            <Icon iconNode={Check} className="size-3" strokeWidth={3} />
+                                                            {t('Verified company')}
+                                                        </span>
+                                                    ) : (
+                                                        job.location && <span className="text-muted-foreground truncate text-xs">{job.location}</span>
+                                                    )}
                                                 </div>
                                             </div>
                                             {job.match && (
@@ -280,7 +289,7 @@ export default function AppHomeContent() {
                                                             key={tag}
                                                             className="text-text-secondary inline-flex h-[26px] items-center rounded-md bg-[#1c1c25] px-2.5 text-[13px]"
                                                         >
-                                                            {vacancyTagLabel(tag, t)}
+                                                            {tag}
                                                         </span>
                                                     ))}
                                                 </div>

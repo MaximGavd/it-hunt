@@ -32,7 +32,7 @@ class TopMatches
     public function for(CandidateProfile $profile): Collection
     {
         return Vacancy::query()
-            ->with('company:id,name,slug')
+            ->with('company:id,name,slug,verification_status')
             ->where('status', 'published')
             ->orderByDesc('published_at')
             ->orderByDesc('id')

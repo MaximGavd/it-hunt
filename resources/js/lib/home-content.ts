@@ -70,9 +70,10 @@ export interface FeaturedVacancy {
     id: number;
     slug: string;
     title: string;
-    company: { name: string | null; slug: string | null };
+    company: { name: string | null; slug: string | null; verified: boolean };
     seniority: string | null;
     work_type: string | null;
+    employment_type: string | null;
     location: string | null;
     salary: { original: SalaryOriginal } | null;
     match: FeaturedMatch | null;
@@ -83,6 +84,16 @@ export interface FeaturedMatch {
     category: string;
     reason: string;
     is_ai: boolean;
+}
+
+/**
+ * The hero headline in three parts. The board capitalises the first word, so the
+ * first part is upper-cased after translation; the translation keys stay as they were.
+ */
+export function heroHeadline(t: TranslateFn): { lead: string; accent: string; tail: string } {
+    const lead = t('finding the');
+
+    return { lead: lead.charAt(0).toUpperCase() + lead.slice(1), accent: t('right company'), tail: t('is easier than ever.') };
 }
 
 /** Copy of the Home board outside the repeated lists: hero, section eyebrows and headings, support block. */

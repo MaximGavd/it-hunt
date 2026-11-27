@@ -5,6 +5,7 @@ import { activeApplications, dashboardGreeting, firstName, relativeTime, stageSe
 import {
     avatarTone,
     employerBullets,
+    heroHeadline,
     HOME_ROLES,
     HOME_TRY_TERMS,
     homeCopy,
@@ -548,6 +549,12 @@ describe('home content matches the Main board (spec 024 phase 3)', () => {
         expect(copy.supportTitle).toBe('Support us');
         expect(copy.supportBody).toBe('IT-Hunt stays free for candidates. Sponsors keep it that way.');
         expect(copy.sponsor).toBe('Become a sponsor / hero');
+    });
+
+    it('capitalises the first word of the hero headline as the board does (spec 027)', () => {
+        expect(heroHeadline(identity)).toEqual({ lead: 'Finding the', accent: 'right company', tail: 'is easier than ever.' });
+        const translated = (key: string) => (key === 'finding the' ? 'găsirea' : key);
+        expect(heroHeadline(translated).lead).toBe('Găsirea');
     });
 
     it('turns "senior react remote" into three tokens for the plain-language demo', () => {

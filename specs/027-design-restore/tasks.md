@@ -2,8 +2,8 @@
 
 ## Phase 1: Home
 **Goal**: the Home cards and hero match `Main.dc.html`.
-- [ ] T001 [tier: single] Home hero: the headline reads "Finding the right company is easier than ever." (capital F) as on the board; keep the same translation keys working, and keep the eyebrow, search bar and chips as built.
-- [ ] T002 [tier: single] Home ranked cards: add the verified company line ("Verified company" with the check) and the employment-type tag (Full-time, Part-time, Contract) from the vacancy's existing `employment_type` and its company's verification, passed in the existing `featured` prop with a feature test. Guests still get no match ring.
+- [X] T001 [tier: single] Home hero: the headline reads "Finding the right company is easier than ever." (capital F) as on the board; keep the same translation keys working, and keep the eyebrow, search bar and chips as built.
+- [X] T002 [tier: single] Home ranked cards: add the verified company line ("Verified company" with the check) and the employment-type tag (Full-time, Part-time, Contract) from the vacancy's existing `employment_type` and its company's verification, passed in the existing `featured` prop with a feature test. Guests still get no match ring.
 
 ## Phase 2: Dashboard
 **Goal**: the notifications bell from `Dashboard.dc.html`, on existing data.

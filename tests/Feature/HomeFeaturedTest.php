@@ -42,6 +42,25 @@ class HomeFeaturedTest extends TestCase
                 ->has('featured.0.salary'));
     }
 
+    public function test_cards_carry_the_employment_type_and_the_company_verification(): void
+    {
+        $verified = $this->makeCompany(true, 'Verified Co');
+        $pending = $this->makeCompany(false, 'Pending Co');
+        $this->makeVacancy($verified, ['title' => 'Verified job', 'employment_type' => 'full', 'published_at' => now()->subDay()]);
+        $this->makeVacancy($pending, ['title' => 'Pending job', 'employment_type' => null, 'published_at' => now()->subDays(2)]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('featured.0.title', 'Verified job')
+                ->where('featured.0.employment_type', 'full')
+                ->where('featured.0.company.verified', true)
+                ->where('featured.0.match', null)
+                ->where('featured.1.title', 'Pending job')
+                ->where('featured.1.employment_type', null)
+                ->where('featured.1.company.verified', false));
+    }
+
     public function test_a_candidate_with_a_profile_gets_the_best_matches_with_their_match(): void
     {
         $company = $this->makeCompany();
