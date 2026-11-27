@@ -1,6 +1,6 @@
 # hunt pending
 
-Written by `scripts/hunt/run.py` (updated 2026-11-28 00:35). Everything above the last heading is regenerated; the last section is hand-maintained.
+Written by `scripts/hunt/run.py` (updated 2026-11-28 01:40). Everything above the last heading is regenerated; the last section is hand-maintained.
 
 ## Waiting for a human decision
 
@@ -27,10 +27,9 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - **R10** AI-drafted description (decided by default, see Approved decisions; change it if you disagree)
 - **R11** logo upload (decided by default, see Approved decisions; change it if you disagree)
 
-### Tasks only a person can do (`[needs-human]`, 12)
+### Tasks only a person can do (`[needs-human]`, 11)
 
 - 006-redesign-foundations phase 3 T007: Install the self-hosted fonts. `package.json` is protected during a run: run `npm i @fontsource-variable/space-grotesk @fontsource/jetbrains-mono @fon
-- 029-pilot-profile-privacy phase 1 T001: Review and approve the personal-data contract, including anonymous-profile re-identification risk, exclusion effects on existing applications, retenti
 - 029-pilot-profile-privacy phase 2 T002: After T001 approval, implement reversible data changes and candidate-owned server-side controls, off by default for existing and new profiles; prevent
 - 029-pilot-profile-privacy phase 2 T003: After T001 approval, implement C1 preference controls and an anonymous profile preview backed by the same field allowlist as employer discovery; test 
 - 030-pilot-introductions phase 1 T001: After 029, obtain human approval of free discovery and invitation privacy, terms versioning, access revocation, retention, anti-abuse and the exact ca
@@ -98,6 +97,8 @@ Open decisions in `hunt/decisions.md` (the file holds the options and the recomm
 - 028-pilot-job-search phase 5 T005: Exercise search, editor and vacancy details at desktop and mobile sizes, check accessibility and compare the C2 board at 1440 px; document any unavail
 
 ## Not specced yet (hand-maintained; the driver keeps this part)
+
+
 
 
 

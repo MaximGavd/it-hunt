@@ -4,7 +4,7 @@ Written by `scripts/hunt/run.py` after every phase and at every stop. Agents nev
 
 ## Take over
 
-- **Updated:** 2026-11-28 00:35
+- **Updated:** 2026-11-28 01:40
 - **State:** stopped: nothing runnable is left (every remaining phase is done or parked)
 - **Run branch:** `hunt/2026-11-26`, in the worktree `/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt`
 - **Next phase:** nothing runnable is left
@@ -48,7 +48,7 @@ Rules for whoever continues (a person, another Claude session, or another model)
 | specs/026-register-role-choice | 5/5 | 2 |
 | specs/027-design-restore | 5/5 |  |
 | specs/028-pilot-job-search | 5/6 | 1, 2, 4, 5 |
-| specs/029-pilot-profile-privacy | 0/3 | 1, 2 |
+| specs/029-pilot-profile-privacy | 1/3 | 1, 2 |
 | specs/030-pilot-introductions | 0/4 | 1, 2, 3 |
 | specs/031-pilot-interviews | 0/4 | 1, 2, 3 |
 
