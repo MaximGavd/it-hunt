@@ -6,7 +6,7 @@ import { applicationTabCounts, filterApplications, initials, stageChipTone, type
 import { relativeTime } from '@/lib/dashboard';
 import { companyTone } from '@/lib/home-content';
 import { useFormat, useT } from '@/lib/i18n';
-import { categoryColor, categoryForScore, messageTypeLabel, stageLabel } from '@/lib/labels';
+import { applicationNotificationLabel, categoryColor, categoryForScore, stageLabel } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -24,7 +24,7 @@ interface ApplicationRow {
 interface NotificationRow {
     id: number;
     type: string;
-    data: { vacancy?: string; company?: string; message?: string } | null;
+    data: { vacancy?: string; company?: string; message?: string; stage?: string } | null;
     read_at: string | null;
     created_at: string;
 }
@@ -161,7 +161,11 @@ export default function Applications({ applications, notifications }: { applicat
                             {notifications.map((n) => {
                                 const unread = n.read_at === null;
                                 const company = n.data?.company ?? '';
-                                const tag = messageChip[n.type];
+                                const tag =
+                                    messageChip[n.type] ??
+                                    (n.type === 'application.advance' || n.type === 'application.request_info'
+                                        ? { background: '#1c1c25', color: '#c9c9d1' }
+                                        : undefined);
                                 const title =
                                     n.type === 'application.invite'
                                         ? [t('Invite to interview'), n.data?.vacancy].filter(Boolean).join(' — ')
@@ -196,7 +200,7 @@ export default function Applications({ applications, notifications }: { applicat
                                                     className="inline-flex h-[22px] items-center rounded-md px-2 text-[11px] font-semibold"
                                                     style={{ backgroundColor: tag.background, color: tag.color }}
                                                 >
-                                                    {messageTypeLabel(n.type, t)}
+                                                    {applicationNotificationLabel(n.type, n.data?.stage, t)}
                                                 </span>
                                             )}
                                         </div>

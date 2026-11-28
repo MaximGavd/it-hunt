@@ -26,6 +26,7 @@ import {
 import { translate, type Translations } from '@/lib/i18n';
 import { addChips, nextSegmentIndex, removeLastChip } from '@/lib/input-logic';
 import {
+    applicationNotificationLabel,
     categoryColor,
     categoryForScore,
     factorColor,
@@ -995,6 +996,16 @@ describe('my applications (spec 017 phase 1)', () => {
 });
 
 describe('employer messages (spec 017 phase 2)', () => {
+    it('identifies status advances and requests without confusing them with messages', () => {
+        expect(applicationNotificationLabel('application.advance', 'screening', t)).toBe('Preselecție');
+        expect(applicationNotificationLabel('application.advance', 'interview', t)).toBe('Interview');
+        expect(applicationNotificationLabel('application.advance', 'offer', t)).toBe('Offer');
+        expect(applicationNotificationLabel('application.advance', 'hired', t)).toBe('Hired');
+        expect(applicationNotificationLabel('application.advance', null, t)).toBe('Application updated');
+        expect(applicationNotificationLabel('application.request_info', 'screening', t)).toBe('Information requested');
+        expect(applicationNotificationLabel('application.invite', 'interview', t)).toBe('Interview invitation');
+        expect(applicationNotificationLabel('application.reject', 'rejected', t)).toBe('Rejected');
+    });
     // Reuses existing catalogue keys only: the shared translation budget (NFR-400) has no room for new ones.
     const ro2 = (key: string) => translate({ Interview: 'Interviu', Rejected: 'Respins', Message: 'Mesaj' }, key);
 

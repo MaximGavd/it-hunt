@@ -86,6 +86,22 @@ export function messageTypeLabel(value: string | null | undefined, t: TranslateF
     }
 }
 
+/** Describe the action or recorded stage independently of employer-written message text. */
+export function applicationNotificationLabel(type: string, stage: string | null | undefined, t: TranslateFn): string {
+    switch (type) {
+        case 'application.invite':
+            return t('Interview invitation');
+        case 'application.reject':
+            return t('Rejected');
+        case 'application.request_info':
+            return t('Information requested');
+        case 'application.advance':
+            return stage ? stageLabel(stage, t) : t('Application updated');
+        default:
+            return t('Message');
+    }
+}
+
 export const STEP_STAGES = ['applied', 'screening', 'interview', 'offer', 'hired'] as const;
 
 export type StepState = 'done' | 'current' | 'upcoming' | 'rejected';

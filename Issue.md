@@ -2,7 +2,10 @@
 
 ## 1. Application updates do not say what happened when the employer message is empty
 
-- **Status:** Open
+- **Status:** [FIXED]
+- **Verification (2026-11-28):** Browser MCP on the isolated fix worktree showed Screening,
+  Interview, Offer, and Hired on the four empty-message updates. `npm test`, `npm run types`,
+  `npx eslint .`, `npm run format:check`, and the production build passed.
 - **Environment:** Local application at `http://127.0.0.1:8000`; demo candidate account.
 - **Location:** `/applications`, “Messages from employers”.
 - **Reproduction:**
