@@ -318,9 +318,14 @@ export default function CandidateProfile({ profile, strength, suggestions, compa
                                         <input
                                             type="checkbox"
                                             checked={data.required_conditions.includes(value)}
-                                            onChange={(event) => setData('required_conditions', event.target.checked
-                                                ? [...data.required_conditions, value]
-                                                : data.required_conditions.filter((condition) => condition !== value))}
+                                            onChange={(event) =>
+                                                setData(
+                                                    'required_conditions',
+                                                    event.target.checked
+                                                        ? [...data.required_conditions, value]
+                                                        : data.required_conditions.filter((condition) => condition !== value),
+                                                )
+                                            }
                                         />
                                         {label}
                                     </label>
@@ -434,27 +439,44 @@ export default function CandidateProfile({ profile, strength, suggestions, compa
                                 <legend className={cn(labelClass, 'mb-2')}>{t('Exclude companies')}</legend>
                                 {companies.length === 0 ? (
                                     <p className="text-sm text-[#9a9aa6]">{t('No verified companies are available to exclude.')}</p>
-                                ) : companies.map((company) => (
-                                    <label key={company.id} className="flex min-h-10 items-center gap-3 text-sm text-[#c9c9d1]">
-                                        <input
-                                            type="checkbox"
-                                            checked={data.excluded_company_ids.includes(company.id)}
-                                            onChange={(event) => setData('excluded_company_ids', event.target.checked
-                                                ? [...data.excluded_company_ids, company.id]
-                                                : data.excluded_company_ids.filter((id) => id !== company.id))}
-                                        />
-                                        {company.name}
-                                    </label>
-                                ))}
+                                ) : (
+                                    companies.map((company) => (
+                                        <label key={company.id} className="flex min-h-10 items-center gap-3 text-sm text-[#c9c9d1]">
+                                            <input
+                                                type="checkbox"
+                                                checked={data.excluded_company_ids.includes(company.id)}
+                                                onChange={(event) =>
+                                                    setData(
+                                                        'excluded_company_ids',
+                                                        event.target.checked
+                                                            ? [...data.excluded_company_ids, company.id]
+                                                            : data.excluded_company_ids.filter((id) => id !== company.id),
+                                                    )
+                                                }
+                                            />
+                                            {company.name}
+                                        </label>
+                                    ))
+                                )}
                             </fieldset>
                             <div aria-labelledby="discovery-preview-heading" className="rounded-xl border border-[#2c2c36] bg-[#101015] p-4">
-                                <h3 id="discovery-preview-heading" className="mb-3 font-medium">{t('Anonymous discovery preview')}</h3>
-                                <p className="mb-3 text-sm text-[#9a9aa6]">{t('Name, photo, contact details, CV, free-text profile fields and links are hidden.')}</p>
+                                <h3 id="discovery-preview-heading" className="mb-3 font-medium">
+                                    {t('Anonymous discovery preview')}
+                                </h3>
+                                <p className="mb-3 text-sm text-[#9a9aa6]">
+                                    {t('Name, photo, contact details, CV, free-text profile fields and links are hidden.')}
+                                </p>
                                 <dl className="grid gap-2 text-sm">
                                     {Object.entries(currentDiscoveryPreview).map(([key, value]) => (
                                         <div key={key} className="grid gap-1 sm:grid-cols-[180px_1fr]">
                                             <dt className="text-[#9a9aa6]">{t(key.replaceAll('_', ' '))}</dt>
-                                            <dd className="m-0 break-words text-[#c9c9d1]">{Array.isArray(value) ? value.join(', ') || t('Unknown') : value == null || value === '' ? t('Unknown') : String(value)}</dd>
+                                            <dd className="m-0 break-words text-[#c9c9d1]">
+                                                {Array.isArray(value)
+                                                    ? value.join(', ') || t('Unknown')
+                                                    : value == null || value === ''
+                                                      ? t('Unknown')
+                                                      : String(value)}
+                                            </dd>
                                         </div>
                                     ))}
                                 </dl>

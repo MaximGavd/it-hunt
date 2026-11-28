@@ -54,7 +54,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     </div>
                 </form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
+                <div className="text-muted-foreground space-x-1 text-center text-sm">
                     <span>{t('Or, return to')}</span>
                     <TextLink href={route('login')}>{t('log in')}</TextLink>
                 </div>

@@ -1,9 +1,9 @@
 export interface SearchFoundProps {
-    name: string,
-    description: string,
+    name: string;
+    description: string;
     company: {
-        name: string,
-        tel: string,
-        mail: string,
-    }
+        name: string;
+        tel: string;
+        mail: string;
+    };
 }
