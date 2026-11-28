@@ -1,6 +1,13 @@
+import { type TranslateFn } from '@/lib/i18n';
+
 /** Pure helpers for the My applications page (spec 017). */
 
 export type ApplicationTab = 'active' | 'closed';
+
+export function applicationEmptyLabel(total: number, tab: ApplicationTab, t: TranslateFn): string {
+    if (total === 0) return t('No applications yet.');
+    return tab === 'active' ? t('No active applications.') : t('No closed applications.');
+}
 
 interface ClosableApplication {
     stage: string;

@@ -2,7 +2,7 @@ import SegmentedControl from '@/components/segmented-control';
 import StepTrack from '@/components/step-track';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { applicationTabCounts, filterApplications, initials, stageChipTone, type ApplicationTab } from '@/lib/applications';
+import { applicationEmptyLabel, applicationTabCounts, filterApplications, initials, stageChipTone, type ApplicationTab } from '@/lib/applications';
 import { relativeTime } from '@/lib/dashboard';
 import { companyTone } from '@/lib/home-content';
 import { useFormat, useT } from '@/lib/i18n';
@@ -83,14 +83,16 @@ export default function Applications({ applications, notifications }: { applicat
                     <section aria-label={t('Applications')} className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
                         {applications.length === 0 && (
                             <div data-slot="applications-empty" className={cn(panelClass, 'items-center p-10 text-center')}>
-                                <p className="font-medium">{t('No applications yet.')}</p>
+                                <p className="font-medium">{applicationEmptyLabel(applications.length, tab, t)}</p>
                                 <Button asChild variant="cta" className="h-12 rounded-[10px] px-[22px] text-base">
                                     <Link href="/jobs">{t('Browse jobs')}</Link>
                                 </Button>
                             </div>
                         )}
 
-                        {applications.length > 0 && visible.length === 0 && <p className="text-sm text-[#9a9aa6]">{t('No applications yet.')}</p>}
+                        {applications.length > 0 && visible.length === 0 && (
+                            <p className="text-sm text-[#9a9aa6]">{applicationEmptyLabel(applications.length, tab, t)}</p>
+                        )}
 
                         {visible.map((a) => {
                             const replacements = { company: a.vacancy.company ?? '', date: appliedOn(a.applied_at) };

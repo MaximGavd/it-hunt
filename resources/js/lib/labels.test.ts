@@ -1,4 +1,12 @@
-import { applicationTabCounts, filterApplications, initials, isClosedApplication, progressSteps, stageChipTone } from '@/lib/applications';
+import {
+    applicationEmptyLabel,
+    applicationTabCounts,
+    filterApplications,
+    initials,
+    isClosedApplication,
+    progressSteps,
+    stageChipTone,
+} from '@/lib/applications';
 import { DEFAULT_REGISTER_ROLE, loginBrandCopy, loginCopy, registerBrandCopy, registerCopy, registerEmployerBrandCopy } from '@/lib/auth-content';
 import { companyPreview, companyWebsiteHost, companyWording, verificationTimeline } from '@/lib/company-form';
 import {
@@ -959,6 +967,11 @@ describe('dashboard board copy (spec 024 phase 8)', () => {
 });
 
 describe('my applications (spec 017 phase 1)', () => {
+    it('distinguishes a genuinely empty list from an empty filter', () => {
+        expect(applicationEmptyLabel(0, 'active', t)).toBe('No applications yet.');
+        expect(applicationEmptyLabel(1, 'active', t)).toBe('No active applications.');
+        expect(applicationEmptyLabel(1, 'closed', t)).toBe('No closed applications.');
+    });
     const row = (stage: string, status: string | null = 'published') => ({ stage, vacancy: { status } });
 
     it('takes up to two initials from a company name', () => {

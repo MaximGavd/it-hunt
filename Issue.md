@@ -25,7 +25,10 @@
 
 ## 2. Active applications empty state incorrectly says there are no applications
 
-- **Status:** Open
+- **Status:** [FIXED]
+- **Verification (2026-11-28):** Browser MCP on the isolated fix worktree showed “No active
+  applications.” and the hired application under Closed. `npm test`, `npm run types`, `npx eslint .`,
+  `npm run format:check`, and the production build passed.
 - **Environment:** Local application at `http://127.0.0.1:8000`; demo candidate account.
 - **Location:** `/applications`, Active filter.
 - **Reproduction:**
