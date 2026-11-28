@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: rgba(11, 11, 15, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #1F1F28; width: 100%; box-sizing: border-box">
+  <style>
+    .ith-nav{color:#B4B4BE;transition:color 200ms ease-in-out;cursor:pointer}
+    .ith-nav:hover{color:#FFFFFF}
+    .ith-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+    .ith-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+    .ith-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+    .ith-red:hover{background:#FC646B !important}
+  </style>
+  <div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 36px; flex-wrap: wrap; box-sizing: border-box">
+    <a href="Main.dc.html" aria-label="IT-Hunt home" style="display: flex; align-items: center">
+      <svg width="152" height="36" viewBox="0 0 190 45" fill="none" aria-hidden="true">
+        <path d="M15.8722 4.17526H20.5405V17.165L18.2064 19.4845L15.8722 17.165V4.17526Z" fill="#FB3D46"></path>
+        <path d="M20.5405 40.3608H15.8722V27.3711L18.2064 25.0515L20.5405 27.3711V40.3608Z" fill="#FB3D46"></path>
+        <path d="M2.04058e-07 24.5876L0 19.9485H13.0713L15.4054 22.268L13.0713 24.5876H2.04058e-07Z" fill="#FB3D46"></path>
+        <path d="M36.8796 19.9485V24.5876H23.8083L21.4742 22.268L23.8083 19.9485H36.8796Z" fill="#FB3D46"></path>
+        <path d="M54.7863 9.194V36.1856H49.0438V9.194H54.7863ZM58.4766 13.8991V9.194H80.7836V13.8991H72.468V36.1856H66.7918V13.8991H58.4766ZM84.4571 36.1856V9.194H90.1996V20.3307H101.857V9.194H107.587V36.1856H101.857V25.0357H90.1996V36.1856H84.4571ZM129.098 9.194H134.84V26.7227C134.84 28.6908 134.367 30.4129 133.422 31.889C132.484 33.3652 131.171 34.5161 129.482 35.3421C127.794 36.1592 125.827 36.5678 123.581 36.5678C121.326 36.5678 119.355 36.1592 117.666 35.3421C115.977 34.5161 114.664 33.3652 113.727 31.889C112.79 30.4129 112.321 28.6908 112.321 26.7227V9.194H118.064V26.235C118.064 27.263 118.289 28.1768 118.74 28.9764C119.2 29.7759 119.845 30.4042 120.676 30.861C121.508 31.3179 122.476 31.5464 123.581 31.5464C124.695 31.5464 125.663 31.3179 126.485 30.861C127.316 30.4042 127.957 29.7759 128.408 28.9764C128.868 28.1768 129.098 27.263 129.098 26.235V9.194ZM162.283 9.194V36.1856H157.323L145.506 19.1972H145.308V36.1856H139.565V9.194H144.605L156.328 26.1692H156.567V9.194H162.283ZM165.993 13.8991V9.194H188.3V13.8991H179.985V36.1856H174.309V13.8991H165.993Z" fill="#FFFFFF"></path>
+      </svg>
+    </a>
+    <nav aria-label="Primary" style="display: flex; gap: 28px; flex-wrap: wrap; font-size: 15px; font-weight: 500">
+      <a class="ith-nav" href="Jobs.dc.html" style="text-decoration: none">Find jobs</a>
+      <a class="ith-nav" href="EmployerVacancies.dc.html" style="text-decoration: none">For employers</a>
+      <a class="ith-nav" href="Main.dc.html#how" style="text-decoration: none">How matching works</a>
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <button type="button" class="ith-ghost" aria-label="Settings: language and currency" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 8px; background: transparent; border: 1px solid #262630; border-radius: 9px; color: #C9C9D1; font: 500 14px Inter, system-ui, sans-serif">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20z M2 12h20 M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z"></path></svg>
+        <span>EN</span><span style="color: #5A5A66">·</span><span>€ EUR</span>
+      </button>
+      <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ true }}">
+        <a class="ith-ghost" href="Login.dc.html" style="height: 40px; padding: 0 16px; display: flex; align-items: center; border: 1px solid transparent; border-radius: 9px; color: #F4F4F6; font-size: 15px; font-weight: 500; text-decoration: none; box-sizing: border-box">Log in</a>
+        <a class="ith-red" href="Register.dc.html" style="height: 40px; padding: 0 18px; display: flex; align-items: center; background: #FB3D46; border-radius: 9px; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; box-sizing: border-box">Join us</a>
+      </sc-if>
+      <sc-if value="{{ isUser }}" hint-placeholder-val="{{ false }}">
+        <a class="ith-ghost" href="Dashboard.dc.html" style="height: 40px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 10px; border: 1px solid #262630; border-radius: 9px; color: #F4F4F6; font-size: 15px; font-weight: 500; text-decoration: none; box-sizing: border-box">
+          <span style="width: 28px; height: 28px; border-radius: 7px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">AR</span>
+          Profile
+        </a>
+      </sc-if>
+    </div>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["guest","user"],"default":"guest"},"$preview":{"width":1440,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'guest';
+    return { isGuest: v === 'guest', isUser: v === 'user' };
+  }
+}
+</script>
+</body>
+</html>

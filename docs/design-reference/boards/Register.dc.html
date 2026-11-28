@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Create an account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.role{transition:border-color 200ms ease-in-out,background-color 200ms ease-in-out;cursor:pointer}
+.role:hover{border-color:#4A4A57 !important}
+.field{transition:border-color 200ms ease-in-out}
+.field:hover{border-color:#3A3A46 !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+input::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <main style="flex: 1 1 480px; display: flex; flex-direction: column; padding: 40px 24px; box-sizing: border-box">
+    <a href="Main.dc.html" aria-label="IT-Hunt home" style="display: flex; align-self: flex-start; margin-left: max(0px, calc(50% - 240px))">
+      <svg width="152" height="36" viewBox="0 0 190 45" fill="none" aria-hidden="true">
+        <path d="M15.8722 4.17526H20.5405V17.165L18.2064 19.4845L15.8722 17.165V4.17526Z" fill="#FB3D46"></path>
+        <path d="M20.5405 40.3608H15.8722V27.3711L18.2064 25.0515L20.5405 27.3711V40.3608Z" fill="#FB3D46"></path>
+        <path d="M2.04058e-07 24.5876L0 19.9485H13.0713L15.4054 22.268L13.0713 24.5876H2.04058e-07Z" fill="#FB3D46"></path>
+        <path d="M36.8796 19.9485V24.5876H23.8083L21.4742 22.268L23.8083 19.9485H36.8796Z" fill="#FB3D46"></path>
+        <path d="M54.7863 9.194V36.1856H49.0438V9.194H54.7863ZM58.4766 13.8991V9.194H80.7836V13.8991H72.468V36.1856H66.7918V13.8991H58.4766ZM84.4571 36.1856V9.194H90.1996V20.3307H101.857V9.194H107.587V36.1856H101.857V25.0357H90.1996V36.1856H84.4571ZM129.098 9.194H134.84V26.7227C134.84 28.6908 134.367 30.4129 133.422 31.889C132.484 33.3652 131.171 34.5161 129.482 35.3421C127.794 36.1592 125.827 36.5678 123.581 36.5678C121.326 36.5678 119.355 36.1592 117.666 35.3421C115.977 34.5161 114.664 33.3652 113.727 31.889C112.79 30.4129 112.321 28.6908 112.321 26.7227V9.194H118.064V26.235C118.064 27.263 118.289 28.1768 118.74 28.9764C119.2 29.7759 119.845 30.4042 120.676 30.861C121.508 31.3179 122.476 31.5464 123.581 31.5464C124.695 31.5464 125.663 31.3179 126.485 30.861C127.316 30.4042 127.957 29.7759 128.408 28.9764C128.868 28.1768 129.098 27.263 129.098 26.235V9.194ZM162.283 9.194V36.1856H157.323L145.506 19.1972H145.308V36.1856H139.565V9.194H144.605L156.328 26.1692H156.567V9.194H162.283ZM165.993 13.8991V9.194H188.3V13.8991H179.985V36.1856H174.309V13.8991H165.993Z" fill="#FFFFFF"></path>
+      </svg>
+    </a>
+
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 0">
+      <form style="width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 26px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 40px; line-height: 1.05; letter-spacing: -0.03em">Create an account</h1>
+          <p style="margin: 0; font-size: 16px; color: #9A9AA6">Enter your details below to create your account</p>
+        </div>
+
+        <fieldset style="margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <legend style="margin-bottom: 10px; font-size: 14px; font-weight: 500; color: #C9C9D1">I am</legend>
+          <button type="button" class="role" aria-pressed="{{ candPressed }}" onClick="{{ pickCandidate }}" style="padding: 16px; border-radius: 12px; background: {{ candBg }}; border: 1px solid {{ candBorder }}; color: #F4F4F6; text-align: left; display: flex; flex-direction: column; gap: 8px; font-family: Inter, system-ui, sans-serif">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ candIcon }}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35"></path></svg>
+            <span style="font-size: 15px; font-weight: 600">Looking for a job</span>
+            <span style="font-size: 13px; color: #9A9AA6">Free, always</span>
+          </button>
+          <button type="button" class="role" aria-pressed="{{ empPressed }}" onClick="{{ pickEmployer }}" style="padding: 16px; border-radius: 12px; background: {{ empBg }}; border: 1px solid {{ empBorder }}; color: #F4F4F6; text-align: left; display: flex; flex-direction: column; gap: 8px; font-family: Inter, system-ui, sans-serif">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ empIcon }}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 13h18"></path></svg>
+            <span style="font-size: 15px; font-weight: 600">Hiring</span>
+            <span style="font-size: 13px; color: #9A9AA6">Post and manage vacancies</span>
+          </button>
+        </fieldset>
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="name" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Name</label>
+            <input id="name" class="field" type="text" autocomplete="name" placeholder="Full name" style="height: 52px; padding: 0 16px; border-radius: 11px; background: #131319; border: 1px solid #262630; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="email" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Email address</label>
+            <input id="email" class="field" type="email" autocomplete="email" placeholder="email@example.com" style="height: 52px; padding: 0 16px; border-radius: 11px; background: #131319; border: 1px solid #262630; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="pw" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Password</label>
+              <input id="pw" class="field" type="password" autocomplete="new-password" placeholder="Password" style="height: 52px; padding: 0 16px; border-radius: 11px; background: #131319; border: 1px solid #262630; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="pw2" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Confirm password</label>
+              <input id="pw2" class="field" type="password" autocomplete="new-password" placeholder="Confirm password" style="height: 52px; padding: 0 16px; border-radius: 11px; background: #131319; border: 1px solid #262630; color: #F4F4F6; font: 16px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <a href="{{ nextHref }}" class="btn-red" style="height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Create account</a>
+          <p style="margin: 0; text-align: center; font-size: 15px; color: #9A9AA6">Already have an account? <a class="link" href="Login.dc.html" style="font-weight: 600">Log in</a></p>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <aside aria-hidden="true" style="flex: 1 1 480px; position: relative; overflow: hidden; min-height: 600px; margin: 16px; border-radius: 28px; background-color: #101016; border: 1px solid #1F1F28; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0); background-size: 28px 28px; display: flex; align-items: center; justify-content: center">
+    <div style="position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05)"></div>
+    <div style="position: absolute; left: 50%; top: 50%; width: 500px; height: 500px; margin: -250px 0 0 -250px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.07)"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,0.05)"></div>
+    <div style="position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,0.05)"></div>
+
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px">
+      <sc-if value="{{ isCandidate }}" hint-placeholder-val="{{ true }}">
+        <ol style="list-style: none; margin: 0; padding: 20px; width: 360px; border-radius: 18px; background: rgba(26,26,34,0.82); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.5)">
+          <li style="display: flex; align-items: center; gap: 12px; font-size: 14px"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FB3D46; display: flex; align-items: center; justify-content: center; font: 600 12px 'JetBrains Mono', monospace">01</span>Create your account</li>
+          <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #C9C9D1"><span style="width: 28px; height: 28px; border-radius: 8px; background: #262630; display: flex; align-items: center; justify-content: center; font: 600 12px 'JetBrains Mono', monospace">02</span>Add skills, stack and languages</li>
+          <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #C9C9D1"><span style="width: 28px; height: 28px; border-radius: 8px; background: #262630; display: flex; align-items: center; justify-content: center; font: 600 12px 'JetBrains Mono', monospace">03</span>Get a ranked feed of IT jobs</li>
+        </ol>
+        <p style="margin: 0; max-width: 420px; text-align: center; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em">Stop scrolling. <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #3E82FF">Start matching.</span></p>
+      </sc-if>
+      <sc-if value="{{ isEmployer }}" hint-placeholder-val="{{ false }}">
+        <div style="width: 360px; padding: 18px; border-radius: 18px; background: rgba(26,26,34,0.82); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 80px rgba(0,0,0,0.5)">
+          <span style="font: 500 12px 'JetBrains Mono', monospace; color: #8B8B96">Applicants · sorted by match</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #0F0F14; font-size: 14px">Mihai Ciobanu<span style="font: 600 13px 'JetBrains Mono', monospace; color: #2DD4A4">96%</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #0F0F14; font-size: 14px">Elena Popescu<span style="font: 600 13px 'JetBrains Mono', monospace; color: #7DD87F">84%</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: #0F0F14; font-size: 14px">Andrei Guțu<span style="font: 600 13px 'JetBrains Mono', monospace; color: #F5B544">58%</span></div>
+        </div>
+        <p style="margin: 0; max-width: 420px; text-align: center; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em">The best fit, <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #3E82FF">on top.</span></p>
+      </sc-if>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = (this.state && this.state.role) || 'candidate';
+    const c = role === 'candidate';
+    const on = { bg: 'rgba(251,61,70,0.08)', border: '#FB3D46', icon: '#FB3D46' };
+    const off = { bg: '#131319', border: '#262630', icon: '#9A9AA6' };
+    const a = c ? on : off;
+    const b = c ? off : on;
+    return {
+      isCandidate: c, isEmployer: !c,
+      candPressed: c ? 'true' : 'false', empPressed: c ? 'false' : 'true',
+      candBg: a.bg, candBorder: a.border, candIcon: a.icon,
+      empBg: b.bg, empBorder: b.border, empIcon: b.icon,
+      nextHref: c ? 'Profile.dc.html' : 'Company.dc.html',
+      pickCandidate: () => this.setState({ role: 'candidate' }),
+      pickEmployer: () => this.setState({ role: 'employer' })
+    };
+  }
+}
+</script>
+</body>
+</html>

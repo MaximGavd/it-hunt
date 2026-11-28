@@ -1,0 +1,139 @@
+# hunt progress
+
+Append-only log written by `scripts/hunt/run.py`, one line per event. A fresh session reads this
+first: it says what was done, what was skipped, and what the last phase learned.
+
+- 2026-11-26 01:15  OPEN_DECISION 005 Phase 3: User Story 1 — Interface switches language instantly (Priority: P1) (branch hunt/005-p3 kept)
+- 2026-11-26 01:16  OPEN_DECISION 003 Phase 3: User Story 1 — machine clients receive a parseable body (Priority: P1) (branch hunt/003-p3 kept)
+    reasons: and run `php artisan i18n:fill --locale=ro,ru`. Then check the `lang/` diff and confirm `i18n:check` is green. I didn't write to `hunt/decisions.md` because the driver manages it. The blocker is recorded in this report.  Nothing was changed or committed. T033–T037 stay ticked.  HUNT_RESULT: BLOCKED
+- 2026-11-26 01:21  BLOCKED 005 Phase 5: User Story 3 — Signed-in areas follow the language (Priority: P2) (branch hunt/005-p5 kept)
+- 2026-11-26 01:24  OPEN_DECISION 003 Phase 4: User Story 2 — clean page with every deprecation still on record (Priority: P1) (branch hunt/003-p4 kept)
+- 2026-11-26 01:26  GREEN 003 Phase 5: User Story 3 — every finding is on record (Priority: P2)
+    reasons: on.md` and `tasks.md` modified. One stray untracked `.playwright-cli/` directory was left by the tester; I did not delete it.  **Next:** this is the last phase in `tasks.md`, but the spec is not complete: T007, T009–T012, T020, T021 and T023 are unticked. Nothing was committed.  HUNT_RESULT: BLOCKED
+- 2026-11-26 01:36  BLOCKED 003 Phase 6: Polish & Cross-Cutting (branch hunt/003-p6 kept)
+- 2026-11-26 01:56  BLOCKED 005 Phase 6: User Story 4 — Emails arrive in the recipient's language (Priority: P3) (branch hunt/005-p6 kept)
+- 2026-11-26 01:56  OPEN_DECISION 005 Phase 7: Polish & Cross-Cutting (branch hunt/005-p7 kept)
+- 2026-11-26 02:00  MERGED BY HAND hunt/003-p4 (spec 003 Phase 4: T009-T011 done, T012 still waits on D10); phase 4 stays parked
+- 2026-11-26 09:14  GREEN 006 Phase 1: Tokens and utilities
+- 2026-11-26 09:16  GREEN 006 Phase 2: Button label size (merged by hand: the driver could not switch branches because the main checkout had the run branch checked out)
+- 2026-11-26 09:16  SKIP specs/006-redesign-foundations: Phase 3 has a needs-human task
+- 2026-11-26 09:18  GREEN 007 Phase 1: Match helpers
+- 2026-11-26 09:20  GREEN 007 Phase 2: Inputs
+- 2026-11-26 09:22  GREEN 007 Phase 3: Layout pieces
+- 2026-11-26 09:27  GREEN 008 Phase 1: Header and footer
+- 2026-11-26 09:30  GREEN 008 Phase 2: Sidebar and popup
+- 2026-11-26 09:30  BLOCKED 008 Phase 3: Checks (branch hunt/008-p3 kept)
+- 2026-11-26 09:33  GREEN 009 Phase 1: Explainer
+- 2026-11-26 09:38  GREEN 009 Phase 2: Candidate-facing props
+- 2026-11-26 09:41  GREEN 009 Phase 3: HR side and checks
+- 2026-11-26 09:43  GREEN 010 Phase 1: Static sections
+- 2026-11-26 09:45  GREEN 010 Phase 2: Ranked cards
+- 2026-11-26 09:46  BLOCKED 010 Phase 3: Checks (branch hunt/010-p3 kept)
+- 2026-11-26 09:47  GREEN 011 Phase 1: Backend sort
+- 2026-11-26 10:22  GREEN 011 Phase 2: Search and filters
+- 2026-11-26 10:26  GREEN 011 Phase 3: Results
+- 2026-11-26 10:27  BLOCKED 011 Phase 4: Checks (branch hunt/011-p4 kept)
+- 2026-11-26 10:30  GREEN 012 Phase 1: Header and body
+- 2026-11-26 10:35  GREEN 012 Phase 2: Side column
+- 2026-11-26 10:37  PARTIAL 012 Phase 3: Similar jobs: verified work merged, the rest needs a human
+- 2026-11-26 10:37  SKIP specs/012-redesign-vacancy: Phase 4 has a needs-human task
+- 2026-11-26 10:41  PARTIAL 013 Phase 1: Layout and form: verified work merged, the rest needs a human
+- 2026-11-26 10:42  GREEN 014 Phase 1: Form and panel
+- 2026-11-26 10:43  BLOCKED 014 Phase 1: Form and panel (branch hunt/014-p1 kept)
+- 2026-11-26 10:43  SKIP specs/014-redesign-register: Phase 2 has a needs-human task
+- 2026-11-26 10:45  GREEN 015 Phase 1: Data
+- 2026-11-26 10:50  GREEN 015 Phase 2: Candidate view
+- 2026-11-26 10:50  BLOCKED 015 Phase 3: Checks (branch hunt/015-p3 kept)
+- 2026-11-26 10:50  SKIP specs/015-redesign-dashboard: Phase 4 has a needs-human task
+- 2026-11-26 10:56  PARTIAL 016 Phase 1: Form: verified work merged, the rest needs a human
+- 2026-11-26 10:56  BLOCKED 016 Phase 2: Checks (branch hunt/016-p2 kept)
+- 2026-11-26 10:56  SKIP specs/016-redesign-profile: Phase 3 has a needs-human task
+- 2026-11-26 11:00  GREEN 017 Phase 1: Cards and filter
+- 2026-11-26 11:03  GREEN 017 Phase 2: Messages and empty state
+- 2026-11-26 11:04  BLOCKED 017 Phase 2: Messages and empty state (branch hunt/017-p2 kept)
+- 2026-11-26 11:09  GREEN 018 Phase 1: Layout and sections
+- 2026-11-26 11:09  BLOCKED 018 Phase 2: Checks (branch hunt/018-p2 kept)
+- 2026-11-26 11:11  GREEN 019 Phase 1: Summary data
+- 2026-11-26 11:14  GREEN 019 Phase 2: Page
+- 2026-11-26 11:17  GREEN 020 Phase 1: Form
+- 2026-11-26 11:21  PARTIAL 020 Phase 2: Preview and matching check: verified work merged, the rest needs a human
+- 2026-11-26 11:21  SKIP specs/020-redesign-vacancy-editor: Phase 3 has a needs-human task
+- 2026-11-26 11:24  GREEN 021 Phase 1: Header, analytics and filters
+- 2026-11-26 11:29  PARTIAL 021 Phase 2: List and detail: verified work merged, the rest needs a human
+- 2026-11-26 11:33  PARTIAL 022 Phase 1: Form and timeline: verified work merged, the rest needs a human
+- 2026-11-26 11:33  SKIP specs/022-redesign-company: Phase 2 has a needs-human task
+- 2026-11-26 11:37  PARTIAL 023 Phase 1: List, editor and preview: verified work merged, the rest needs a human
+- 2026-11-26 11:37  VERIFIED BY HAND: nine check-only tasks ticked (008 T006, 010 T005, 011 T007, 014 T002, 015 T005, 017 T004, 018 T005, 022 T003, 023 T003). Agents could not run the design lint (approval prompt); the driver's check pass is green on the branch.
+- 2026-11-26 15:32  APPROVED the parked redesign decisions (hunt/decisions.md, Approved decisions); budget raised to 40 KB; phases unparked
+- 2026-11-26 15:33  BLOCKED 012 Phase 3: Similar jobs (branch hunt/012-p3 kept)
+- 2026-11-26 15:35  GREEN 012 Phase 4: Share button
+- 2026-11-26 15:36  GREEN 013 Phase 1: Layout and form
+- 2026-11-26 15:37  BLOCKED 013 Phase 1: Layout and form (branch hunt/013-p1 kept)
+- 2026-11-26 15:38  GREEN 013 Phase 2: Board wording
+- 2026-11-26 15:39  GREEN 016 Phase 1: Form
+- 2026-11-26 15:40  BLOCKED 016 Phase 2: Checks (branch hunt/016-p2-2 kept)
+- 2026-11-26 15:44  GREEN 016 Phase 3: Profile strength and suggestions
+- 2026-11-26 15:45  GREEN 016 Phase 4: Board wording
+- 2026-11-26 15:47  BLOCKED 020 Phase 2: Preview and matching check (branch hunt/020-p2 kept)
+- 2026-11-26 15:48  GREEN 021 Phase 2: List and detail
+- 2026-11-26 15:49  BLOCKED 021 Phase 2: List and detail (branch hunt/021-p2 kept)
+- 2026-11-26 15:51  GREEN 022 Phase 2: Logo upload
+- 2026-11-26 15:53  GREEN 022 Phase 3: Board wording
+- 2026-11-26 15:54  GREEN 023 Phase 2: Board wording
+- 2026-11-26 16:28  Ticked 4 check-only tasks (012 T007, 013 T003, 016 T004, 021 T006); 020 T005 deferred to 024; added specs/024-redesign-fidelity and docs/design-reference/boards
+- 2026-11-26 16:32  GREEN 024 Phase 1: Shell: header and footer
+- 2026-11-26 16:36  GREEN 024 Phase 2: Shell: sidebar and settings popup
+- 2026-11-26 16:40  GREEN 024 Phase 3: Home
+- 2026-11-26 16:46  GREEN 024 Phase 4: Jobs
+- 2026-11-26 16:46  LIMIT hit during 024 Phase 5: Vacancy; branch hunt/024-p5 kept for inspection, the phase restarts from scratch
+- 2026-11-26 16:46  LIMIT 024 Phase 5: Vacancy (branch hunt/024-p5 kept)
+- 2026-11-26 21:16  GREEN 024 Phase 5: Vacancy
+- 2026-11-26 21:20  GREEN 024 Phase 6: Login
+- 2026-11-26 21:23  GREEN 024 Phase 7: Register
+- 2026-11-26 21:27  GREEN 024 Phase 8: Dashboard
+    reasons: design lint: design-lint FAIL native-number-input: 1 findings, baseline allows 0  (No native number input spinner (design-rules 3.4))
+- 2026-11-26 21:31  RED 024 Phase 9: Profile (branch hunt/024-p9 kept)
+- 2026-11-26 21:32  Driver now writes hunt/done-list.md and hunt/pending.md; baseline re-locked by hand; 024 phase 9 task told to use NumberInput; RED block cleared
+- 2026-11-26 21:38  GREEN 024 Phase 9: Profile
+- 2026-11-26 21:42  GREEN 024 Phase 10: Applications
+- 2026-11-26 21:46  GREEN 024 Phase 11: Account
+- 2026-11-26 21:50  GREEN 024 Phase 12: Employer vacancies
+- 2026-11-26 21:55  GREEN 024 Phase 13: Vacancy editor
+- 2026-11-26 22:00  GREEN 024 Phase 14: Pipeline
+- 2026-11-26 22:03  GREEN 024 Phase 15: Company
+- 2026-11-26 22:06  GREEN 024 Phase 16: Templates
+- 2026-11-26 22:07  GREEN 024 Phase 17: Checks
+- 2026-11-27 00:08  Owner overrule: board wins. Fonts loaded from Google Fonts (app.css); slices 025 multi work type, 026 register role choice, 027 design restore queued
+- 2026-11-27 00:12  GREEN 025 Phase 1: Data and contract
+- 2026-11-27 00:15  PARTIAL 025 Phase 2: Readers: verified work merged, the rest needs a human
+- 2026-11-27 00:17  GREEN 025 Phase 3: Profile control
+- 2026-11-27 00:18  GREEN 025 Phase 4: Checks
+- 2026-11-27 00:19  LIMIT hit during 026 Phase 1: Backend; branch hunt/026-p1 kept for inspection, the phase restarts from scratch
+- 2026-11-27 00:19  LIMIT 026 Phase 1: Backend (branch hunt/026-p1 kept)
+- 2026-11-27 02:14  GREEN 026 Phase 1: Backend
+    work on hunt/026-p2 failed its checks, so it was not merged: composer test failed: Script @php artisan test handling the test event returned with error code 1
+- 2026-11-27 02:17  OPEN_DECISION 026 Phase 2: Page (branch hunt/026-p2 kept)
+- 2026-11-27 02:18  GREEN 026 Phase 3: Checks
+- 2026-11-27 02:21  GREEN 027 Phase 1: Home
+- 2026-11-27 02:24  GREEN 027 Phase 2: Dashboard
+- 2026-11-27 02:27  GREEN 027 Phase 3: Review (committed and merged by hand: the driver crashed on 'git add' with the ignored .playwright-cli exclude; fixed in run.py)
+- 2026-11-27 08:02  GREEN 027 Phase 4: Checks
+- 2026-11-27 23:18  PARTIAL 028 Phase 1: Search equivalence: verified work merged, the rest needs a human
+- 2026-11-27 23:26  PARTIAL 028 Phase 2: Vacancy terms: verified work merged, the rest needs a human
+- 2026-11-27 23:33  GREEN 028 Phase 3: Candidate match detail
+- 2026-11-27 23:36  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4 kept for inspection, the phase restarts from scratch
+- 2026-11-27 23:36  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4 kept)
+- 2026-11-27 23:38  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4-2 kept for inspection, the phase restarts from scratch
+- 2026-11-27 23:38  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4-2 kept)
+- 2026-11-27 23:47  LIMIT hit during 028 Phase 4: Guarded partial-word search; branch hunt/028-p4-3 kept for inspection, the phase restarts from scratch
+- 2026-11-27 23:47  LIMIT 028 Phase 4: Guarded partial-word search (branch hunt/028-p4-3 kept)
+- 2026-11-28 00:32  PARTIAL 028 Phase 4: Guarded partial-word search: verified work merged, the rest needs a human
+- 2026-11-28 00:35  BLOCKED 028 Phase 5: Review (branch hunt/028-p5 kept)
+- 2026-11-28 00:35  SKIP specs/029-pilot-profile-privacy: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/029-pilot-profile-privacy: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/030-pilot-introductions: Phase 3 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 1 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 2 has a needs-human task
+- 2026-11-28 00:35  SKIP specs/031-pilot-interviews: Phase 3 has a needs-human task

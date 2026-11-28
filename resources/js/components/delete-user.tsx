@@ -2,17 +2,25 @@ import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
 import InputError from '@/components/input-error';
+import SettingsCard from '@/components/settings-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import HeadingSmall from '@/components/heading-small';
+import { useResetErrorsOnLocaleChange, useT } from '@/lib/i18n';
+import { SETTINGS_BUTTON, settingsCopy } from '@/lib/settings-tabs';
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
+/** Outlined red-rose, tinted on hover, as the Account board draws it: the danger colour is never the brand red. */
+const roseButton = `${SETTINGS_BUTTON} border-[#7f2a33] bg-transparent text-[#f87171] shadow-none hover:border-[#f87171] hover:bg-[rgba(220,38,38,0.12)] hover:text-[#f87171] focus-visible:ring-[#f87171]/40`;
+
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
+    const { t } = useT();
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm<Required<{ password: string }>>({ password: '' });
+
+    useResetErrorsOnLocaleChange({ clearErrors });
 
     const deleteUser: FormEventHandler = (e) => {
         e.preventDefault();
@@ -31,28 +39,25 @@ export default function DeleteUser() {
     };
 
     return (
-        <div className="space-y-6">
-            <HeadingSmall title="Delete account" description="Delete your account and all of its resources" />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
-                    <p className="text-sm">Please proceed with caution, this cannot be undone.</p>
-                </div>
-
+        <SettingsCard danger title={t('Delete account')} description={settingsCopy(t).deleteHelp}>
+            <div>
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="destructive">Delete account</Button>
+                        <Button variant="outline" className={roseButton}>
+                            {t('Delete account')}
+                        </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
+                        <DialogTitle>{t('Are you sure you want to delete your account?')}</DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password
-                            to confirm you would like to permanently delete your account.
+                            {t(
+                                'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
+                            )}
                         </DialogDescription>
                         <form className="space-y-6" onSubmit={deleteUser}>
                             <div className="grid gap-2">
                                 <Label htmlFor="password" className="sr-only">
-                                    Password
+                                    {t('Password')}
                                 </Label>
 
                                 <Input
@@ -62,7 +67,7 @@ export default function DeleteUser() {
                                     ref={passwordInput}
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
-                                    placeholder="Password"
+                                    placeholder={t('Password')}
                                     autoComplete="current-password"
                                 />
 
@@ -72,18 +77,18 @@ export default function DeleteUser() {
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
                                     <Button variant="secondary" onClick={closeModal}>
-                                        Cancel
+                                        {t('Cancel')}
                                     </Button>
                                 </DialogClose>
 
-                                <Button variant="destructive" disabled={processing} asChild>
-                                    <button type="submit">Delete account</button>
+                                <Button variant="outline" className={roseButton} disabled={processing} asChild>
+                                    <button type="submit">{t('Delete account')}</button>
                                 </Button>
                             </DialogFooter>
                         </form>
                     </DialogContent>
                 </Dialog>
             </div>
-        </div>
+        </SettingsCard>
     );
 }

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Company profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.field{transition:border-color 200ms ease-in-out}
+.field:hover{border-color:#3A3A46 !important}
+input::placeholder,textarea::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh; display: flex; flex-wrap: wrap">
+  <div style="flex: 1 1 248px; background: #0E0E13; border-right: 1px solid #1C1C24; display: flex">
+    <dc-import name="AppSidebar" role="employer" active="company" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 40px; border-bottom: 1px solid #1C1C24; min-height: 69px; box-sizing: border-box">
+      <span style="font-size: 14px; color: #9A9AA6">Hiring <span style="color: #4A4A55">/</span> <span style="color: #E4E4E9">Company</span></span>
+    </header>
+
+    <main style="padding: 50px 40px; display: flex; flex-direction: column; gap: 28px; max-width: 1180px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 36px; letter-spacing: -0.025em">Company profile</h1>
+        <p style="margin: 0; font-size: 16px; color: #9A9AA6">Your company page and hiring identity.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <form style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <section aria-labelledby="c1" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="c1" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Identity</h2>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+              <span style="width: 80px; height: 80px; border-radius: 18px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 26px 'Space Grotesk', sans-serif">NS</span>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <button type="button" class="btn-ghost" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 9px; background: transparent; border: 1px solid #2C2C36; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">Upload logo</button>
+                <span style="font-size: 13px; color: #8B8B96">Square PNG or SVG, at least 256 px</span>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="cn" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Company name</label>
+                <input id="cn" class="field" type="text" value="Nordlane Software" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ws" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Website</label>
+                <input id="ws" class="field" type="url" value="https://nordlane.example" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <span id="szl" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Company size</span>
+                <button type="button" class="field" aria-labelledby="szl" aria-haspopup="listbox" style="height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; cursor: pointer">50–200 people<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F4F6" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg></button>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ds" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Description</label>
+              <textarea id="ds" class="field" rows="5" style="padding: 12px 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px/1.6 Inter, system-ui, sans-serif; outline: 0; resize: vertical; box-sizing: border-box">We build logistics software for carriers across Moldova and Romania. A product team of 60 in Chișinău, shipping weekly since 2016.</textarea>
+            </div>
+          </section>
+
+          <section aria-labelledby="c2" style="padding: 28px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="c2" style="margin: 0; font: 600 18px 'Space Grotesk', sans-serif">Contact for candidates</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ce" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Contact email</label>
+                <input id="ce" class="field" type="email" value="jobs@nordlane.example" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ph" style="font-size: 14px; font-weight: 500; color: #C9C9D1">Phone</label>
+                <input id="ph" class="field" type="tel" placeholder="+373" style="height: 48px; padding: 0 16px; border-radius: 10px; background: #0F0F14; border: 1px solid #262630; color: #F4F4F6; font: 15px Inter, system-ui, sans-serif; outline: 0; box-sizing: border-box">
+              </div>
+            </div>
+          </section>
+
+          <div style="display: flex; align-items: center; gap: 16px">
+            <button type="submit" class="btn-red" style="height: 56px; padding: 0 32px; border: 0; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif">Save company</button>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #2DD4A4"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Saved</span>
+          </div>
+        </form>
+
+        <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+          <section aria-labelledby="vs" style="padding: 24px; border-radius: 18px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 18px">
+            <h2 id="vs" style="margin: 0; font: 600 17px 'Space Grotesk', sans-serif">Verification</h2>
+            <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
+              <li style="display: flex; gap: 14px">
+                <span style="display: flex; flex-direction: column; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2DD4A4; color: #0B0B0F; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span><span style="width: 2px; height: 28px; background: #2DD4A4"></span></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; padding-top: 2px"><span style="font-size: 14px; font-weight: 500">Company created</span><span style="font-size: 12px; color: #8B8B96">3 Nov</span></span>
+              </li>
+              <li style="display: flex; gap: 14px">
+                <span style="display: flex; flex-direction: column; align-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2DD4A4; color: #0B0B0F; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span><span style="width: 2px; height: 28px; background: #2DD4A4"></span></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; padding-top: 2px"><span style="font-size: 14px; font-weight: 500">Reviewed by an administrator</span><span style="font-size: 12px; color: #8B8B96">4 Nov</span></span>
+              </li>
+              <li style="display: flex; gap: 14px">
+                <span style="width: 24px; height: 24px; border-radius: 50%; background: #2DD4A4; color: #0B0B0F; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; padding-top: 2px"><span style="font-size: 14px; font-weight: 600; color: #2DD4A4">Verified</span><span style="font-size: 12px; color: #8B8B96">Publishing unlocked</span></span>
+              </li>
+            </ol>
+          </section>
+
+          <section aria-labelledby="pp" style="display: flex; flex-direction: column; gap: 10px">
+            <h2 id="pp" style="margin: 0; font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8B8B96">Public preview</h2>
+            <div style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #2C2C36; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 48px; height: 48px; border-radius: 12px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 16px 'Space Grotesk', sans-serif">NS</span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font: 600 17px 'Space Grotesk', sans-serif">Nordlane Software</span><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #2DD4A4"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Verified company</span></span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #B4B4BE">We build logistics software for carriers across Moldova and Romania.</p>
+              <span style="font-size: 13px; color: #8B8B96">50–200 people · nordlane.example · 2 open roles</span>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0E0E13; width: 100%; height: 100%; box-sizing: border-box; padding: 20px 14px; display: flex; flex-direction: column; gap: 24px">
+  <style>
+    .sb-item{transition:background-color 200ms ease-in-out,color 200ms ease-in-out;cursor:pointer}
+    .sb-item:hover{color:#FFFFFF !important;background:#191920 !important}
+  </style>
+  <a href="Main.dc.html" aria-label="IT-Hunt home" style="display: flex; align-items: center; gap: 10px; padding: 4px 10px; text-decoration: none; color: #F4F4F6">
+    <svg width="24" height="29" viewBox="0 0 37 45" fill="#FB3D46" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+    <span style="font: 700 17px 'Space Grotesk', sans-serif; letter-spacing: 0.02em">ITHUNT</span>
+  </a>
+
+  <nav aria-label="Dashboard" style="display: flex; flex-direction: column; gap: 4px">
+    <span style="padding: 0 12px 8px; font: 500 11px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8B8B96">{{ groupLabel }}</span>
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+      <a href="{{ it.href }}" class="sb-item" aria-current="{{ it.current }}" style="height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 9px; background: {{ it.bg }}; color: {{ it.fg }}; font-size: 14px; font-weight: 500; text-decoration: none; position: relative">
+        <span aria-hidden="true" style="position: absolute; left: -14px; top: 11px; width: 3px; height: 20px; border-radius: 0 3px 3px 0; background: {{ it.bar }}"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.icon }}"></path></svg>
+        <span style="flex: 1">{{ it.label }}</span>
+        <span style="font: 500 11px 'JetBrains Mono', monospace; color: #8DB5FF">{{ it.badge }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{ isCandidate }}" hint-placeholder-val="{{ true }}">
+      <a href="Profile.dc.html" class="sb-item" style="padding: 14px; border-radius: 12px; background: #15151C; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #F4F4F6">
+        <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #C9C9D1">Profile strength</span><span style="font-family: 'JetBrains Mono', monospace">80%</span></span>
+        <span style="display: block; height: 6px; border-radius: 3px; background: #262630; overflow: hidden"><span style="display: block; width: 80%; height: 100%; background: #3E82FF"></span></span>
+        <span style="font-size: 12px; color: #9A9AA6">Add a portfolio link for sharper matches</span>
+      </a>
+    </sc-if>
+    <sc-if value="{{ isEmployer }}" hint-placeholder-val="{{ false }}">
+      <a href="Company.dc.html" class="sb-item" style="padding: 14px; border-radius: 12px; background: #15151C; border: 1px solid #23232C; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #F4F4F6">
+        <span style="width: 36px; height: 36px; border-radius: 9px; background: #1F2A44; color: #8DB5FF; display: flex; align-items: center; justify-content: center; font: 600 13px 'Space Grotesk', sans-serif">NS</span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">Nordlane Software</span><span style="font-size: 12px; color: #2DD4A4">Verified</span></span>
+      </a>
+    </sc-if>
+    <a href="Account.dc.html" class="sb-item" style="height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 9px; color: #B4B4BE; font-size: 14px; font-weight: 500; text-decoration: none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6"></path></svg>
+      Settings
+    </a>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #1F1F28">
+      <span style="width: 32px; height: 32px; border-radius: 8px; background: {{ avatarBg }}; color: {{ avatarFg }}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{ initials }}</span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 13px; font-weight: 500">{{ userName }}</span><span style="font-size: 12px; color: #8B8B96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ userRole }}</span></span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["candidate","employer"],"default":"candidate"},"active":{"editor":"text","default":"dashboard"},"$preview":{"width":264,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = this.props.role ?? 'candidate';
+    const active = this.props.active ?? 'dashboard';
+    const I = {
+      dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
+      search: 'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35',
+      apps: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9 15l2 2l4-4',
+      user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8z',
+      vacancies: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 13h18',
+      pipeline: 'M4 4h4v16H4z M10 4h4v10h-4z M16 4h4v6h-4z',
+      company: 'M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16 M16 9h2a2 2 0 0 1 2 2v10 M2 21h20 M8 7h4 M8 11h4 M8 15h4',
+      templates: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M7 8h10 M7 12h6'
+    };
+    const cand = [
+      { id: 'dashboard', label: 'Dashboard', href: 'Dashboard.dc.html', icon: I.dashboard, badge: '' },
+      { id: 'jobs', label: 'Browse jobs', href: 'Jobs.dc.html', icon: I.search, badge: '' },
+      { id: 'applications', label: 'My applications', href: 'Applications.dc.html', icon: I.apps, badge: '2 new' },
+      { id: 'profile', label: 'My profile', href: 'Profile.dc.html', icon: I.user, badge: '' }
+    ];
+    const emp = [
+      { id: 'dashboard', label: 'Dashboard', href: 'EmployerVacancies.dc.html', icon: I.dashboard, badge: '' },
+      { id: 'vacancies', label: 'Vacancies', href: 'EmployerVacancies.dc.html', icon: I.vacancies, badge: '' },
+      { id: 'pipeline', label: 'Pipeline', href: 'Pipeline.dc.html', icon: I.pipeline, badge: '12 new' },
+      { id: 'company', label: 'Company', href: 'Company.dc.html', icon: I.company, badge: '' },
+      { id: 'templates', label: 'Response templates', href: 'Templates.dc.html', icon: I.templates, badge: '' }
+    ];
+    const list = role === 'employer' ? emp : cand;
+    const items = list.map((it) => {
+      const on = it.id === active;
+      return { ...it, current: on ? 'page' : 'false', bg: on ? '#1C1C25' : 'transparent', fg: on ? '#FFFFFF' : '#B4B4BE', bar: on ? '#FB3D46' : 'transparent' };
+    });
+    const isEmployer = role === 'employer';
+    return {
+      items,
+      isCandidate: !isEmployer, isEmployer,
+      groupLabel: isEmployer ? 'Hiring' : 'Job search',
+      initials: isEmployer ? 'VB' : 'AR',
+      userName: isEmployer ? 'Victoria Botnari' : 'Ana Rusu',
+      userRole: isEmployer ? 'HR · Nordlane Software' : 'Candidate',
+      avatarBg: isEmployer ? '#3A2420' : '#1F2A44',
+      avatarFg: isEmployer ? '#FFB199' : '#8DB5FF'
+    };
+  }
+}
+</script>
+</body>
+</html>

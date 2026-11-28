@@ -1,0 +1,678 @@
+{
+  "blocked": {},
+  "consecutive_red": 0,
+  "history": [
+    {
+      "at": "2026-11-26 01:15",
+      "outcome": "OPEN_DECISION",
+      "phase": 3,
+      "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 01:16",
+      "outcome": "OPEN_DECISION",
+      "phase": 3,
+      "slice": "specs/003-php-deprecation-cleanup"
+    },
+    {
+      "at": "2026-11-26 01:21",
+      "outcome": "BLOCKED",
+      "phase": 5,
+      "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 01:24",
+      "outcome": "OPEN_DECISION",
+      "phase": 4,
+      "slice": "specs/003-php-deprecation-cleanup"
+    },
+    {
+      "at": "2026-11-26 01:26",
+      "outcome": "GREEN",
+      "phase": 5,
+      "slice": "specs/003-php-deprecation-cleanup"
+    },
+    {
+      "at": "2026-11-26 01:36",
+      "outcome": "BLOCKED",
+      "phase": 6,
+      "slice": "specs/003-php-deprecation-cleanup"
+    },
+    {
+      "at": "2026-11-26 01:56",
+      "outcome": "BLOCKED",
+      "phase": 6,
+      "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 01:56",
+      "outcome": "OPEN_DECISION",
+      "phase": 7,
+      "slice": "specs/005-automatic-language-translation"
+    },
+    {
+      "at": "2026-11-26 09:14",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/006-redesign-foundations"
+    },
+    {
+      "at": "2026-11-26 09:18",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/007-redesign-components"
+    },
+    {
+      "at": "2026-11-26 09:20",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/007-redesign-components"
+    },
+    {
+      "at": "2026-11-26 09:22",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/007-redesign-components"
+    },
+    {
+      "at": "2026-11-26 09:27",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/008-redesign-shell"
+    },
+    {
+      "at": "2026-11-26 09:30",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/008-redesign-shell"
+    },
+    {
+      "at": "2026-11-26 09:30",
+      "outcome": "BLOCKED",
+      "phase": 3,
+      "slice": "specs/008-redesign-shell"
+    },
+    {
+      "at": "2026-11-26 09:33",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/009-redesign-match-backend"
+    },
+    {
+      "at": "2026-11-26 09:38",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/009-redesign-match-backend"
+    },
+    {
+      "at": "2026-11-26 09:41",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/009-redesign-match-backend"
+    },
+    {
+      "at": "2026-11-26 09:43",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/010-redesign-home"
+    },
+    {
+      "at": "2026-11-26 09:45",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/010-redesign-home"
+    },
+    {
+      "at": "2026-11-26 09:46",
+      "outcome": "BLOCKED",
+      "phase": 3,
+      "slice": "specs/010-redesign-home"
+    },
+    {
+      "at": "2026-11-26 09:47",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/011-redesign-jobs"
+    },
+    {
+      "at": "2026-11-26 10:22",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/011-redesign-jobs"
+    },
+    {
+      "at": "2026-11-26 10:26",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/011-redesign-jobs"
+    },
+    {
+      "at": "2026-11-26 10:27",
+      "outcome": "BLOCKED",
+      "phase": 4,
+      "slice": "specs/011-redesign-jobs"
+    },
+    {
+      "at": "2026-11-26 10:30",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/012-redesign-vacancy"
+    },
+    {
+      "at": "2026-11-26 10:35",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/012-redesign-vacancy"
+    },
+    {
+      "at": "2026-11-26 10:37",
+      "outcome": "PARTIAL",
+      "phase": 3,
+      "slice": "specs/012-redesign-vacancy"
+    },
+    {
+      "at": "2026-11-26 10:41",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/013-redesign-login"
+    },
+    {
+      "at": "2026-11-26 10:42",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/014-redesign-register"
+    },
+    {
+      "at": "2026-11-26 10:43",
+      "outcome": "BLOCKED",
+      "phase": 1,
+      "slice": "specs/014-redesign-register"
+    },
+    {
+      "at": "2026-11-26 10:45",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/015-redesign-dashboard"
+    },
+    {
+      "at": "2026-11-26 10:50",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/015-redesign-dashboard"
+    },
+    {
+      "at": "2026-11-26 10:50",
+      "outcome": "BLOCKED",
+      "phase": 3,
+      "slice": "specs/015-redesign-dashboard"
+    },
+    {
+      "at": "2026-11-26 10:56",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 10:56",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 11:00",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/017-redesign-applications"
+    },
+    {
+      "at": "2026-11-26 11:03",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/017-redesign-applications"
+    },
+    {
+      "at": "2026-11-26 11:04",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/017-redesign-applications"
+    },
+    {
+      "at": "2026-11-26 11:09",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/018-redesign-account"
+    },
+    {
+      "at": "2026-11-26 11:09",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/018-redesign-account"
+    },
+    {
+      "at": "2026-11-26 11:11",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/019-redesign-employer-vacancies"
+    },
+    {
+      "at": "2026-11-26 11:14",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/019-redesign-employer-vacancies"
+    },
+    {
+      "at": "2026-11-26 11:17",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/020-redesign-vacancy-editor"
+    },
+    {
+      "at": "2026-11-26 11:21",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/020-redesign-vacancy-editor"
+    },
+    {
+      "at": "2026-11-26 11:24",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/021-redesign-pipeline"
+    },
+    {
+      "at": "2026-11-26 11:29",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/021-redesign-pipeline"
+    },
+    {
+      "at": "2026-11-26 11:33",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/022-redesign-company"
+    },
+    {
+      "at": "2026-11-26 11:37",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/023-redesign-templates"
+    },
+    {
+      "at": "2026-11-26 15:33",
+      "outcome": "BLOCKED",
+      "phase": 3,
+      "slice": "specs/012-redesign-vacancy"
+    },
+    {
+      "at": "2026-11-26 15:35",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/012-redesign-vacancy"
+    },
+    {
+      "at": "2026-11-26 15:36",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/013-redesign-login"
+    },
+    {
+      "at": "2026-11-26 15:37",
+      "outcome": "BLOCKED",
+      "phase": 1,
+      "slice": "specs/013-redesign-login"
+    },
+    {
+      "at": "2026-11-26 15:38",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/013-redesign-login"
+    },
+    {
+      "at": "2026-11-26 15:39",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 15:40",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 15:44",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 15:45",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/016-redesign-profile"
+    },
+    {
+      "at": "2026-11-26 15:47",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/020-redesign-vacancy-editor"
+    },
+    {
+      "at": "2026-11-26 15:48",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/021-redesign-pipeline"
+    },
+    {
+      "at": "2026-11-26 15:49",
+      "outcome": "BLOCKED",
+      "phase": 2,
+      "slice": "specs/021-redesign-pipeline"
+    },
+    {
+      "at": "2026-11-26 15:51",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/022-redesign-company"
+    },
+    {
+      "at": "2026-11-26 15:53",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/022-redesign-company"
+    },
+    {
+      "at": "2026-11-26 15:54",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/023-redesign-templates"
+    },
+    {
+      "at": "2026-11-26 16:32",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 16:36",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 16:40",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 16:46",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 16:46",
+      "outcome": "LIMIT",
+      "phase": 5,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:16",
+      "outcome": "GREEN",
+      "phase": 5,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:20",
+      "outcome": "GREEN",
+      "phase": 6,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:23",
+      "outcome": "GREEN",
+      "phase": 7,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:27",
+      "outcome": "GREEN",
+      "phase": 8,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:31",
+      "outcome": "RED",
+      "phase": 9,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:38",
+      "outcome": "GREEN",
+      "phase": 9,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:42",
+      "outcome": "GREEN",
+      "phase": 10,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:46",
+      "outcome": "GREEN",
+      "phase": 11,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:50",
+      "outcome": "GREEN",
+      "phase": 12,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 21:55",
+      "outcome": "GREEN",
+      "phase": 13,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 22:00",
+      "outcome": "GREEN",
+      "phase": 14,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 22:03",
+      "outcome": "GREEN",
+      "phase": 15,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 22:06",
+      "outcome": "GREEN",
+      "phase": 16,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-26 22:07",
+      "outcome": "GREEN",
+      "phase": 17,
+      "slice": "specs/024-redesign-fidelity"
+    },
+    {
+      "at": "2026-11-27 00:12",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:15",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:17",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:18",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/025-multi-work-type"
+    },
+    {
+      "at": "2026-11-27 00:19",
+      "outcome": "LIMIT",
+      "phase": 1,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:14",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:17",
+      "outcome": "OPEN_DECISION",
+      "phase": 2,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:18",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/026-register-role-choice"
+    },
+    {
+      "at": "2026-11-27 02:21",
+      "outcome": "GREEN",
+      "phase": 1,
+      "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 02:24",
+      "outcome": "GREEN",
+      "phase": 2,
+      "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 08:02",
+      "outcome": "GREEN",
+      "phase": 4,
+      "slice": "specs/027-design-restore"
+    },
+    {
+      "at": "2026-11-27 23:18",
+      "outcome": "PARTIAL",
+      "phase": 1,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:26",
+      "outcome": "PARTIAL",
+      "phase": 2,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:33",
+      "outcome": "GREEN",
+      "phase": 3,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:36",
+      "outcome": "LIMIT",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:38",
+      "outcome": "LIMIT",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-27 23:47",
+      "outcome": "LIMIT",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-28 00:32",
+      "outcome": "PARTIAL",
+      "phase": 4,
+      "slice": "specs/028-pilot-job-search"
+    },
+    {
+      "at": "2026-11-28 00:35",
+      "outcome": "BLOCKED",
+      "phase": 5,
+      "slice": "specs/028-pilot-job-search"
+    }
+  ],
+  "redesign_done": [],
+  "skipped": {},
+  "skipped_phases": {
+    "specs/003-php-deprecation-cleanup": {
+      "3": "open decision at 003 Phase 3: User Story 1 \u2014 machine clients receive a parseable body (Priority: P1)",
+      "4": "open decision at 003 Phase 4: User Story 2 \u2014 clean page with every deprecation still on record (Priority: P1)",
+      "6": "blocker at 003 Phase 6"
+    },
+    "specs/005-automatic-language-translation": {
+      "3": "open decision at 005 Phase 3: User Story 1 \u2014 Interface switches language instantly (Priority: P1)",
+      "5": "blocker at 005 Phase 5",
+      "6": "blocker at 005 Phase 6: User Story 4 \u2014 Emails arrive in the recipient's language (Priority: P3)",
+      "7": "decision at 005 Phase 7: Polish & Cross-Cutting"
+    },
+    "specs/006-redesign-foundations": {
+      "3": "Phase 3 has a needs-human task"
+    },
+    "specs/012-redesign-vacancy": {
+      "3": "blocker at 012 Phase 3: Similar jobs"
+    },
+    "specs/013-redesign-login": {
+      "1": "blocker at 013 Phase 1: Layout and form"
+    },
+    "specs/016-redesign-profile": {
+      "2": "blocker at 016 Phase 2: Checks"
+    },
+    "specs/020-redesign-vacancy-editor": {
+      "2": "blocker at 020 Phase 2: Preview and matching check"
+    },
+    "specs/021-redesign-pipeline": {
+      "2": "blocker at 021 Phase 2: List and detail"
+    },
+    "specs/025-multi-work-type": {
+      "2": "partial: decision at 025 Phase 2: Readers"
+    },
+    "specs/026-register-role-choice": {
+      "2": "decision at 026 Phase 2: Page"
+    },
+    "specs/028-pilot-job-search": {
+      "1": "partial: decision at 028 Phase 1: Search equivalence",
+      "2": "partial: blocker at 028 Phase 2: Vacancy terms",
+      "4": "partial: blocker at 028 Phase 4: Guarded partial-word search",
+      "5": "blocker at 028 Phase 5: Review"
+    },
+    "specs/029-pilot-profile-privacy": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task"
+    },
+    "specs/030-pilot-introductions": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task",
+      "3": "Phase 3 has a needs-human task"
+    },
+    "specs/031-pilot-interviews": {
+      "1": "Phase 1 has a needs-human task",
+      "2": "Phase 2 has a needs-human task",
+      "3": "Phase 3 has a needs-human task"
+    }
+  },
+  "tests_baseline": 62
+}

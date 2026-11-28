@@ -1,0 +1,8 @@
+[
+  {"name": "composer test", "cmd": "composer test"},
+  {"name": "vitest", "cmd": "npm test"},
+  {"name": "types", "cmd": "npm run types", "count_regex": "error TS\\d+", "max": 11},
+  {"name": "eslint", "cmd": "npx eslint .", "count_regex": "^\\s+\\d+:\\d+\\s+error", "max": 1},
+  {"name": "format", "cmd": "npm run format:check", "count_regex": "^\\[warn\\] resources", "max": 13},
+  {"name": "build", "cmd": "npm run build"}
+]

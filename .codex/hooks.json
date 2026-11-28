@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 '/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt/.codex/hooks/codex_policy.py'",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 '/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt/.codex/hooks/human_gate.py'",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 '/Users/maximgavdzinschi/Desktop/it-hunt/it-hunt-hunt/.codex/hooks/hunt_guard.py'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

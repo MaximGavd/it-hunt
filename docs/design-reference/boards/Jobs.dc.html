@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IT-Hunt — Job search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0B0F}
+a{color:#F4F4F6}a:hover{color:#FFFFFF}
+.btn-red{transition:background-color 200ms ease-in-out;cursor:pointer}
+.btn-red:hover{background:#FC646B !important}
+.btn-ghost{transition:background-color 200ms ease-in-out,border-color 200ms ease-in-out;cursor:pointer}
+.btn-ghost:hover{background:#1C1C25 !important;border-color:#45454F !important}
+.card{transition:border-color 200ms ease-in-out;cursor:pointer}
+.card:hover{border-color:#4A4A57 !important}
+.card .card-title{transition:color 200ms ease-in-out}
+.card:hover .card-title{color:#FFFFFF !important}
+.opt{transition:background-color 200ms ease-in-out;cursor:pointer}
+.opt:hover{background:#22222C !important}
+.link{color:#8DB5FF;text-decoration:none;transition:color 200ms ease-in-out}
+.link:hover{color:#B9D1FF}
+input::placeholder{color:#7E7E8A}
+:focus-visible{outline:2px solid #3E82FF;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F4F4F6; background: #0B0B0F; min-height: 100vh">
+  <dc-import name="SiteHeader" variant="user" hint-size="100%,72px"></dc-import>
+
+  <main style="padding: 50px 24px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font: 500 12px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8B8B96">Job search</span>
+          <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.03em">Find your next <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: #3E82FF">IT job</span></h1>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #8B8B96">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 8l6 6 M4 14l6-6l2-3 M2 5h12 M7 2h1 M22 22l-5-10l-5 10 M14 18h6"></path></svg>
+          Job titles translated automatically
+        </span>
+      </div>
+
+      <!-- Search -->
+      <form role="search" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: 18px; background: rgba(26,26,34,0.72); border: 1px solid rgba(255,255,255,0.09); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+        <label for="q" style="flex: 1 1 320px; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; border-radius: 12px; background: #0F0F14; border: 1px solid #22222B; box-sizing: border-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B8B96" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M21 21l-4.35-4.35"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search jobs</span>
+          <input id="q" type="text" placeholder="Try “React”, “DevOps”, “QA”…" style="flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: #F4F4F6; font: 500 16px Inter, system-ui, sans-serif; padding: 0">
+          <span style="font: 500 12px 'JetBrains Mono', monospace; color: #8B8B96; border: 1px solid #2C2C36; border-radius: 5px; padding: 2px 6px">/</span>
+        </label>
+        <button type="submit" class="btn-red" style="height: 56px; padding: 0 28px; border: 0; border-radius: 12px; background: #FB3D46; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif">Search</button>
+      </form>
+
+      <!-- Filters -->
+      <div style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <button type="button" aria-expanded="true" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: 9px; background: #16161D; border: 1px solid #3E82FF; color: #F4F4F6; font: 500 14px Inter, system-ui, sans-serif">
+          Any seniority
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6l6 6"></path></svg>
+        </button>
+        <button type="button" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: 9px; background: rgba(62,130,255,0.12); border: 1px solid rgba(62,130,255,0.35); color: #B9D1FF; font: 500 14px Inter, system-ui, sans-serif">
+          Remote
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg>
+        </button>
+        <button type="button" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: 9px; background: #16161D; border: 1px solid #262630; color: #C9C9D1; font: 500 14px Inter, system-ui, sans-serif">
+          Any employment
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg>
+        </button>
+        <button type="button" class="btn-ghost" style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: 9px; background: #16161D; border: 1px solid #262630; color: #C9C9D1; font: 500 14px Inter, system-ui, sans-serif">
+          Salary from
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6l6-6"></path></svg>
+        </button>
+        <button type="button" class="btn-ghost" style="height: 40px; padding: 0 12px; border-radius: 9px; background: transparent; border: 1px solid transparent; color: #8B8B96; font: 500 14px Inter, system-ui, sans-serif">Reset</button>
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: #131319; border: 1px solid #23232C" role="group" aria-label="Sort">
+          <button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: #262630; color: #F4F4F6; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer">Best match</button>
+          <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #9A9AA6; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer">Newest</button>
+          <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #9A9AA6; font: 500 13px Inter, system-ui, sans-serif; cursor: pointer">Salary</button>
+        </div>
+
+        <!-- Open custom dropdown -->
+        <div role="listbox" aria-label="Seniority" style="position: absolute; z-index: 5; left: 0; top: 48px; width: 240px; padding: 6px; border-radius: 12px; background: #17171F; border: 1px solid #2C2C36; box-shadow: 0 18px 48px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 2px">
+          <div class="opt" role="option" aria-selected="true" style="height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; background: #22222C; font-size: 14px">Any seniority <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3E82FF" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg></div>
+          <div class="opt" role="option" aria-selected="false" style="height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; font-size: 14px; color: #C9C9D1">Junior</div>
+          <div class="opt" role="option" aria-selected="false" style="height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; font-size: 14px; color: #C9C9D1">Mid</div>
+          <div class="opt" role="option" aria-selected="false" style="height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; font-size: 14px; color: #C9C9D1">Senior <span style="font: 500 11px 'JetBrains Mono', monospace; color: #8DB5FF">your level</span></div>
+          <div class="opt" role="option" aria-selected="false" style="height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; font-size: 14px; color: #C9C9D1">Lead</div>
+        </div>
+      </div>
+
+      <!-- Results + aside -->
+      <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <section aria-label="Results" style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: #8B8B96">
+            <span><strong style="color: #F4F4F6; font-weight: 600">48 jobs</strong> · ranked by your match</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px">Salaries in <strong style="color: #C9C9D1; font-weight: 500">€ EUR</strong></span>
+          </div>
+
+          <sc-for list="{{ jobs }}" as="job" hint-placeholder-count="5">
+            <a href="Vacancy.dc.html" class="card" style="display: flex; flex-wrap: wrap; gap: 20px; padding: 22px 24px; border-radius: 16px; background: #131319; border: 1px solid #23232C; text-decoration: none; color: #F4F4F6">
+              <span style="width: 52px; height: 52px; border-radius: 12px; background: {{ job.logoBg }}; color: {{ job.logoFg }}; display: flex; align-items: center; justify-content: center; font: 600 17px 'Space Grotesk', sans-serif; flex-shrink: 0">{{ job.initials }}</span>
+              <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <h2 class="card-title" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; line-height: 1.25; color: #ECECF0">{{ job.title }}</h2>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #B4B4BE">
+                    <span>{{ job.company }}</span>
+                    <sc-if value="{{ job.verified }}" hint-placeholder-val="{{ true }}">
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #2DD4A4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5l9-10"></path></svg>Verified</span>
+                    </sc-if>
+                    <span style="color: #4A4A55">·</span><span>{{ job.location }}</span>
+                    <span style="color: #4A4A55">·</span><span style="color: #8B8B96">{{ job.posted }}</span>
+                  </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                  <sc-for list="{{ job.tags }}" as="tag" hint-placeholder-count="3">
+                    <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 6px; background: #1C1C25; font-size: 13px; color: #C9C9D1">{{ tag }}</span>
+                  </sc-for>
+                  <span style="margin-left: 8px; font: 600 16px 'Space Grotesk', sans-serif">{{ job.salary }}</span>
+                  <span style="font-size: 13px; color: #8B8B96">/ month</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #B4B4BE">
+                  <svg width="14" height="14" viewBox="0 0 37 45" fill="#3E82FF" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+                  {{ job.why }}
+                </div>
+              </div>
+              <div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 96px">
+                <div role="img" aria-label="{{ job.scoreLabel }}" style="width: 64px; height: 64px; border-radius: 50%; background: {{ job.ring }}; display: flex; align-items: center; justify-content: center">
+                  <span style="width: 52px; height: 52px; border-radius: 50%; background: #131319; display: flex; align-items: center; justify-content: center; font: 600 17px 'JetBrains Mono', monospace">{{ job.score }}</span>
+                </div>
+                <span style="height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 6px; background: {{ job.catBg }}; color: {{ job.catFg }}; font-size: 12px; font-weight: 600">{{ job.cat }}</span>
+              </div>
+            </a>
+          </sc-for>
+
+          <nav aria-label="Pagination" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px">
+            <a href="#" class="btn-ghost" style="height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 9px; color: #8B8B96; font-size: 14px; text-decoration: none; box-sizing: border-box" aria-disabled="true">Previous</a>
+            <div style="display: flex; gap: 6px; font: 500 14px 'JetBrains Mono', monospace">
+              <a href="#" aria-current="page" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #262630; color: #F4F4F6; text-decoration: none">1</a>
+              <a href="#" class="btn-ghost" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid transparent; color: #B4B4BE; text-decoration: none; box-sizing: border-box">2</a>
+              <a href="#" class="btn-ghost" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid transparent; color: #B4B4BE; text-decoration: none; box-sizing: border-box">3</a>
+            </div>
+            <a href="#" class="btn-ghost" style="height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid #262630; border-radius: 9px; color: #F4F4F6; font-size: 14px; text-decoration: none; box-sizing: border-box">Next</a>
+          </nav>
+        </section>
+
+        <aside aria-label="Your match profile" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+          <div style="padding: 22px; border-radius: 16px; background: #131319; border: 1px solid #23232C; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <svg width="18" height="22" viewBox="0 0 37 45" fill="#FB3D46" aria-hidden="true"><path d="M15.87 4.18H20.54V17.17L18.21 19.48L15.87 17.17Z M20.54 40.36H15.87V27.37L18.21 25.05L20.54 27.37Z M0 24.59V19.95H13.07L15.41 22.27L13.07 24.59Z M36.88 19.95V24.59H23.81L21.47 22.27L23.81 19.95Z"></path></svg>
+              <h2 style="margin: 0; font: 600 17px 'Space Grotesk', sans-serif">Matching on</h2>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+              <div style="display: flex; flex-direction: column; gap: 6px"><span style="color: #8B8B96">Skills &amp; stack</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="padding: 3px 8px; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF">React</span><span style="padding: 3px 8px; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF">TypeScript</span><span style="padding: 3px 8px; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF">Node.js</span><span style="padding: 3px 8px; border-radius: 6px; background: rgba(62,130,255,0.14); color: #8DB5FF">PostgreSQL</span></div>
+              </div>
+              <div style="display: flex; justify-content: space-between"><span style="color: #8B8B96">Languages</span><span style="color: #C9C9D1">English, Romanian</span></div>
+              <div style="display: flex; justify-content: space-between"><span style="color: #8B8B96">Seniority</span><span style="color: #C9C9D1">Senior</span></div>
+              <div style="display: flex; justify-content: space-between"><span style="color: #8B8B96">Work type</span><span style="color: #C9C9D1">Remote, Hybrid</span></div>
+            </div>
+            <a href="Profile.dc.html" class="btn-ghost" style="height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #2C2C36; border-radius: 9px; color: #F4F4F6; font-size: 14px; font-weight: 500; text-decoration: none; box-sizing: border-box">Edit profile</a>
+          </div>
+          <div style="padding: 18px 20px; border-radius: 16px; background: rgba(62,130,255,0.07); border: 1px solid rgba(62,130,255,0.22); display: flex; gap: 12px; font-size: 14px; line-height: 1.55; color: #C9C9D1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8DB5FF" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20z M12 16v-4 M12 8h.01"></path></svg>
+            <span>Adding <strong style="color: #F4F4F6; font-weight: 600">GraphQL</strong> or <strong style="color: #F4F4F6; font-weight: 600">AWS</strong> to your profile would lift your score on several of these jobs.</span>
+          </div>
+          <div style="padding: 16px 20px; border-radius: 16px; border: 1px dashed #2C2C36; font-size: 13px; line-height: 1.55; color: #9A9AA6">
+            <span style="font: 600 12px 'JetBrains Mono', monospace; color: #8B8B96">kw</span> marks a keyword match — shown when the AI score is unavailable.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2050}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cats = {
+      Excellent: ['#2DD4A4', 'rgba(45,212,164,0.12)'],
+      Strong: ['#7DD87F', 'rgba(125,216,127,0.12)'],
+      Good: ['#C6E36B', 'rgba(198,227,107,0.12)'],
+      Potential: ['#F5B544', 'rgba(245,181,68,0.12)'],
+      Keyword: ['#B4B4BE', 'rgba(180,180,190,0.12)']
+    };
+    const raw = [
+      { initials: 'NS', logoBg: '#1F2A44', logoFg: '#8DB5FF', company: 'Nordlane Software', verified: true, title: 'Senior Frontend Engineer', tags: ['Senior', 'Remote', 'Full-time'], salary: '€2,800 – €3,600', location: 'Chișinău', posted: '2 days ago', score: 94, cat: 'Excellent', why: 'Matches your React, TypeScript and English' },
+      { initials: 'BD', logoBg: '#16302B', logoFg: '#6EE7C8', company: 'Bîc Data Works', verified: true, title: 'Full-stack Developer (React / Node.js)', tags: ['Senior', 'Remote', 'Contract'], salary: '€3,000 – €4,000', location: 'Remote', posted: 'Today', score: 91, cat: 'Excellent', why: 'Your full stack is required · GraphQL is a plus' },
+      { initials: 'CL', logoBg: '#3A2420', logoFg: '#FFB199', company: 'Codru Labs', verified: true, title: 'Backend Developer (Node.js)', tags: ['Mid', 'Remote', 'Full-time'], salary: '€1,900 – €2,600', location: 'Bălți', posted: '4 days ago', score: 82, cat: 'Strong', why: 'Node.js and PostgreSQL are in your stack' },
+      { initials: 'OS', logoBg: '#2E2A1A', logoFg: '#F5D06B', company: 'Orhei Systems', verified: false, title: 'Frontend Developer (Vue)', tags: ['Mid', 'Remote', 'Part-time'], salary: '€1,400 – €1,900', location: 'Remote', posted: '1 week ago', score: 64, cat: 'Potential', why: 'Vue is new for you · TypeScript matches' },
+      { initials: 'PF', logoBg: '#2B2440', logoFg: '#C4B5FD', company: 'Pixel Forge Studio', verified: true, title: 'React Native Developer', tags: ['Senior', 'Remote', 'Full-time'], salary: '€2,500 – €3,200', location: 'Chișinău', posted: '1 week ago', score: 'kw', cat: 'Keyword', why: '(keyword match) — React, TypeScript' }
+    ];
+    const jobs = raw.map((j) => {
+      const c = cats[j.cat];
+      const pct = typeof j.score === 'number' ? j.score : 0;
+      return {
+        ...j,
+        catFg: c[0], catBg: c[1],
+        ring: typeof j.score === 'number' ? 'conic-gradient(' + c[0] + ' 0 ' + pct + '%, #262630 0)' : '#262630',
+        scoreLabel: typeof j.score === 'number' ? 'Match ' + j.score + ' percent, ' + j.cat : 'Keyword match'
+      };
+    });
+    return { jobs };
+  }
+}
+</script>
+</body>
+</html>

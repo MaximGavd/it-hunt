@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @import 'tailwindcss';
 
 @config "../../tailwind.config.js"; /* Keep that line for following the concept of TailwindCSS v4 */
-
 
 @plugin 'tailwindcss-animate';
 
@@ -14,8 +14,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Inter';
+    --font-sans: 'Inter';
+    /* Self-hosted files arrive with T007; until then the stacks fall back to Inter and system mono. */
+    --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --font-accent: 'Instrument Serif', 'Playfair Display', ui-serif, Georgia, serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -63,6 +66,20 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-brand: var(--brand-red);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-accent-blue: var(--accent-blue);
+    --color-accent-blue-text: var(--accent-blue-text);
+    --color-text-secondary: var(--text-secondary);
+    --color-field: var(--field);
+    --color-success: var(--success);
+    --color-match-excellent: var(--match-excellent);
+    --color-match-strong: var(--match-strong);
+    --color-match-good: var(--match-good);
+    --color-match-potential: var(--match-potential);
+    --color-match-weak: var(--match-weak);
+    --color-match-none: var(--match-none);
 }
 
 /*
@@ -117,41 +134,89 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+
+    /* IT-Hunt brand (design-rules.md + design-rules-decisions.md) */
+    /* Q9: exact hex from the logo mark; theme-independent — never inverts (§2.1). */
+    --brand-red: #fb3d46;
+    /* Q8(a): lighter red at FULL opacity (≈ white 20% over brand red). */
+    --brand-red-hover: #fc646b;
+    --brand-foreground: oklch(0.985 0 0);
+    --brand-subtle: color-mix(in oklch, var(--brand-red) 10%, transparent);
+    /* Q7: one global transition for all hover/state changes (§2.2). */
+    --transition-default: 200ms ease-in-out;
+    /* header-footer-spec: Dashboard accent blue + popup overlay + popup motion. */
+    --accent-blue: #3e82ff;
+    --color-overlay: rgb(0 0 0 / 0.5);
+    /* motion-popup: fade + scale (zoom-95→100), 200ms ease-in-out — via dialog.tsx. */
+    /* §2.3: body vertical rhythm between header ↔ body ↔ footer. */
+    --spacing-body-y: 50px;
+    /* Q1: proportional button radii (height × 0.214, rounded). */
+    --radius-button-sm: 7px; /* 32px */
+    --radius-button-md: 8px; /* 36px */
+    --radius-button-lg: 9px; /* 40px */
+    --radius-button-xl: 12px; /* 56px */
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --duration-slow: 300ms;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
+    /* Redesign tokens (specs/006-redesign-foundations, Foundations board). Dark only. */
+    --background: #0b0b0f;
+    --foreground: #f4f4f6;
+    --card: #131319; /* surface */
+    --card-foreground: #f4f4f6;
+    --popover: #131319;
+    --popover-foreground: #f4f4f6;
     --primary: oklch(0.985 0 0);
     --primary-foreground: oklch(0.205 0 0);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted-foreground: #8b8b96; /* muted text */
+    --text-secondary: #b4b4be;
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
+    --border: #23232c;
+    --input: #23232c;
+    --field: #0f0f14; /* input fill */
     --ring: oklch(0.439 0 0);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar: #131319;
+    --sidebar-foreground: #f4f4f6;
     --sidebar-primary: oklch(0.985 0 0);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-border: #23232c;
     --sidebar-ring: oklch(0.439 0 0);
+
+    /* AI blue text (AI blue itself is --accent-blue in :root). */
+    --accent-blue-text: #8db5ff;
+    --success: #2dd4a4;
+
+    /* Match scale, best to worst. */
+    --match-excellent: #2dd4a4;
+    --match-strong: #7dd87f;
+    --match-good: #c6e36b;
+    --match-potential: #f5b544;
+    --match-weak: #f08a4b;
+    --match-none: #9a9aa6; /* not suitable */
+
+    /* Glass and scope backdrop (utilities at the end of this file). */
+    --glass-fill: rgba(26, 26, 34, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-blur: 18px;
+    --scope-dot: rgba(255, 255, 255, 0.06);
+    --scope-ring: rgba(255, 255, 255, 0.06);
+
+    /* Brand red is theme-independent (design-rules §2.1 exception) — no dark overrides. */
 }
 
 @layer base {
@@ -161,5 +226,81 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* design-rules §2.2: cursor pointer is mandatory on every interactive element. */
+    button:not(:disabled),
+    [role='button']:not(:disabled),
+    select,
+    summary,
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    /* design-rules §3.4: no native number spinners (custom arrows via <NumberInput/>). */
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    /* motion-accessibility.md: prefers-reduced-motion is honoured. The drop-up and dialog slide/zoom
+       and every colour transition become near-instant; animationend still fires, so Radix unmounts
+       closed panels as usual. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Redesign utilities (specs/006-redesign-foundations). */
+@layer utilities {
+    /* Glass surface: blur 18 px, translucent fill, hairline border. */
+    .glass {
+        background-color: var(--glass-fill);
+        border: 1px solid var(--glass-border);
+        -webkit-backdrop-filter: blur(var(--glass-blur));
+        backdrop-filter: blur(var(--glass-blur));
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .glass {
+            background-color: var(--card);
+        }
+    }
+
+    /* Scope backdrop: 28 px dot grid plus concentric rings. Place it absolutely behind content. */
+    .scope-backdrop {
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle at center, transparent 119px, var(--scope-ring) 120px, transparent 121px),
+            radial-gradient(circle at center, transparent 239px, var(--scope-ring) 240px, transparent 241px),
+            radial-gradient(circle at center, transparent 359px, var(--scope-ring) 360px, transparent 361px),
+            radial-gradient(circle at center, var(--scope-dot) 1px, transparent 1.5px);
+        background-size:
+            100% 100%,
+            100% 100%,
+            100% 100%,
+            28px 28px;
+        background-position: center;
+    }
+
+    /* Scores and salaries: mono, tabular numerals. */
+    .num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum' 1;
     }
 }

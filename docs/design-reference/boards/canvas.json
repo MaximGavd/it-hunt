@@ -1,0 +1,313 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AIApproach.dc.html": {
+      "h": 2400,
+      "page": "page-fws7v2",
+      "title": "1 · Planning new AI Approach for IT-Hunt",
+      "w": 1760,
+      "x": 0,
+      "y": 0
+    },
+    "Account.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "candidate",
+      "title": "Account settings",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "AppSidebar.dc.html": {
+      "h": 1000,
+      "page": "system",
+      "title": "Component · App sidebar",
+      "w": 264,
+      "x": 3040,
+      "y": 0
+    },
+    "Applications.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "candidate",
+      "title": "My applications",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "AutoRedesign.dc.html": {
+      "h": 3400,
+      "page": "page-fws7v2",
+      "title": "3 · Autonomous redesign flow: one command, no approvals",
+      "w": 1760,
+      "x": 0,
+      "y": 5740
+    },
+    "Company.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "page": "employer",
+      "title": "Company profile",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Dashboard.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "candidate",
+      "title": "Candidate dashboard",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "EmployerVacancies.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "employer",
+      "title": "Vacancies",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Foundations.dc.html": {
+      "h": 1640,
+      "page": "system",
+      "title": "Foundations",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Jobs.dc.html": {
+      "expand": "fill",
+      "h": 2050,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Job search · /jobs",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Log in",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 3710,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Home",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "ModelPlan.dc.html": {
+      "h": 3100,
+      "page": "page-fws7v2",
+      "title": "2 · Implementation plan: the AI model on IT-Hunt",
+      "w": 1760,
+      "x": 0,
+      "y": 2520
+    },
+    "Pipeline.dc.html": {
+      "expand": "fill",
+      "h": 1560,
+      "is_interactive": true,
+      "page": "employer",
+      "title": "AI pipeline",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Profile.dc.html": {
+      "expand": "fill",
+      "h": 1858,
+      "is_interactive": true,
+      "page": "candidate",
+      "title": "My profile",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Register.dc.html": {
+      "expand": "fill",
+      "h": 1060,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Create account",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "SettingsPopup.dc.html": {
+      "h": 640,
+      "page": "public",
+      "title": "Language & currency popup",
+      "w": 640,
+      "x": 7600,
+      "y": 0
+    },
+    "SiteFooter.dc.html": {
+      "h": 360,
+      "page": "system",
+      "title": "Component · Site footer",
+      "w": 1440,
+      "x": 1520,
+      "y": 192
+    },
+    "SiteHeader.dc.html": {
+      "h": 72,
+      "page": "system",
+      "title": "Component · Site header",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Templates.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "employer",
+      "title": "Response templates",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Vacancy.dc.html": {
+      "expand": "fill",
+      "h": 2250,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Vacancy · /jobs/{slug}",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "VacancyEditor.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "is_interactive": true,
+      "page": "employer",
+      "title": "Post a vacancy",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-24T22:28:31.402Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "public",
+    "view": "canvas"
+  },
+  "notes": {
+    "tAgentic": {
+      "kind": "title1",
+      "maxW": 1760,
+      "page": "page-fws7v2",
+      "text": "Agentic flow — hunt-run, the AI model plan, the autonomous redesign",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tCandidate": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "candidate",
+      "text": "Candidate area — profile powers the AI match",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tEmployer": {
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "employer",
+      "text": "Employer & HR — post, rank, respond",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tPublic": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "public",
+      "text": "Public site — search, vacancy, guest apply",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tSystem": {
+      "kind": "title1",
+      "maxW": 3304,
+      "page": "system",
+      "text": "Design system — tokens & shared components",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "EmployerVacancies.dc.html",
+    "VacancyEditor.dc.html",
+    "Pipeline.dc.html",
+    "Company.dc.html",
+    "Templates.dc.html",
+    "Foundations.dc.html",
+    "SiteHeader.dc.html",
+    "SiteFooter.dc.html",
+    "AppSidebar.dc.html",
+    "Dashboard.dc.html",
+    "Profile.dc.html",
+    "Applications.dc.html",
+    "Account.dc.html",
+    "AIApproach.dc.html",
+    "ModelPlan.dc.html",
+    "AutoRedesign.dc.html",
+    "Main.dc.html",
+    "Jobs.dc.html",
+    "Vacancy.dc.html",
+    "Login.dc.html",
+    "Register.dc.html",
+    "SettingsPopup.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "public",
+      "name": "Public site"
+    },
+    {
+      "id": "candidate",
+      "name": "Candidate area"
+    },
+    {
+      "id": "employer",
+      "name": "Employer & HR"
+    },
+    {
+      "id": "system",
+      "name": "Design system"
+    },
+    {
+      "id": "page-fws7v2",
+      "name": "Agentic flow"
+    }
+  ],
+  "title": "IT-Hunt Redesign"
+}

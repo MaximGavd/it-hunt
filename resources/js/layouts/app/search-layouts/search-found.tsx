@@ -1,5 +1,5 @@
 import { SearchFoundProps } from '@/types/search/SearchFoundProps';
-export default function SearchFound({ name , description, company }: SearchFoundProps) {
+export default function SearchFound({ name, description, company }: SearchFoundProps) {
     return (
         <div>
             <h2>{name}</h2>
